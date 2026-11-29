@@ -110,3 +110,10 @@ html {
   display: inline-block; font-size: 11px; color: var(--kf-muted);
   border: 1px solid var(--kf-border); border-radius: 4px; padding: 1px 6px;
 }
+
+/* /clubs の絞り込み＋一覧。スマホは縦積み、広い画面は左に絞り込み */
+.kf-clubs-layout { display: grid; grid-template-columns: 1fr; gap: 16px; align-items: start; }
+@media (min-width: 860px) {
+  .kf-clubs-layout { grid-template-columns: 260px minmax(0, 1fr); gap: 20px; }
+  .kf-clubs-filter { position: sticky; top: 16px; }
+}

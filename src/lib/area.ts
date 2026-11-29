@@ -40,6 +40,8 @@ export type AreaClub = {
   id: string;
   slug: string;
   name: string;
+  name_kana: string | null;
+  prefecture: string;
   club_type: string;
   city: string | null;
   city_norm: string | null;
@@ -84,26 +86,31 @@ type ClubRow = Omit<AreaClub, "league" | "league_block" | "league_tier" | "leagu
 };
 
 /** 都県の公開クラブ（女子チームを除く）を、所属リーグ・募集状況つきで返す */
-export const getPrefClubs = cache(async function getPrefClubs(prefName: string): Promise<AreaClub[]> {
-  const rows = await fetchAll<ClubRow>((from, to) =>
-    supabase
+export const getPrefClubs = cache((prefName: string) => loadClubs(prefName));
+
+/** 全都府県の公開クラブ（女子チームを除く）。/clubs の検索用 */
+export const getAllClubs = cache(() => loadClubs(null));
+
+async function loadClubs(prefName: string | null): Promise<AreaClub[]> {
+  const rows = await fetchAll<ClubRow>((from, to) => {
+    let q = supabase
       .from("clubs")
       .select(
-        "id,slug,name,club_type,city,city_norm,monthly_fee,practice_days,practice_ground,nearest_station,notes,strength_label,official_url,last_checked_at,updated_at,team_gender"
+        "id,slug,name,name_kana,prefecture,club_type,city,city_norm,monthly_fee,practice_days,practice_ground,nearest_station,notes,strength_label,official_url,last_checked_at,updated_at,team_gender"
       )
-      .eq("is_published", true)
-      .eq("prefecture", prefName)
-      .order("name")
-      .range(from, to)
-  );
+      .eq("is_published", true);
+    if (prefName) q = q.eq("prefecture", prefName);
+    return q.order("name").order("id").range(from, to);
+  });
   const clubs = rows.filter((r) => r.team_gender !== "girls");
   if (clubs.length === 0) return [];
   const ids = clubs.map((c) => c.id);
 
   const leagues: { club_id: string; season: number; league: string; block: string | null; tier: number | null; squad: string | null }[] = [];
   const sels: { club_id: string; event_date: string | null; event_date_end: string | null }[] = [];
-  for (let i = 0; i < ids.length; i += 200) {
-    const chunk = ids.slice(i, i + 200);
+  // in() の URL が長くなりすぎないよう 80 件ずつ
+  for (let i = 0; i < ids.length; i += 80) {
+    const chunk = ids.slice(i, i + 80);
     const [l, s] = await Promise.all([
       supabase.from("club_leagues").select("club_id,season,league,block,tier,squad").in("club_id", chunk),
       supabase.from("selections").select("club_id,event_date,event_date_end").eq("status", "published").in("club_id", chunk),
@@ -139,6 +146,8 @@ export const getPrefClubs = cache(async function getPrefClubs(prefName: string):
       id: c.id,
       slug: c.slug,
       name: c.name,
+      name_kana: c.name_kana,
+      prefecture: c.prefecture,
       club_type: c.club_type,
       city: c.city,
       city_norm: c.city_norm,
@@ -159,7 +168,7 @@ export const getPrefClubs = cache(async function getPrefClubs(prefName: string):
       indexable: isClubIndexable(c, cs, today),
     };
   });
-});
+}
 
 /** city_norm ごとにまとめる。多い順。city_norm が空のクラブは含めない */
 export function groupByCity(clubs: AreaClub[]): CityGroup[] {
