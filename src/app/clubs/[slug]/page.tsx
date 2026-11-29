@@ -8,7 +8,7 @@ import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import { isActiveSelection, isClubIndexable, todayJst } from "@/lib/club-quality";
 import ClubTracker, { TrackedLink } from "@/components/ClubTracker";
-import { PREFS, areaPath } from "@/lib/area";
+import { PREFS, areaPath, isAreaNorm } from "@/lib/area";
 
 export const revalidate = 3600;
 
@@ -233,8 +233,8 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
           {prefSlug && !girls ? (
             <>
               <Link href={areaPath(prefSlug)} style={{ color: "var(--kf-muted)" }}>{club.prefecture}</Link>
-              {club.city && (extra.city_norm ? <Link href={areaPath(prefSlug, extra.city_norm)} style={{ color: "var(--kf-muted)" }}>{club.city}</Link> : club.city)}
-              {extra.city_norm && <Link href={areaPath(prefSlug, extra.city_norm)} style={{ marginLeft: 8, color: "var(--kf-primary)" }}>同じ地域のクラブを見る →</Link>}
+              {club.city && (isAreaNorm(extra.city_norm ?? null) ? <Link href={areaPath(prefSlug, extra.city_norm)} style={{ color: "var(--kf-muted)" }}>{club.city}</Link> : club.city)}
+              {isAreaNorm(extra.city_norm ?? null) && <Link href={areaPath(prefSlug, extra.city_norm)} style={{ marginLeft: 8, color: "var(--kf-primary)" }}>同じ地域のクラブを見る →</Link>}
             </>
           ) : (
             location

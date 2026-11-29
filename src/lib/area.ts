@@ -170,17 +170,40 @@ async function loadClubs(prefName: string | null): Promise<AreaClub[]> {
   });
 }
 
-/** city_norm ごとにまとめる。多い順。city_norm が空のクラブは含めない */
+const TOKYO_WARDS = new Set(
+  "千代田 中央 港 新宿 文京 台東 墨田 江東 品川 目黒 大田 世田谷 渋谷 中野 杉並 豊島 北 荒川 板橋 練馬 足立 葛飾 江戸川".split(" ")
+);
+
+/** 地域ページにできる city_norm か（「千葉市・習志野市…」のような複数地域の書き方は除く） */
+export function isAreaNorm(norm: string | null): norm is string {
+  return !!norm && !/[・、,（(]/.test(norm) && norm.length <= 10;
+}
+
+/** 表示名：末尾が市区町村の city 値があればそれ、東京23区は「区」を補う、それ以外は city_norm のまま */
+function cityLabel(norm: string, cities: string[]): string {
+  const suffixed = cities.filter((c) => /[市区町村]$/.test(c) && c.startsWith(norm));
+  if (suffixed.length) return mostCommon(suffixed)!;
+  return norm;
+}
+
+/** city_norm ごとにまとめる。多い順。city_norm が空・複数地域のクラブは含めない */
 export function groupByCity(clubs: AreaClub[]): CityGroup[] {
   const map = new Map<string, AreaClub[]>();
   for (const c of clubs) {
-    if (!c.city_norm) continue;
+    if (!isAreaNorm(c.city_norm)) continue;
     const list = map.get(c.city_norm) ?? [];
     list.push(c);
     map.set(c.city_norm, list);
   }
   return [...map.entries()]
-    .map(([norm, list]) => ({ norm, label: mostCommon(list.map((c) => c.city).filter(Boolean) as string[]) ?? norm, clubs: sortClubs(list) }))
+    .map(([norm, list]) => {
+      const prefName = list[0]?.prefecture;
+      const label =
+        prefName === "東京都" && TOKYO_WARDS.has(norm)
+          ? `${norm}区`
+          : cityLabel(norm, list.map((c) => c.city).filter(Boolean) as string[]);
+      return { norm, label, clubs: sortClubs(list) };
+    })
     .sort((a, b) => b.clubs.length - a.clubs.length || a.norm.localeCompare(b.norm, "ja"));
 }
 

@@ -5,7 +5,7 @@ import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import AreaClubList from "@/components/AreaClubList";
-import { PREFS, areaPath, areaStats, getPrefClubs, groupByCity, MIN_CLUBS_FOR_INDEX, prefBySlug, seasonYear, sortClubs, yen } from "@/lib/area";
+import { PREFS, areaPath, areaStats, getPrefClubs, groupByCity, isAreaNorm, MIN_CLUBS_FOR_INDEX, prefBySlug, seasonYear, sortClubs, yen } from "@/lib/area";
 import { pageMeta, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -37,7 +37,7 @@ export default async function PrefAreaPage({ params }: { params: Promise<{ pref:
   const year = seasonYear();
   const stats = areaStats(clubs);
   const cities = groupByCity(clubs);
-  const noCity = sortClubs(clubs.filter((c) => !c.city_norm));
+  const noCity = sortClubs(clubs.filter((c) => !isAreaNorm(c.city_norm)));
 
   const ld = [
     {
