@@ -8,6 +8,7 @@ import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import { isActiveSelection, isClubIndexable, todayJst } from "@/lib/club-quality";
 import ClubTracker, { TrackedLink } from "@/components/ClubTracker";
+import { PREFS, areaPath } from "@/lib/area";
 
 export const revalidate = 3600;
 
@@ -65,6 +66,7 @@ type ClubExtra = {
   notes: string | null; updated_at: string | null; team_gender?: string | null;
   intro?: string | null; line_url?: string | null; contact_url?: string | null; logo_url?: string | null;
   photos?: { url: string; caption?: string | null }[] | null; partner_plan?: string | null;
+  city_norm?: string | null;
 };
 
 // v_page_club に含まれない列（公式サイトで確認した費用・所属の補足など）を clubs から取る
@@ -72,7 +74,7 @@ async function getClubExtra(clubId?: string): Promise<ClubExtra> {
   if (!clubId) return { notes: null, updated_at: null };
   const { data, error } = await supabase
     .from("clubs")
-    .select("notes,updated_at,team_gender,intro,line_url,contact_url,logo_url,photos,partner_plan")
+    .select("notes,updated_at,team_gender,intro,line_url,contact_url,logo_url,photos,partner_plan,city_norm")
     .eq("id", clubId)
     .maybeSingle();
   if (error) console.error("[getClubExtra] error:", error);
@@ -178,6 +180,7 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
   if (!club) notFound();
 
   const location = [club.prefecture, club.city].filter(Boolean).join("");
+  const prefSlug = PREFS.find((p) => p.name === club.prefecture)?.slug;
   const selections = await getSelections(club.id);
   const extra = await getClubExtra(club.id);
   const girls = extra.team_gender === "girls";
@@ -226,7 +229,17 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
         </div>
 
         {club.name_kana && <div style={{ fontSize: 13, color: "var(--kf-muted)" }}>{club.name_kana}</div>}
-        <p style={{ fontSize: 13, color: "var(--kf-muted)", marginTop: 6 }}>{location}</p>
+        <p style={{ fontSize: 13, color: "var(--kf-muted)", marginTop: 6 }}>
+          {prefSlug && !girls ? (
+            <>
+              <Link href={areaPath(prefSlug)} style={{ color: "var(--kf-muted)" }}>{club.prefecture}</Link>
+              {club.city && (extra.city_norm ? <Link href={areaPath(prefSlug, extra.city_norm)} style={{ color: "var(--kf-muted)" }}>{club.city}</Link> : club.city)}
+              {extra.city_norm && <Link href={areaPath(prefSlug, extra.city_norm)} style={{ marginLeft: 8, color: "var(--kf-primary)" }}>同じ地域のクラブを見る →</Link>}
+            </>
+          ) : (
+            location
+          )}
+        </p>
 
         <section style={{ marginTop: 24, borderTop: "1px solid var(--kf-border)", paddingTop: 20 }}>
           <h2 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 12px", color: "var(--kf-primary)" }}>基本情報</h2>

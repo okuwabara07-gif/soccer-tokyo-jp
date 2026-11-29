@@ -1,0 +1,258 @@
+// 地域別ページ（/area/[pref]/[city]）のデータ取得とまとめ。
+// 都県→市区町村の単位で、公開中のジュニアユースクラブ（女子チームを除く）を集める。
+// 市区町村は clubs.city_norm（末尾の市・区・町・村を外した名）でまとめ、URL にもそのまま使う。
+import { cache } from "react";
+import { createClient } from "@supabase/supabase-js";
+import { isActiveSelection, isClubIndexable, todayJst } from "@/lib/club-quality";
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+);
+
+export const PREFS = [
+  { slug: "tokyo", name: "東京都", region: "関東" },
+  { slug: "kanagawa", name: "神奈川県", region: "関東" },
+  { slug: "saitama", name: "埼玉県", region: "関東" },
+  { slug: "chiba", name: "千葉県", region: "関東" },
+  { slug: "ibaraki", name: "茨城県", region: "関東" },
+  { slug: "tochigi", name: "栃木県", region: "関東" },
+  { slug: "gunma", name: "群馬県", region: "関東" },
+  { slug: "yamanashi", name: "山梨県", region: "関東" },
+  { slug: "osaka", name: "大阪府", region: "関西" },
+  { slug: "hyogo", name: "兵庫県", region: "関西" },
+  { slug: "kyoto", name: "京都府", region: "関西" },
+  { slug: "shiga", name: "滋賀県", region: "関西" },
+  { slug: "nara", name: "奈良県", region: "関西" },
+  { slug: "wakayama", name: "和歌山県", region: "関西" },
+] as const;
+
+export type Pref = (typeof PREFS)[number];
+
+export function prefBySlug(slug: string): Pref | undefined {
+  return PREFS.find((p) => p.slug === slug);
+}
+
+/** 市区町村ページを検索対象にする最低クラブ数（これ未満は noindex・sitemap 外） */
+export const MIN_CLUBS_FOR_INDEX = 3;
+
+export type AreaClub = {
+  id: string;
+  slug: string;
+  name: string;
+  club_type: string;
+  city: string | null;
+  city_norm: string | null;
+  monthly_fee: number | null;
+  practice_days: string | null;
+  practice_ground: string | null;
+  nearest_station: string | null;
+  notes: string | null;
+  strength_label: string | null;
+  official_url: string | null;
+  last_checked_at: string | null;
+  updated_at: string | null;
+  league: string | null;
+  league_block: string | null;
+  league_tier: number | null;
+  league_season: number | null;
+  activeSelections: number;
+  indexable: boolean;
+};
+
+export type CityGroup = {
+  norm: string; // URL に使う名前（例：練馬）
+  label: string; // 表示名（例：練馬区）
+  clubs: AreaClub[];
+};
+
+async function fetchAll<T>(build: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>) {
+  const out: T[] = [];
+  const size = 1000;
+  for (let from = 0; ; from += size) {
+    const { data, error } = await build(from, from + size - 1);
+    if (error) console.error("[area] fetch error:", error);
+    if (error || !data || data.length === 0) break;
+    out.push(...data);
+    if (data.length < size) break;
+  }
+  return out;
+}
+
+type ClubRow = Omit<AreaClub, "league" | "league_block" | "league_tier" | "league_season" | "activeSelections" | "indexable"> & {
+  team_gender: string | null;
+};
+
+/** 都県の公開クラブ（女子チームを除く）を、所属リーグ・募集状況つきで返す */
+export const getPrefClubs = cache(async function getPrefClubs(prefName: string): Promise<AreaClub[]> {
+  const rows = await fetchAll<ClubRow>((from, to) =>
+    supabase
+      .from("clubs")
+      .select(
+        "id,slug,name,club_type,city,city_norm,monthly_fee,practice_days,practice_ground,nearest_station,notes,strength_label,official_url,last_checked_at,updated_at,team_gender"
+      )
+      .eq("is_published", true)
+      .eq("prefecture", prefName)
+      .order("name")
+      .range(from, to)
+  );
+  const clubs = rows.filter((r) => r.team_gender !== "girls");
+  if (clubs.length === 0) return [];
+  const ids = clubs.map((c) => c.id);
+
+  const leagues: { club_id: string; season: number; league: string; block: string | null; tier: number | null; squad: string | null }[] = [];
+  const sels: { club_id: string; event_date: string | null; event_date_end: string | null }[] = [];
+  for (let i = 0; i < ids.length; i += 200) {
+    const chunk = ids.slice(i, i + 200);
+    const [l, s] = await Promise.all([
+      supabase.from("club_leagues").select("club_id,season,league,block,tier,squad").in("club_id", chunk),
+      supabase.from("selections").select("club_id,event_date,event_date_end").eq("status", "published").in("club_id", chunk),
+    ]);
+    if (l.error) console.error("[area] club_leagues error:", l.error);
+    if (s.error) console.error("[area] selections error:", s.error);
+    leagues.push(...(l.data ?? []));
+    sels.push(...(s.data ?? []));
+  }
+
+  // クラブごとに最新シーズンのトップチーム（squad A を優先）を所属リーグとする
+  const leagueByClub = new Map<string, (typeof leagues)[number]>();
+  for (const l of leagues) {
+    const cur = leagueByClub.get(l.club_id);
+    const better =
+      !cur ||
+      l.season > cur.season ||
+      (l.season === cur.season && (l.tier ?? 99) < (cur.tier ?? 99));
+    if (better) leagueByClub.set(l.club_id, l);
+  }
+  const selByClub = new Map<string, typeof sels>();
+  for (const s of sels) {
+    const list = selByClub.get(s.club_id) ?? [];
+    list.push(s);
+    selByClub.set(s.club_id, list);
+  }
+
+  const today = todayJst();
+  return clubs.map((c) => {
+    const l = leagueByClub.get(c.id);
+    const cs = selByClub.get(c.id) ?? [];
+    return {
+      id: c.id,
+      slug: c.slug,
+      name: c.name,
+      club_type: c.club_type,
+      city: c.city,
+      city_norm: c.city_norm,
+      monthly_fee: c.monthly_fee,
+      practice_days: c.practice_days,
+      practice_ground: c.practice_ground,
+      nearest_station: c.nearest_station,
+      notes: c.notes,
+      strength_label: c.strength_label,
+      official_url: c.official_url,
+      last_checked_at: c.last_checked_at,
+      updated_at: c.updated_at,
+      league: l?.league ?? null,
+      league_block: l?.block ?? null,
+      league_tier: l?.tier ?? null,
+      league_season: l?.season ?? null,
+      activeSelections: cs.filter((s) => isActiveSelection(s, today)).length,
+      indexable: isClubIndexable(c, cs, today),
+    };
+  });
+});
+
+/** city_norm ごとにまとめる。多い順。city_norm が空のクラブは含めない */
+export function groupByCity(clubs: AreaClub[]): CityGroup[] {
+  const map = new Map<string, AreaClub[]>();
+  for (const c of clubs) {
+    if (!c.city_norm) continue;
+    const list = map.get(c.city_norm) ?? [];
+    list.push(c);
+    map.set(c.city_norm, list);
+  }
+  return [...map.entries()]
+    .map(([norm, list]) => ({ norm, label: mostCommon(list.map((c) => c.city).filter(Boolean) as string[]) ?? norm, clubs: sortClubs(list) }))
+    .sort((a, b) => b.clubs.length - a.clubs.length || a.norm.localeCompare(b.norm, "ja"));
+}
+
+function mostCommon(values: string[]): string | undefined {
+  const count = new Map<string, number>();
+  for (const v of values) count.set(v, (count.get(v) ?? 0) + 1);
+  let best: string | undefined;
+  let n = 0;
+  for (const [v, k] of count) if (k > n) [best, n] = [v, k];
+  return best;
+}
+
+/** 表の並び：募集中 → リーグの階層が上 → 名前 */
+export function sortClubs(list: AreaClub[]): AreaClub[] {
+  return [...list].sort(
+    (a, b) =>
+      Number(b.activeSelections > 0) - Number(a.activeSelections > 0) ||
+      (a.league_tier ?? 99) - (b.league_tier ?? 99) ||
+      a.name.localeCompare(b.name, "ja")
+  );
+}
+
+/** URL の市区町村部分を city_norm に戻す（エンコード済み・未エンコードの両方を受ける） */
+export function decodeCity(param: string): string {
+  try {
+    return param.includes("%") ? decodeURIComponent(param) : param;
+  } catch {
+    return param;
+  }
+}
+
+export function areaPath(prefSlug: string, cityNorm?: string): string {
+  return cityNorm ? `/area/${prefSlug}/${encodeURIComponent(cityNorm)}` : `/area/${prefSlug}`;
+}
+
+export function leagueLabel(c: Pick<AreaClub, "league" | "league_block">): string | null {
+  if (!c.league) return null;
+  return c.league_block ? `${c.league}（${c.league_block}）` : c.league;
+}
+
+export type AreaStats = {
+  total: number;
+  withFee: number;
+  feeMin: number | null;
+  feeMax: number | null;
+  feeMedian: number | null;
+  active: number;
+  byStrength: { label: string; count: number }[];
+};
+
+export function areaStats(clubs: AreaClub[]): AreaStats {
+  const fees = clubs.map((c) => c.monthly_fee).filter((f): f is number => f != null && f > 0).sort((a, b) => a - b);
+  const median = fees.length ? (fees.length % 2 ? fees[(fees.length - 1) / 2] : Math.round((fees[fees.length / 2 - 1] + fees[fees.length / 2]) / 2)) : null;
+  const strength = new Map<string, number>();
+  for (const c of clubs) if (c.strength_label) strength.set(c.strength_label, (strength.get(c.strength_label) ?? 0) + 1);
+  return {
+    total: clubs.length,
+    withFee: fees.length,
+    feeMin: fees[0] ?? null,
+    feeMax: fees[fees.length - 1] ?? null,
+    feeMedian: median,
+    active: clubs.filter((c) => c.activeSelections > 0).length,
+    byStrength: [...strength.entries()].map(([label, count]) => ({ label, count })).sort((a, b) => b.count - a.count),
+  };
+}
+
+export function yen(n: number): string {
+  return `${n.toLocaleString("ja-JP")}円`;
+}
+
+/** 情報の確認日（last_checked_at が無ければ updated_at）を「2026年11月」形式で */
+export function checkedMonth(c: Pick<AreaClub, "last_checked_at" | "updated_at">): string | null {
+  const d = c.last_checked_at || c.updated_at;
+  if (!d) return null;
+  const dt = new Date(d);
+  return `${dt.getFullYear()}年${dt.getMonth() + 1}月`;
+}
+
+/** 表示中の年度（4月始まり） */
+export function seasonYear(): number {
+  const t = todayJst();
+  const [y, m] = t.split("-").map(Number);
+  return m >= 4 ? y : y - 1;
+}

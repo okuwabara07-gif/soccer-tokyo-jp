@@ -2,6 +2,7 @@ import { MetadataRoute } from "next";
 import { createClient } from "@supabase/supabase-js";
 import { isClubIndexable } from "@/lib/club-quality";
 import { POSITION_VIDEOS } from "@/lib/positionVideos";
+import { PREFS, areaPath, getPrefClubs, groupByCity, MIN_CLUBS_FOR_INDEX } from "@/lib/area";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -130,5 +131,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }));
 
-  return [...staticPages, ...clubPages, ...articlePages, ...goodsPages];
+  // 地域別ページ：都県ページ（クラブ1件以上）と、MIN_CLUBS_FOR_INDEX 件以上の市区町村ページだけ
+  const areaPages: MetadataRoute.Sitemap = [{ url: `${BASE}/area`, lastModified: now, changeFrequency: "weekly", priority: 0.9 }];
+  for (const p of PREFS) {
+    const clubs = await getPrefClubs(p.name);
+    if (clubs.length === 0) continue;
+    areaPages.push({ url: `${BASE}${areaPath(p.slug)}`, lastModified: now, changeFrequency: "weekly", priority: 0.85 });
+    for (const g of groupByCity(clubs)) {
+      if (g.clubs.length >= MIN_CLUBS_FOR_INDEX) {
+        areaPages.push({ url: `${BASE}${areaPath(p.slug, g.norm)}`, lastModified: now, changeFrequency: "weekly", priority: 0.85 });
+      }
+    }
+  }
+
+  return [...staticPages, ...areaPages, ...clubPages, ...articlePages, ...goodsPages];
 }
