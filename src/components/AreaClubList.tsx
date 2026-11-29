@@ -38,7 +38,7 @@ export default function AreaClubList({ clubs }: { clubs: AreaClub[] }) {
             <Row label="練習日" value={c.practice_days} />
             <Row label="月会費" value={c.monthly_fee ? yen(c.monthly_fee) : null} />
             {c.nearest_station && <Row label="最寄り駅" value={c.nearest_station} />}
-            {checked && <div style={{ fontSize: 11, color: "var(--kf-muted)", marginTop: 4 }}>情報更新：{checked}</div>}
+            {checked && <div style={{ fontSize: 11, color: "var(--kf-muted)", marginTop: 4 }}>情報確認：{checked}</div>}
           </li>
         );
       })}

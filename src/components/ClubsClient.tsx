@@ -334,7 +334,7 @@ export default function ClubsClient({ clubs }: { clubs: ListClub[] }) {
                       <span>{feeLabel(c)}</span>
                       {c.practice_days && <span style={{ overflowWrap: "anywhere" }}>練習: {c.practice_days}</span>}
                     </div>
-                    {c.checked && <div style={{ fontSize: 11, color: "var(--kf-muted)", marginTop: 4 }}>情報更新：{c.checked}</div>}
+                    {c.checked && <div style={{ fontSize: 11, color: "var(--kf-muted)", marginTop: 4 }}>情報確認：{c.checked}</div>}
                   </div>
                 </div>
               ))}

@@ -274,9 +274,10 @@ export function yen(n: number): string {
   return `${n.toLocaleString("ja-JP")}円`;
 }
 
-/** 情報の確認日（last_checked_at が無ければ updated_at）を「2026年11月」形式で */
-export function checkedMonth(c: Pick<AreaClub, "last_checked_at" | "updated_at">): string | null {
-  const d = c.last_checked_at || c.updated_at;
+/** 公式サイトで情報を確認した年月（last_checked_at）を「2026年11月」形式で。
+ * updated_at は一括処理でも更新されるので「確認日」には使わない */
+export function checkedMonth(c: Pick<AreaClub, "last_checked_at">): string | null {
+  const d = c.last_checked_at;
   if (!d) return null;
   const dt = new Date(d);
   return `${dt.getFullYear()}年${dt.getMonth() + 1}月`;
