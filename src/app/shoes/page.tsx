@@ -24,6 +24,17 @@ const RANKINGS: Record<string, Shoe[]> = {
   ],
 };
 
+// 1商品につき 楽天 / Yahoo! / Amazon の3リンク。楽天は既存のアフィリURL、Amazonはサイト共通のタグ付き検索。
+const AMAZON_TAG = "haircolorab22-22";
+function storeLinks(s: Shoe): { label: string; url: string; color: string }[] {
+  const q = encodeURIComponent(s.name);
+  return [
+    { label: "楽天で見る", url: s.url, color: "#bf0000" },
+    { label: "Yahoo!で見る", url: `https://shopping.yahoo.co.jp/search?p=${q}`, color: "#ff0033" },
+    { label: "Amazonで見る", url: `https://www.amazon.co.jp/s?k=${q}&tag=${AMAZON_TAG}`, color: "#232f3e" },
+  ];
+}
+
 const BRANDS = [
   { name:"ミズノ", feature:"甲高・幅広の足に最適。日本人の足型に合わせた設計。", foot:"幅広・甲高" },
   { name:"アシックス", feature:"クッション性重視。長時間でも疲れにくい。", foot:"標準〜幅広" },
@@ -88,7 +99,14 @@ export default function ShoesPage() {
                       </div>
                       {s.star && <div style={{ fontSize: 12, color: "var(--kf-accent-dark)", marginTop: 2 }}>★ {s.star}</div>}
                       <p style={{ fontSize: 12, color: "var(--kf-muted)", margin: "6px 0 10px", lineHeight: 1.6 }}>{s.point}</p>
-                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="kf-btn kf-btn--primary" style={{ padding: "9px 18px", fontSize: 13 }}>詳しく見る</a>
+                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                        {storeLinks(s).map(l => (
+                          <a key={l.label} href={l.url} target="_blank" rel="noopener noreferrer sponsored"
+                            style={{ flex: "1 1 88px", textAlign: "center", padding: "9px 10px", borderRadius: 9, fontSize: 13, fontWeight: 700, color: "#fff", background: l.color, textDecoration: "none" }}>
+                            {l.label}
+                          </a>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
