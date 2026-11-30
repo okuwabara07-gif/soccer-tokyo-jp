@@ -24,6 +24,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Vercel Web Analytics（管理画面で Web Analytics を有効にすると集計が始まる） */}
         <script dangerouslySetInnerHTML={{ __html: "window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}" }}/>
         <script defer src="/_vercel/insights/script.js"></script>
+        {/* ValueCommerce LinkSwitch（サイトID 3790693）: Yahoo!ショッピング等のリンクを自動でアフィリエイトリンクに変換 */}
+        <script dangerouslySetInnerHTML={{ __html: 'var vc_pid = "892762635";' }}/>
+        <script async src="https://aml.valuecommerce.com/vcdal.js"></script>
         <link rel="apple-touch-icon" href="/icon-192.png"/>
         <meta name="apple-mobile-web-app-capable" content="yes"/>
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
