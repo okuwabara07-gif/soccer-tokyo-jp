@@ -9,6 +9,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { isActiveSelection, isClubIndexable, todayJst } from "@/lib/club-quality";
 import ClubTracker, { TrackedLink } from "@/components/ClubTracker";
 import { PREFS, areaPath, isAreaNorm } from "@/lib/area";
+import { buildBreadcrumbJsonLd, buildClubTitle, buildEventJsonLd, nextEventSentence } from "@/lib/club-seo";
 
 export const revalidate = 3600;
 
@@ -153,7 +154,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const selLabel = latest
     ? (latest.title || [latest.intake_year ? `${latest.intake_year}年度` : "", latest.target_grade, latest.selection_type].filter(Boolean).join(" "))
     : "";
-  const desc = club.description && club.description.trim()
+  // 検索結果で最初に見える位置に、次回の開催日・会場を置く（lib/club-seo.ts）
+  const nextLine = nextEventSentence(sels);
+  const baseDesc = club.description && club.description.trim()
     ? club.description.slice(0, 120)
     : [
         `${club.name}（${location}）の${typeName}情報。`,
@@ -162,8 +165,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
         club.practice_days ? `練習：${club.practice_days.slice(0, 30)}。` : "",
         active.length > 0 && selLabel ? `${selLabel}の日程・会場・申込先を掲載。` : "練習日・練習場所・費用などを公式サイトの掲載内容から整理。",
       ].join("").slice(0, 150);
+  const desc = nextLine ? `${nextLine}${baseDesc}`.slice(0, 160) : baseDesc;
   const canonical = `https://soccer-selection.jp/clubs/${slug}`;
-  const title = `${club.name}｜${location}の${girls ? "女子サッカーチーム（中学生）" : "ジュニアサッカークラブ"}`;
+  const title = buildClubTitle(club, sels, { girls });
 
   return {
     title, description: desc,
@@ -209,11 +213,17 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
     ...(club.official_url && { url: club.official_url }),
     ...(club.description && { description: club.description }),
   };
+  // 開催日と会場が決まっている募集は Event として、あわせてパンくずも構造化データで出す（lib/club-seo.ts）
+  const jsonLdAll = [
+    jsonLd,
+    buildBreadcrumbJsonLd(club, slug, { girls, areaPath: prefSlug ? areaPath(prefSlug) : null }),
+    ...buildEventJsonLd(club, slug, selections, today),
+  ];
 
   return (
     <div style={{ background: "var(--kf-bg)", minHeight: "100vh", color: "var(--kf-text)" }}>
       <script type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdAll).replace(/</g, "\\u003c") }} />
       <Header />
       <main className="kf-container" style={{ padding: "24px 16px 56px", maxWidth: 820 }}>
         <Link href={girls ? "/clubs/girls" : "/clubs"} style={{ fontSize: 13, color: "var(--kf-primary)", textDecoration: "none" }}>{girls ? "← 女子チーム一覧" : "← クラブ一覧"}</Link>
