@@ -37,7 +37,8 @@ export default async function PositionVideoPage({ params }: { params: Promise<{ 
       name: v.title,
       description: v.description,
       thumbnailUrl: [`${SITE_URL}${v.poster}`],
-      uploadDate: v.uploadDate,
+      // Google は日時にタイムゾーンを求める。日付だけの値に日本時間を付けて出す
+      uploadDate: /T/.test(v.uploadDate) ? v.uploadDate : `${v.uploadDate}T09:00:00+09:00`,
       duration: `PT${v.durationSec}S`,
       contentUrl: `${SITE_URL}${v.video}`,
       inLanguage: "ja",
