@@ -1,5 +1,12 @@
 {
   "crons": [
-    { "path": "/api/cron/partner", "schedule": "17 0 * * *" }
+    {
+      "path": "/api/cron/partner",
+      "schedule": "17 0 * * *"
+    },
+    {
+      "path": "/api/cron/app-push",
+      "schedule": "7 23 * * *"
+    }
   ]
 }
