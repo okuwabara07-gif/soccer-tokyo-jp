@@ -18,7 +18,7 @@ BUCKET = "life-posts"
 
 def http(method, url, body=None, headers=None, raw=False):
     data = body if (raw or body is None) else json.dumps(body).encode()
-    req = urllib.request.Request(url, data=data, method=method, headers=headers or {})
+    req = urllib.request.Request(url, data=data, method=method, headers={"User-Agent": "soccer-selection-reel/1.0", **(headers or {})})
     with urllib.request.urlopen(req, timeout=120) as r:
         t = r.read()
         return json.loads(t) if t and not raw else t
@@ -51,4 +51,15 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        import traceback
+        tb = traceback.format_exc()
+        print(tb)
+        try:  # Actions のログが見られなくても原因が分かるように、失敗をDBに残す
+            import uuid
+            http("POST", f"{SB}/rest/v1/ig_reels", {"id": str(uuid.uuid4()), "topic_id": "(error)", "script": {}, "status": "failed", "error": tb[-1800:]},
+                 sb_headers({"Prefer": "return=minimal"}))
+        finally:
+            sys.exit(1)
