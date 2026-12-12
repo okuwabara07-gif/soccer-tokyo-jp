@@ -13,7 +13,7 @@ from render_reel import render  # noqa: E402
 
 SB = os.environ["SUPABASE_URL"].rstrip("/")
 SRK = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
-BUCKET = "life-posts"
+BUCKET = "ig-reels"  # 公開バケット（video/mp4・50MBまで）
 
 
 def http(method, url, body=None, headers=None, raw=False):
@@ -41,7 +41,7 @@ def main():
     rid, sc = nx["id"], nx["script"]
     out = HERE / f"{rid}.mp4"
     secs = render(sc, str(out))
-    path = f"reels/{rid}.mp4"
+    path = f"{rid}.mp4"
     http("POST", f"{SB}/storage/v1/object/{BUCKET}/{path}", out.read_bytes(),
          {"apikey": SRK, "Authorization": f"Bearer {SRK}", "Content-Type": "video/mp4", "x-upsert": "true"}, raw=True)
     row = {"id": rid, "topic_id": sc.get("tag", ""), "position": sc.get("tag", "").split("｜")[-1], "title": sc.get("title"), "script": sc,
