@@ -17,3 +17,5 @@ create table if not exists public.ig_reels (
 create index if not exists ig_reels_created_idx on public.ig_reels (created_at desc);
 alter table public.ig_reels enable row level security;
 -- 公開読み取りは不要。サービスロールのみ使う。
+-- 投稿側（SalonRinkプロジェクトの soccer-ig 関数）が、描画済みの行だけ匿名キーで読めるようにする
+create policy ig_reels_read_rendered on public.ig_reels for select to anon using (status = 'rendered');

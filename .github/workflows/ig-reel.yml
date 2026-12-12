@@ -1,12 +1,12 @@
 name: Instagramリール作成（1日2回）
 
-# 台本(Haiku)→検品→図解アニメを描画→Storageへ保存→ig_reels に status=rendered で記録。
+# 検品済みの台本を受け取り→図解アニメを描画→Storageへ保存→ig_reels に status=rendered で記録。
 # 投稿は SalonRink側の soccer-ig 関数（pg_cron）が行う。ここでは投稿しない。
-# 必要なシークレット: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ANTHROPIC_API_KEY
+# 台本は SalonRink 側の soccer-ig-reel 関数が作る。必要なシークレット: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
 on:
   schedule:
-    - cron: '41 2 * * *'   # 11:41 JST
-    - cron: '13 9 * * *'   # 18:13 JST
+    - cron: '41 2 * * *'   # 11:41 JST（台本は10:50に作成）
+    - cron: '13 9 * * *'   # 18:13 JST（台本は17:20に作成）
   workflow_dispatch:
   push:
     branches: [feat/ig-reel-auto]
@@ -30,7 +30,6 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python3 scripts/reel/run.py
       - name: 動画を残す
         if: always()
