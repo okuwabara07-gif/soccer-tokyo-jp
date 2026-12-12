@@ -1,9 +1,25 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><link rel="stylesheet" href="lib.css">
-<style>#bar{gap:10px}</style></head>
+<style>#bar{gap:10px}
+#quiz{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(9,26,46,.72);color:#fff;text-align:center}
+#quiz .q{font-size:104px;font-weight:900;background:var(--orange);padding:14px 44px;border-radius:30px;box-shadow:0 12px 0 rgba(0,0,0,.35)}
+#quiz .n{font-size:260px;font-weight:900;color:var(--yellow);line-height:1.1;margin-top:20px;text-shadow:0 10px 0 var(--navy)}
+#quiz .s{font-size:48px;font-weight:900;opacity:.9}
+#hookline{position:absolute;left:0;right:0;top:1380px;text-align:center;font-size:46px;font-weight:900;color:var(--yellow);opacity:0;text-shadow:0 4px 0 rgba(0,0,0,.5)}
+#map{position:absolute;left:0;top:960px;width:1080px;height:960px;opacity:0}
+#divider{position:absolute;left:0;top:952px;width:1080px;height:16px;background:#0b1a2a;opacity:0}
+.pv{position:absolute;left:0;font-size:46px;font-weight:900;padding:10px 34px 10px 28px;border-radius:0 40px 40px 0;opacity:0}
+#pv1{top:330px;background:var(--yellow);color:var(--navy)}
+#pv2{top:1000px;background:rgba(13,42,74,.92);color:#fff}
+.lab2{position:absolute;transform:translate(-50%,-100%);font-weight:900;font-size:48px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.55);opacity:0;white-space:nowrap}
+.lab2::after{content:"";display:block;margin:4px auto 0;width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:18px solid #fff}
+</style></head>
 <body>
 <canvas id="c"></canvas>
 <div id="labs"></div>
+<canvas id="map" width="1080" height="960"></canvas><div id="divider"></div>
+<div id="pv1" class="pv">選手目線</div><div id="pv2" class="pv">上から見ると</div>
+<div id="lHero" class="lab2">キミ</div><div id="lOpp" class="lab2">相手</div>
 <div id="top" class="ov">
   <div id="series"><span class="tag" id="tag"></span><span id="ttl"></span></div>
   <div id="bar"></div>
@@ -12,13 +28,16 @@
 <div id="badge" class="ov"></div>
 <div id="cap" class="ov"><div class="box"></div></div>
 <div id="card" class="ov"><div></div></div>
+<div id="quiz" class="ov"><div class="q">キミならどうする？</div><div class="n"></div><div class="s">答えは次の画面で</div></div>
 <div id="brand" class="ov">soccer-selection.jp</div>
+<div id="hookline">最後の「こうする」が一番大事</div>
 <div id="title" class="ov"><div class="k" id="kick"></div><div class="t" id="tt"></div></div>
 <div id="end" class="ov">
   <h2>まとめ</h2>
   <div id="rows"></div>
   <div class="foot">保存して次の練習で試そう</div>
-  <div class="follow">フォローで<br>ジュニアユースのコツが届く<span>@soccer_kanto_jp</span></div>
+  <div class="follow">フォローで<br>次のコツを見逃さない<span>@soccer_kanto_jp</span></div>
+  <div class="next" id="next"></div>
   <div class="site">soccer-selection.jp</div>
 </div>
 <script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
@@ -41,10 +60,14 @@ circleLine(X(50),Z(100),3.2);
 goal(Z(0)); stand(0, Z(0) + 7, 0);
 
 // ---- 時間割 ----
-const T0 = 2.8, STEP = 4.6, END = 5.2;
+const T0 = 2.2, STEP = 3.9, END = 4.6, QUIZ = 2.4; // テンポ速め。NGのあとに「キミならどうする？」を挟む
 const steps = sc.steps, N = steps.length;
-const tStep = i => T0 + i * STEP, tEnd = T0 + N * STEP, DUR = tEnd + END;
+const firstOK = Math.max(1, steps.findIndex(s => s.tag === 'OK'));
+const tStep = i => T0 + i * STEP + (i >= firstOK ? QUIZ : 0), tEnd = tStep(N - 1) + STEP, DUR = tEnd + END;
+const tQuiz = tStep(firstOK) - QUIZ;
+const stepAt = t => { let i = 0; for (let j = 0; j < N; j++) if (t >= tStep(j)) i = j; return i; };
 window.DURATION = DUR;
+const tSplit = N > 1 ? tStep(1) : tEnd; // 2本目のステップから2画面（上: 選手目線 / 下: 上から見ると）
 
 // ---- 文字 ----
 document.getElementById('tag').textContent = (sc.tag || '').split('｜').pop() || 'コツ';
@@ -52,6 +75,7 @@ document.getElementById('ttl').textContent = sc.title;
 document.getElementById('kick').textContent = sc.kicker || 'ジュニアユースを目指す君へ';
 { const ls = esc(sc.hook).split(/(?<=、)/); const tt = document.getElementById('tt');
   tt.innerHTML = ls.join('<br>'); tt.style.fontSize = Math.min(124, Math.floor(960 / Math.max(...ls.map(l => l.length)))) + 'px'; }
+document.getElementById('next').textContent = sc.next ? `次回：${sc.next}` : '次回：セレクションで差がつく別のコツ';
 document.getElementById('bar').innerHTML = steps.map(() => '<div><i></i></div>').join('');
 document.getElementById('rows').innerHTML = sc.points.map((p, i) => `<div class="row"><div class="n">${i + 1}</div><span>${esc(p)}</span></div>`).join('');
 const wrapCap = s => { // 句読点で2行に。長い行は文字を小さくして1行に収める
@@ -88,7 +112,7 @@ const camP = V(0, 0, 0), camL = V(0, 0, 0);
 
 window.render = function (t) {
   // どのステップか
-  const i = cl(Math.floor((t - T0) / STEP), 0, N - 1), lt = t - tStep(i);
+  const i = stepAt(t), lt = Math.min(t - tStep(i), STEP); // 問いかけ中は直前のNGの最後の形で止める
   const prev = Math.max(0, i - 1);
   const mv = t < T0 ? 0 : ss(0.15, 1.1, lt); // 前のステップの位置 → このステップの位置
   // 選手
@@ -124,15 +148,27 @@ window.render = function (t) {
     aimArrow(g, fx, fz, tx - fx, tz - fz); g.userData.m.scale.set(1, Math.max(0.05, L * grow), 1);
     setOp(g, t >= T0 ? 0.9 * grow * (1 - ss(STEP - 0.3, STEP, lt)) : 0);
   });
-  // カメラ（ステップ間はなめらかに移動）
-  const fa = frames[prev], fb = frames[i], k = t < T0 ? 0 : ss(0, 1.0, lt);
-  if (t < T0) { camP.copy(fb.p).add(V(4, 4, -4)).lerp(fb.p, ss(0, T0, t)); camL.copy(fb.l); }
-  else { camP.copy(fa.p).lerp(fb.p, i === 0 ? 1 : k); camL.copy(fa.l).lerp(fb.l, i === 0 ? 1 : k); }
-  cam.position.copy(camP); cam.lookAt(camL);
-  renderer.render(scene, cam);
+  const split = t >= tSplit && t < tEnd;
+  if (!split) {
+    // カメラ（ステップ間はなめらかに移動）
+    const fa = frames[prev], fb = frames[i], k = t < T0 ? 0 : ss(0, 1.0, lt);
+    if (t < T0) { camP.copy(fb.p).add(V(4, 4, -4)).lerp(fb.p, ss(0, T0, t)); camL.copy(fb.l); }
+    else { camP.copy(fa.p).lerp(fb.p, i === 0 ? 1 : k); camL.copy(fa.l).lerp(fb.l, i === 0 ? 1 : k); }
+    cam.position.copy(camP); cam.lookAt(camL);
+    renderer.render(scene, cam);
+  } else {
+    renderSplit(t, i, prev, lt, mv);
+  }
+  const sp = split ? 1 : 0;
+  ['map', 'divider', 'pv1', 'pv2'].forEach(id => ovOp(id, sp));
+  document.getElementById('cap').style.bottom = split ? '930px' : '250px';
+  document.getElementById('badge').style.top = split ? '440px' : '380px';
+  if (!split) { ovOp('lHero', 0); ovOp('lOpp', 0); }
 
   // 文字
-  ovOp('title', fade(t, 0, T0, 0.4)); ovOp('top', ss(T0 - 0.2, T0 + 0.2, t) * (1 - ss(tEnd, tEnd + 0.4, t))); ovOp('end', ss(tEnd, tEnd + 0.6, t));
+  ovOp('title', fade(t, 0, T0, 0.4)); ovOp('hookline', fade(t, 0.5, T0, 0.3));
+  { const q = t >= tQuiz && t < tQuiz + QUIZ; ovOp('quiz', q ? fade(t, tQuiz, tQuiz + QUIZ, 0.2) : 0);
+    if (q) { const n = String(3 - Math.min(2, Math.floor((t - tQuiz) / (QUIZ / 3)))); const e = document.querySelector('#quiz .n'); if (e.textContent !== n) e.textContent = n; } } ovOp('top', ss(T0 - 0.2, T0 + 0.2, t) * (1 - ss(tEnd, tEnd + 0.4, t))); ovOp('end', ss(tEnd, tEnd + 0.6, t));
   document.querySelectorAll('#bar i').forEach((b, j) => b.style.width = (cl((t - tStep(j)) / STEP) * 100) + '%');
   const st = steps[i];
   const stepEl = document.getElementById('step'); const sh = `<b>${['①','②','③','④','⑤'][i]}</b> ${st.tag === 'NG' ? 'よくある失敗' : 'こうする'}`;
@@ -141,9 +177,90 @@ window.render = function (t) {
   timed('cap', t, steps.map((s, j) => [tStep(j) + 0.4, tStep(j) + STEP - 0.1, wrapCap(s.caption)]), '.box');
   for (const id of ids) {
     const p = st.players.find(q => q.id === id);
-    if (p && p.hl && team[id] === 'us') label('me' + id, 'c', 'キミ', V(P[id].position.x, 2.5, P[id].position.z), t >= T0 ? fade(t, tStep(i) + 0.3, tStep(i) + STEP - 0.1) : 0);
+    if (p && p.hl && team[id] === 'us' && !(t >= tSplit && t < tEnd)) label('me' + id, 'c', 'キミ', V(P[id].position.x, 2.5, P[id].position.z), t >= T0 ? fade(t, tStep(i) + 0.3, tStep(i) + STEP - 0.1) : 0);
     else label('me' + id, 'c', '', V(0, 0, 0), 0);
   }
 };
+
+// ---------- 2画面（上: 選手目線の3D / 下: 上から見た図） ----------
+const W = 1080, H = 1920;
+const heroOf = i => { const s = steps[i]; return (s.players.find(p => p.hl && p.team === 'us') || steps.flatMap(x => x.players).find(p => p.hl && p.team === 'us') || s.players.find(p => p.team === 'us')).id; };
+const camS = { p: null, l: null };
+function renderSplit(t, i, prev, lt, mv) {
+  const hero = heroOf(i), hp = P[hero].position, bp = ball.position;
+  // 相手: ボールに一番近い相手
+  const opp = ids.filter(id => team[id] === 'them').sort((a, b) => P[a].position.distanceTo(bp) - P[b].position.distanceTo(bp))[0];
+  // 主役の少し後ろ・目の高さから、ボール（持っているならゴール方向）を見る
+  let tx = bp.x, tz = bp.z;
+  if (Math.hypot(bp.x - hp.x, bp.z - hp.z) < 1.6) { tx = hp.x; tz = hp.z + 8; }
+  let dx = tx - hp.x, dz = tz - hp.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+  const want = V(hp.x - dx * 6.0 + dz * 1.6, 3.1, hp.z - dz * 6.0 - dx * 1.6), look = V((hp.x + tx) / 2, 0.8, (hp.z + tz) / 2);
+  if (!camS.p || t - (camS.t || 0) > 0.2 || t < camS.t) { camS.p = want.clone(); camS.l = look.clone(); }
+  camS.p.lerp(want, 0.08); camS.l.lerp(look, 0.08); camS.t = t;
+  cam.position.copy(camS.p); cam.lookAt(camS.l);
+  const Hh = H / 2;
+  cam.aspect = W / Hh; cam.updateProjectionMatrix();
+  renderer.setScissorTest(true); renderer.setViewport(0, Hh, W, Hh); renderer.setScissor(0, Hh, W, Hh);
+  renderer.render(scene, cam);
+  renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+  // 上の画面のラベル
+  const put = (el, v3, op) => { const v = v3.clone().project(cam); const e = document.getElementById(el); e.style.left = ((v.x + 1) / 2 * W) + 'px'; e.style.top = ((1 - v.y) / 2 * Hh) + 'px'; e.style.opacity = v.z < 1 && v.y < 1 && v.y > -1 ? op : 0; };
+  const lo = fade(t, tStep(i) + 0.3, tStep(i) + STEP - 0.1);
+  put('lHero', V(hp.x, 2.3, hp.z), lo);
+  if (opp) put('lOpp', V(P[opp].position.x, 2.3, P[opp].position.z), lo); else ovOp('lOpp', 0);
+  cam.aspect = W / H; cam.updateProjectionMatrix();
+  drawMap(t, i, prev, lt, mv, hero);
+}
+
+const mapCv = document.getElementById('map'), g = mapCv.getContext('2d');
+let zm = { x0: 0, y0: 0, s: 9.4 }; // 表示範囲（動きのある所に寄る）
+const MX = x => 540 + (x - zm.x0) * zm.s, MY = y => 480 + (y - zm.y0) * zm.s;
+const boxOf = i => { const pts = steps[i].players.map(p => [p.x, p.y]); (steps[i].arrows || []).forEach(a => pts.push(a.from, a.to)); if (steps[i].ball) pts.push(steps[i].ball);
+  const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]); const w = Math.max(...xs) - Math.min(...xs) + 24, h = Math.max(...ys) - Math.min(...ys) + 24;
+  return { x0: (Math.min(...xs) + Math.max(...xs)) / 2, y0: (Math.min(...ys) + Math.max(...ys)) / 2, s: Math.min(1000 / w, 880 / h, 22) }; };
+const boxes = steps.map((_, i) => boxOf(i));
+function drawMap(t, i, prev, lt, mv, hero) {
+  { const a = boxes[prev], b = boxes[i], q = i === 0 ? 1 : ss(0, 1.0, lt); zm = { x0: lerp(a.x0, b.x0, q), y0: lerp(a.y0, b.y0, q), s: lerp(a.s, b.s, q) }; }
+  g.clearRect(0, 0, 1080, 960);
+  g.fillStyle = '#34713e'; g.fillRect(0, 0, 1080, 960); for (let k = 0; k < 20; k += 2) { g.fillStyle = '#3a7a44'; g.fillRect(0, MY(k * 5), 1080, 5 * zm.s); }
+  g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 4;
+  g.strokeRect(MX(0), MY(0), MX(100) - MX(0), MY(100) - MY(0));
+  g.strokeRect(MX(20), MY(0), MX(80) - MX(20), MY(17) - MY(0));
+  g.strokeRect(MX(36), MY(0), MX(64) - MX(36), MY(6) - MY(0));
+  g.beginPath(); g.arc(MX(50), MY(100), 13 * zm.s, Math.PI, 2 * Math.PI); g.stroke();
+  g.lineWidth = 10; g.beginPath(); g.moveTo(MX(44), MY(0) - 6); g.lineTo(MX(56), MY(0) - 6); g.stroke();
+  const st = steps[i], ps = steps[prev];
+  const lp = (id, k) => { const a = (ps.players.find(p => p.id === id) || st.players.find(p => p.id === id)), b = st.players.find(p => p.id === id) || a; return [lerp(a.x, b.x, k), lerp(a.y, b.y, k)]; };
+  const k = i === 0 ? 1 : mv;
+  // 矢印
+  (st.arrows || []).forEach((a, n) => {
+    const grow = ss(1.2 + n * 0.4, 2.0 + n * 0.4, lt), op = grow * (1 - ss(STEP - 0.3, STEP, lt)); if (op <= 0) return;
+    const x0 = MX(a.from[0]), y0 = MY(a.from[1]), x1 = lerp(x0, MX(a.to[0]), grow), y1 = lerp(y0, MY(a.to[1]), grow);
+    g.globalAlpha = op; g.strokeStyle = g.fillStyle = a.type === 'pass' ? '#ffd34d' : '#2ec4e6'; g.lineWidth = 9;
+    g.setLineDash(a.type === 'run' ? [24, 16] : []); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.setLineDash([]);
+    const an = Math.atan2(y1 - y0, x1 - x0); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - 34 * Math.cos(an - .45), y1 - 34 * Math.sin(an - .45)); g.lineTo(x1 - 34 * Math.cos(an + .45), y1 - 34 * Math.sin(an + .45)); g.closePath(); g.fill();
+    g.globalAlpha = 1;
+  });
+  // 選手
+  for (const id of ids) {
+    const [x, y] = lp(id, k), cx = MX(x), cy = MY(y);
+    if (id === hero) { g.fillStyle = 'rgba(255,211,77,.45)'; g.beginPath(); g.arc(cx, cy, 52, 0, 7); g.fill(); g.strokeStyle = '#ffd34d'; g.lineWidth = 7; g.beginPath(); g.arc(cx, cy, 40, 0, 7); g.stroke(); }
+    g.fillStyle = team[id] === 'us' ? '#1f5fbf' : '#f2f2f2'; g.beginPath(); g.arc(cx, cy, 30, 0, 7); g.fill();
+    g.lineWidth = 6; g.strokeStyle = team[id] === 'us' ? '#ffffff' : '#d33b3b'; g.stroke();
+  }
+  // ボール
+  const b0 = ps.ball || st.ball, b1 = st.ball || b0;
+  if (b1) {
+    let bx = lerp(b0[0], b1[0], k), by = lerp(b0[1], b1[1], k);
+    const pass = (st.arrows || []).find(a => a.type === 'pass');
+    if (pass && lt > 2.6) { const q = ss(2.6, 3.5, lt); bx = lerp(pass.from[0], pass.to[0], q); by = lerp(pass.from[1], pass.to[1], q); }
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(MX(bx), MY(by), 13, 0, 7); g.fill(); g.strokeStyle = '#111'; g.lineWidth = 3; g.stroke();
+  }
+  // 「自分」ラベル
+  const [hx, hy] = lp(hero, k);
+  g.font = '900 46px "Noto Sans CJK JP"'; g.lineWidth = 8; g.strokeStyle = 'rgba(0,0,0,.6)'; g.fillStyle = '#ffd34d';
+  g.strokeText('自分', MX(hx) + 56, MY(hy) + 16); g.fillText('自分', MX(hx) + 56, MY(hy) + 16);
+}
+
 window.ready = true;
 </script></body></html>
