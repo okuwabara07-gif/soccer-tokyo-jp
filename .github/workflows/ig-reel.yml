@@ -1,0 +1,42 @@
+name: Instagramリール作成（1日2回）
+
+# 台本(Haiku)→検品→図解アニメを描画→Storageへ保存→ig_reels に status=rendered で記録。
+# 投稿は SalonRink側の soccer-ig 関数（pg_cron）が行う。ここでは投稿しない。
+# 必要なシークレット: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ANTHROPIC_API_KEY
+on:
+  schedule:
+    - cron: '41 2 * * *'   # 11:41 JST
+    - cron: '13 9 * * *'   # 18:13 JST
+  workflow_dispatch:
+  push:
+    branches: [feat/ig-reel-auto]
+    paths: ['scripts/reel/**', '.github/workflows/ig-reel.yml']
+
+concurrency:
+  group: ig-reel
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 日本語フォントと描画ライブラリ
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg libcairo2
+          pip install -q cairocffi
+      - name: リールを1本作る
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python3 scripts/reel/run.py
+      - name: 動画を残す
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ github.run_id }}
+          path: scripts/reel/*.mp4
+          retention-days: 7
+          if-no-files-found: ignore
