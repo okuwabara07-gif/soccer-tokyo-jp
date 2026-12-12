@@ -1,0 +1,25 @@
+{
+  "tag": "ポジション別のコツ｜FW・MF",
+  "hook": "2対1なのに、なぜ取られる？",
+  "title": "2対1の崩し方",
+  "steps": [
+    {"tag": "NG", "caption": "ボールを持ったまま、DFに真っすぐ向かう",
+     "players": [{"id":"a","team":"us","x":40,"y":60,"label":"10","hl":true},{"id":"b","team":"us","x":70,"y":62,"label":"7"},{"id":"d","team":"them","x":50,"y":38,"label":""}],
+     "ball": [43,57],
+     "arrows": [{"from":[40,60],"to":[48,42],"type":"run"}]},
+    {"tag": "NG", "caption": "DFは1人で2人を止められる位置に立つだけ",
+     "players": [{"id":"a","team":"us","x":47,"y":45,"label":"10"},{"id":"b","team":"us","x":70,"y":55,"label":"7"},{"id":"d","team":"them","x":52,"y":38,"label":"","hl":true}],
+     "ball": [49,43],
+     "arrows": []},
+    {"tag": "OK", "caption": "DFを自分に引きつけてから、横へパス",
+     "players": [{"id":"a","team":"us","x":42,"y":46,"label":"10","hl":true},{"id":"b","team":"us","x":70,"y":48,"label":"7"},{"id":"d","team":"them","x":45,"y":40,"label":""}],
+     "ball": [45,44],
+     "arrows": [{"from":[45,44],"to":[68,46],"type":"pass"},{"from":[42,46],"to":[50,25],"type":"run"}]},
+    {"tag": "OK", "caption": "出したらすぐ前へ。DFは2人を見られない",
+     "players": [{"id":"a","team":"us","x":50,"y":24,"label":"10","hl":true},{"id":"b","team":"us","x":68,"y":40,"label":"7"},{"id":"d","team":"them","x":56,"y":34,"label":""}],
+     "ball": [65,40],
+     "arrows": [{"from":[65,40],"to":[51,26],"type":"pass"}]}
+  ],
+  "points": ["DFを自分に引きつける", "パスは横、走るのは前", "出したらすぐ動く"],
+  "cta": "保存して練習前に見てね"
+}

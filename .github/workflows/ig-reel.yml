@@ -1,0 +1,42 @@
+name: Instagramリール作成（1日2回）
+
+# 検品済みの台本を受け取り→3Dで描画（scripts/position-videos/auto.html）→Storage ig-reels→ig_reels に status=rendered で記録。
+# 台本づくりと投稿は SalonRink 側の soccer-ig-reel 関数が行う。ここでは投稿しない。
+# 必要なシークレット: NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+on:
+  schedule:
+    - cron: '23 2 * * *'   # 11:23 JST（台本は10:50に作成）
+    - cron: '13 9 * * *'   # 18:13 JST（台本は17:50に作成）
+  workflow_dispatch:
+  push:
+    branches: [feat/ig-reel-auto]
+    paths: ['scripts/reel/**', 'scripts/position-videos/auto.html', 'scripts/position-videos/render_auto.py', '.github/workflows/ig-reel.yml']
+
+concurrency:
+  group: ig-reel
+  cancel-in-progress: false
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: 日本語フォント・ffmpeg・3D描画用のブラウザ
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk ffmpeg
+          pip install -q playwright && python3 -m playwright install --with-deps chromium
+          cd scripts/position-videos && npm install --silent
+      - name: リールを1本作る
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: python3 scripts/reel/run.py
+      - name: 動画を残す
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reel-${{ github.run_id }}
+          path: scripts/reel/*.mp4
+          retention-days: 7
+          if-no-files-found: ignore
