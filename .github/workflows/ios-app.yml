@@ -1,0 +1,35 @@
+# iOS アプリ（mobile/）のビルドと App Store Connect への送信
+# 手動実行（Actions → ios-app → Run workflow）。必要なシークレット：EXPO_TOKEN
+# 初回だけは Mac で `eas build -p ios` を手元実行して証明書を作っておくこと（Expo の CI 手順どおり）
+name: ios-app
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "build=ビルドして申請 / update=画面・文言だけ配信（OTA）"
+        required: true
+        default: build
+        type: choice
+        options: [build, update]
+jobs:
+  ios:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: npm ci
+      - if: inputs.mode == 'build'
+        run: eas build -p ios --profile production --non-interactive --auto-submit --no-wait
+      - if: inputs.mode == 'update'
+        run: eas update --branch production --message "${{ github.sha }}" --non-interactive
