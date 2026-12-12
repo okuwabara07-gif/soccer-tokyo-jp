@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""リール1本を描画する: 検品済みの台本を受け取る → 図解アニメを描画 → Storageへ → ig_reels(status=rendered) に記録。
+"""リール1本を描画する: 検品済みの台本を受け取る → 3Dで描画（position-videos/auto.html） → Storageへ → ig_reels(status=rendered) に記録。
 台本づくりと投稿は SalonRink 側の soccer-ig-reel 関数が行う。
 
 必要な環境変数: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
@@ -9,7 +9,8 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE))
-from render_reel import render  # noqa: E402
+import subprocess  # noqa: E402
+RENDER3D = HERE.parent / "position-videos" / "render_auto.py"  # 3D（既存のポジション別動画と同じ見た目）
 
 SB = os.environ["SUPABASE_URL"].rstrip("/")
 SRK = os.environ["SUPABASE_SERVICE_ROLE_KEY"]
@@ -40,7 +41,10 @@ def main():
         print("台本の待ちなし"); return
     rid, sc = nx["id"], nx["script"]
     out = HERE / f"{rid}.mp4"
-    secs = render(sc, str(out))
+    src = HERE / f"{rid}.json"
+    src.write_text(json.dumps(sc, ensure_ascii=False))
+    subprocess.run([sys.executable, str(RENDER3D), str(src), "full", str(out)], check=True)
+    secs = 0.0
     path = f"{rid}.mp4"
     http("POST", f"{SB}/storage/v1/object/{BUCKET}/{path}", out.read_bytes(),
          {"apikey": SRK, "Authorization": f"Bearer {SRK}", "Content-Type": "video/mp4", "x-upsert": "true"}, raw=True)

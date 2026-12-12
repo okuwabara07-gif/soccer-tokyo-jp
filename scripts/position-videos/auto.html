@@ -1,0 +1,149 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><link rel="stylesheet" href="lib.css">
+<style>#bar{gap:10px}</style></head>
+<body>
+<canvas id="c"></canvas>
+<div id="labs"></div>
+<div id="top" class="ov">
+  <div id="series"><span class="tag" id="tag"></span><span id="ttl"></span></div>
+  <div id="bar"></div>
+  <div id="step"></div>
+</div>
+<div id="badge" class="ov"></div>
+<div id="cap" class="ov"><div class="box"></div></div>
+<div id="card" class="ov"><div></div></div>
+<div id="brand" class="ov">soccer-selection.jp</div>
+<div id="title" class="ov"><div class="k" id="kick"></div><div class="t" id="tt"></div></div>
+<div id="end" class="ov">
+  <h2>まとめ</h2>
+  <div id="rows"></div>
+  <div class="foot">保存して次の練習で試そう</div>
+  <div class="follow">フォローで<br>ジュニアユースのコツが届く<span>@soccer_kanto_jp</span></div>
+  <div class="site">soccer-selection.jp</div>
+</div>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+// 台本JSON（scripts/reel/library.py と同じ形）を3Dで再生する汎用プレイヤー。
+// 座標: x,y=0〜100。y=0 が図のゴール。 window.SCRIPT に台本を入れるか ?s=xxx.json で読む。
+import {THREE,scene,cam,renderer,line,circleLine,stand,goal,player,pose,face,makeBall,placeBall,decal,setOp,arrowGeo,aimArrow,cl,ss,lerp,fade,V,ovOp,label,timed} from './lib.js';
+
+const q = new URLSearchParams(location.search);
+const sc = window.SCRIPT || await (await fetch(q.get('s'))).json();
+const esc = s => String(s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+// ---- 座標変換（ピッチ幅 約34m・ゴールは z=+22）----
+const X = x => (50 - x) * 0.24, Z = y => 22 - y * 0.30; // ゴール側から見て x=0 が左
+// ピッチのライン
+line(X(0),Z(0),X(100),Z(0)); line(X(0),Z(0),X(0),Z(100)); line(X(100),Z(0),X(100),Z(100)); line(X(0),Z(100),X(100),Z(100));
+line(X(20),Z(0),X(20),Z(17)); line(X(80),Z(0),X(80),Z(17)); line(X(20),Z(17),X(80),Z(17));
+line(X(36),Z(0),X(36),Z(6)); line(X(64),Z(0),X(64),Z(6)); line(X(36),Z(6),X(64),Z(6));
+circleLine(X(50),Z(100),3.2);
+goal(Z(0)); stand(0, Z(0) + 7, 0);
+
+// ---- 時間割 ----
+const T0 = 2.8, STEP = 4.6, END = 5.2;
+const steps = sc.steps, N = steps.length;
+const tStep = i => T0 + i * STEP, tEnd = T0 + N * STEP, DUR = tEnd + END;
+window.DURATION = DUR;
+
+// ---- 文字 ----
+document.getElementById('tag').textContent = (sc.tag || '').split('｜').pop() || 'コツ';
+document.getElementById('ttl').textContent = sc.title;
+document.getElementById('kick').textContent = sc.kicker || 'ジュニアユースを目指す君へ';
+{ const ls = esc(sc.hook).split(/(?<=、)/); const tt = document.getElementById('tt');
+  tt.innerHTML = ls.join('<br>'); tt.style.fontSize = Math.min(124, Math.floor(960 / Math.max(...ls.map(l => l.length)))) + 'px'; }
+document.getElementById('bar').innerHTML = steps.map(() => '<div><i></i></div>').join('');
+document.getElementById('rows').innerHTML = sc.points.map((p, i) => `<div class="row"><div class="n">${i + 1}</div><span>${esc(p)}</span></div>`).join('');
+const wrapCap = s => { // 句読点で2行に。長い行は文字を小さくして1行に収める
+  const k = s.search(/[、。]/); const ls = k > 3 && k < s.length - 3 ? [s.slice(0, k + 1), s.slice(k + 1)] : [s];
+  const fs = Math.min(76, Math.floor(880 / Math.max(...ls.map(l => l.length))));
+  return `<span style="font-size:${fs}px">${ls.map(esc).join('<br>')}</span>`;
+};
+
+// ---- 選手・ボール・矢印 ----
+const ids = [...new Set(steps.flatMap(s => s.players.map(p => p.id)))];
+const team = {}; steps.forEach(s => s.players.forEach(p => team[p.id] = p.team));
+const P = {};
+for (const id of ids) P[id] = team[id] === 'us' ? player(0x1f5fbf, 0x0d2a4a, 0x1f5fbf) : player(0xf2f2f2, 0xd33b3b, 0xf2f2f2);
+const ring = {}; for (const id of ids) ring[id] = decal(new THREE.RingGeometry(0.6, 0.82, 48), 0x2ec4e6);
+const ball = makeBall();
+const maxAr = Math.max(1, ...steps.map(s => (s.arrows || []).length));
+const ars = [...Array(maxAr)].map(() => ({ pass: decal(arrowGeo(1, 0.22, 0.55), 0xffd34d, 0.03), run: decal(arrowGeo(1, 0.22, 0.55), 0x2ec4e6, 0.03) }));
+const pos = (i, id) => { const p = steps[i].players.find(q => q.id === id); return p ? [X(p.x), Z(p.y)] : null; };
+const ballPos = i => steps[i].ball ? [X(steps[i].ball[0]), Z(steps[i].ball[1])] : null;
+
+// カメラ: そのステップの選手が全部入る高さから、ゴール側をやや斜めに見る
+function frameOf(i) {
+  const pts = steps[i].players.map(p => [X(p.x), Z(p.y)]);
+  (steps[i].arrows || []).forEach(a => { pts.push([X(a.from[0]), Z(a.from[1])], [X(a.to[0]), Z(a.to[1])]); });
+  const xs = pts.map(p => p[0]), zs = pts.map(p => p[1]);
+  const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+  // 縦長画面は横が狭い（水平の画角 約28°）。横幅と奥行きの両方が入る距離にする
+  const w = Math.max(...xs) - Math.min(...xs) + 6, dpt = Math.max(...zs) - Math.min(...zs) + 6;
+  const d = Math.max(w * 1.75, dpt * 1.15, 13);
+  return { p: V(cx, d * 0.8, cz - d * 0.6), l: V(cx, 0, cz + 0.8) };
+}
+const frames = steps.map((_, i) => frameOf(i));
+const camP = V(0, 0, 0), camL = V(0, 0, 0);
+
+window.render = function (t) {
+  // どのステップか
+  const i = cl(Math.floor((t - T0) / STEP), 0, N - 1), lt = t - tStep(i);
+  const prev = Math.max(0, i - 1);
+  const mv = t < T0 ? 0 : ss(0.15, 1.1, lt); // 前のステップの位置 → このステップの位置
+  // 選手
+  for (const id of ids) {
+    const a = pos(prev, id) || pos(i, id), b = pos(i, id) || a;
+    const x = lerp(a[0], b[0], i === 0 ? 1 : mv), z = lerp(a[1], b[1], i === 0 ? 1 : mv);
+    const moving = i > 0 && lt > 0.15 && lt < 1.1 && Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.3;
+    P[id].position.set(x, 0, z);
+    // 向き: 動いているなら進行方向、止まっていればボールの方
+    const bp = ballPos(i) || [x, z + 1];
+    const dir = moving ? [b[0] - a[0], b[1] - a[1]] : [bp[0] - x, bp[1] - z];
+    if (Math.hypot(dir[0], dir[1]) > 0.05) P[id].rotation.y = face(dir[0], dir[1]);
+    const runArrow = (steps[i].arrows || []).some(ar => ar.type === 'run' && Math.hypot(X(ar.from[0]) - x, Z(ar.from[1]) - z) < 1.5);
+    pose(P[id], { run: moving ? 0.7 : (runArrow && lt > 1.4 ? 0.25 : 0.05), phase: t * 9, crouch: team[id] === 'them' ? 0.25 : 0.2 });
+    const hl = steps[i].players.find(q => q.id === id)?.hl;
+    ring[id].position.set(x, 0, z); setOp(ring[id], hl && t >= T0 ? 0.9 * fade(t, tStep(i) + 0.2, tStep(i) + STEP - 0.05) : 0);
+  }
+  // ボール: 前の位置 → 今の位置。パスの矢印があれば、矢印のあとに受け手へ
+  const b0 = ballPos(prev) || ballPos(i), b1 = ballPos(i) || b0;
+  if (b1) {
+    let bx = lerp(b0[0], b1[0], i === 0 ? 1 : mv), bz = lerp(b0[1], b1[1], i === 0 ? 1 : mv);
+    const pass = (steps[i].arrows || []).find(a => a.type === 'pass');
+    if (pass && lt > 2.6) { const k = ss(2.6, 3.5, lt); bx = lerp(X(pass.from[0]), X(pass.to[0]), k); bz = lerp(Z(pass.from[1]), Z(pass.to[1]), k); }
+    placeBall(ball, bx, bz);
+  }
+  // 矢印（地面）
+  ars.forEach((g, k) => { setOp(g.pass, 0); setOp(g.run, 0); });
+  (steps[i].arrows || []).forEach((a, k) => {
+    const g = a.type === 'pass' ? ars[k].pass : ars[k].run;
+    const fx = X(a.from[0]), fz = Z(a.from[1]), tx = X(a.to[0]), tz = Z(a.to[1]);
+    const L = Math.max(0.5, Math.hypot(tx - fx, tz - fz) - 1.0);
+    const grow = ss(1.2 + k * 0.4, 2.0 + k * 0.4, lt);
+    aimArrow(g, fx, fz, tx - fx, tz - fz); g.userData.m.scale.set(1, Math.max(0.05, L * grow), 1);
+    setOp(g, t >= T0 ? 0.9 * grow * (1 - ss(STEP - 0.3, STEP, lt)) : 0);
+  });
+  // カメラ（ステップ間はなめらかに移動）
+  const fa = frames[prev], fb = frames[i], k = t < T0 ? 0 : ss(0, 1.0, lt);
+  if (t < T0) { camP.copy(fb.p).add(V(4, 4, -4)).lerp(fb.p, ss(0, T0, t)); camL.copy(fb.l); }
+  else { camP.copy(fa.p).lerp(fb.p, i === 0 ? 1 : k); camL.copy(fa.l).lerp(fb.l, i === 0 ? 1 : k); }
+  cam.position.copy(camP); cam.lookAt(camL);
+  renderer.render(scene, cam);
+
+  // 文字
+  ovOp('title', fade(t, 0, T0, 0.4)); ovOp('top', ss(T0 - 0.2, T0 + 0.2, t) * (1 - ss(tEnd, tEnd + 0.4, t))); ovOp('end', ss(tEnd, tEnd + 0.6, t));
+  document.querySelectorAll('#bar i').forEach((b, j) => b.style.width = (cl((t - tStep(j)) / STEP) * 100) + '%');
+  const st = steps[i];
+  const stepEl = document.getElementById('step'); const sh = `<b>${['①','②','③','④','⑤'][i]}</b> ${st.tag === 'NG' ? 'よくある失敗' : 'こうする'}`;
+  if (stepEl.dataset.s !== sh) { stepEl.innerHTML = sh; stepEl.dataset.s = sh; }
+  timed('badge', t, steps.map((s, j) => [tStep(j) + 0.2, tStep(j) + STEP - 0.1, s.tag, s.tag === 'NG' ? 'ng' : 'ok']));
+  timed('cap', t, steps.map((s, j) => [tStep(j) + 0.4, tStep(j) + STEP - 0.1, wrapCap(s.caption)]), '.box');
+  for (const id of ids) {
+    const p = st.players.find(q => q.id === id);
+    if (p && p.hl && team[id] === 'us') label('me' + id, 'c', 'キミ', V(P[id].position.x, 2.5, P[id].position.z), t >= T0 ? fade(t, tStep(i) + 0.3, tStep(i) + STEP - 0.1) : 0);
+    else label('me' + id, 'c', '', V(0, 0, 0), 0);
+  }
+};
+window.ready = true;
+</script></body></html>
