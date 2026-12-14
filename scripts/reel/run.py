@@ -50,7 +50,7 @@ def main():
          {"apikey": SRK, "Authorization": f"Bearer {SRK}", "Content-Type": "video/mp4", "x-upsert": "true"}, raw=True)
     row = {"id": rid, "topic_id": sc.get("tag", ""), "position": sc.get("tag", "").split("｜")[-1], "title": sc.get("title"), "script": sc,
            "status": "rendered", "video_url": f"{SB}/storage/v1/object/public/{BUCKET}/{path}"}
-    http("POST", f"{SB}/rest/v1/ig_reels", row, sb_headers({"Prefer": "return=minimal,resolution=ignore-duplicates"}))
+    http("POST", f"{SB}/rest/v1/ig_reels?on_conflict=id", row, sb_headers({"Prefer": "return=minimal,resolution=merge-duplicates"}))  # 作り直し（表紙の修正など）も rendered に戻す
     print(f"rendered {rid} {secs:.1f}s")
 
 
