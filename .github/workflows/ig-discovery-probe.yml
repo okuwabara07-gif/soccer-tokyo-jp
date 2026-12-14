@@ -1,0 +1,35 @@
+name: インスタ Business Discovery お試し
+
+# 掲載クラブの公式インスタを Graph API（無料）で読めるか試す。手動実行のみ・読み取りのみ。
+on:
+  workflow_dispatch:
+    inputs:
+      prefs:
+        description: '対象の都府県（カンマ区切り）'
+        required: false
+        type: string
+        default: '東京都,神奈川県,埼玉県,千葉県,大阪府'
+      per_pref:
+        description: '都府県ごとの件数'
+        required: false
+        type: string
+        default: '8'
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 試す
+        env:
+          INSTAGRAM_ACCOUNT_ID: ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          PREFS: ${{ inputs.prefs }}
+          PER_PREF: ${{ inputs.per_pref }}
+        run: node scripts/ig-discovery/probe.mjs
