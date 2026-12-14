@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import { isActiveSelection, todayJst } from "@/lib/club-quality";
+import { getLinkableSlugs } from "@/lib/linkable";
 
 // 当サイトに掲載したセレクション・練習会の実データから、月別の開催傾向を集計するページ。
 // 「例年いつ頃か」を一般論ではなく掲載実績（件数・クラブ名）で示す。
@@ -32,6 +33,7 @@ function pct(n: number, total: number) {
 }
 
 export default async function CalendarPage() {
+  const linkable = await getLinkableSlugs();
   const { data } = await supabase
     .from("selections")
     .select("id,selection_type,event_date,event_date_end,intake_year,clubs(slug,name,prefecture,club_type)")
@@ -200,7 +202,7 @@ export default async function CalendarPage() {
                   {clubs.map(([slug, name], i) => (
                     <span key={slug}>
                       {i > 0 && "／"}
-                      <Link href={`/clubs/${slug}`} style={{ color: "var(--kf-primary)" }}>{name}</Link>
+                      {linkable.has(slug) ? <Link href={`/clubs/${slug}`} style={{ color: "var(--kf-primary)" }}>{name}</Link> : name}
                     </span>
                   ))}
                 </p>
@@ -220,7 +222,7 @@ export default async function CalendarPage() {
                       ? `開催中（〜${fmt(r.event_date_end)}）`
                       : `${fmt(r.event_date)}〜${fmt(r.event_date_end)}`
                     : fmt(r.event_date)}
-                  <Link href={`/clubs/${r.clubs!.slug}`} style={{ color: "var(--kf-primary)" }}>{r.clubs!.name}</Link>
+                  {linkable.has(r.clubs!.slug) ? <Link href={`/clubs/${r.clubs!.slug}`} style={{ color: "var(--kf-primary)" }}>{r.clubs!.name}</Link> : r.clubs!.name}
                   　{r.selection_type}（{r.clubs!.prefecture}）
                 </li>
               ))}

@@ -4,6 +4,7 @@ import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import LifeBanner from "@/components/LifeBanner";
 import SelectionClient from "@/components/SelectionClient";
+import { getLinkableSlugs } from "@/lib/linkable";
 import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { isActiveSelection, todayJst } from "@/lib/club-quality";
@@ -29,6 +30,7 @@ const supabase = createClient(
 );
 
 export default async function SelectionPage() {
+  const linkable = await getLinkableSlugs();
   const { data: allSelections, error } = await supabase
     .from("selections")
     // 公開中のクラブにひもづく募集だけを出す（非公開クラブの募集は名前なしの空行になるため）
@@ -92,7 +94,7 @@ export default async function SelectionPage() {
               {past.map((x) => (
                 <li key={x.id}>
                   {formatPeriod(x.event_date, x.event_date_end, true)}{"　"}
-                  <Link href={`/clubs/${x.slug}`} style={{ color: "var(--kf-primary)" }}>{x.club_name}</Link>
+                  {linkable.has(x.slug) ? <Link href={`/clubs/${x.slug}`} style={{ color: "var(--kf-primary)" }}>{x.club_name}</Link> : x.club_name}
                   {"　"}{x.selection_type}{x.title ? `「${x.title}」` : ""}（{x.prefecture}{x.city}）
                   {x.source_url && (
                     <>

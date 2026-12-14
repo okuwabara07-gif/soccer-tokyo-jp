@@ -83,6 +83,7 @@ async function fetchAll<T>(build: (from: number, to: number) => PromiseLike<{ da
 
 type ClubRow = Omit<AreaClub, "league" | "league_block" | "league_tier" | "league_season" | "activeSelections" | "indexable"> & {
   team_gender: string | null;
+  intro: string | null;
 };
 
 /** 都県の公開クラブ（女子チームを除く）を、所属リーグ・募集状況つきで返す */
@@ -96,7 +97,7 @@ async function loadClubs(prefName: string | null): Promise<AreaClub[]> {
     let q = supabase
       .from("clubs")
       .select(
-        "id,slug,name,name_kana,prefecture,club_type,city,city_norm,monthly_fee,practice_days,practice_ground,nearest_station,notes,strength_label,official_url,last_checked_at,updated_at,team_gender"
+        "id,slug,name,name_kana,prefecture,club_type,city,city_norm,monthly_fee,practice_days,practice_ground,nearest_station,notes,strength_label,official_url,last_checked_at,updated_at,team_gender,intro"
       )
       .eq("is_published", true);
     if (prefName) q = q.eq("prefecture", prefName);

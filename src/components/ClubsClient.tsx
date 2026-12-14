@@ -18,6 +18,7 @@ export type ListClub = {
   league_season?: number | null;
   active?: boolean; // いま募集中
   checked?: string | null; // 情報更新の年月
+  linkable?: boolean; // 個別ページがあるか（false なら名前だけ表示。未指定は true 扱い）
 };
 
 const PREFS = [
@@ -305,9 +306,13 @@ export default function ClubsClient({ clubs }: { clubs: ListClub[] }) {
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
                       <div style={{ minWidth: 0 }}>
-                        <Link href={`/clubs/${c.slug}`} style={{ fontWeight: 800, fontSize: 15, textDecoration: "none", color: "var(--kf-text)" }}>
-                          {c.name}
-                        </Link>
+                        {c.linkable === false ? (
+                          <span style={{ fontWeight: 800, fontSize: 15, color: "var(--kf-text)" }}>{c.name}</span>
+                        ) : (
+                          <Link href={`/clubs/${c.slug}`} style={{ fontWeight: 800, fontSize: 15, textDecoration: "none", color: "var(--kf-text)" }}>
+                            {c.name}
+                          </Link>
+                        )}
                         {c.active && (
                           <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, color: "#fff", background: "var(--kf-primary)", borderRadius: 999, padding: "1px 8px", whiteSpace: "nowrap" }}>募集中</span>
                         )}

@@ -4,7 +4,9 @@
 // 方針（AdSense「有用性の低いコンテンツ」対策）：
 // - 今後の募集（開催予定 or 随時受付）がある → index
 // - 公式サイトで確認したクラブ情報（月謝・練習日・練習場所・最寄駅・費用/所属の補足）が2項目以上ある → index
-// - それ以外（名前と公式リンクだけ、過去の募集だけ）→ noindex（ページ自体は残す）
+// - クラブ自身が登録した紹介文（intro）がある → index
+// - それ以外（名前と公式リンクだけ、過去の募集だけ）→ 個別ページを出さない（404・一覧ではリンクなしの名前だけ）。
+//   AdSense 審査で「中身のないページ」と見なされないよう、noindex で残すのはやめた（2026-12）。
 
 export type ClubProfile = {
   monthly_fee?: number | null;
@@ -12,6 +14,7 @@ export type ClubProfile = {
   practice_ground?: string | null;
   nearest_station?: string | null;
   notes?: string | null;
+  intro?: string | null;
 };
 
 export type SelectionDates = {
@@ -41,5 +44,6 @@ export function profileScore(c: ClubProfile): number {
 
 export function isClubIndexable(c: ClubProfile, selections: SelectionDates[], today = todayJst()): boolean {
   if (selections.some((s) => isActiveSelection(s, today))) return true;
+  if (c.intro?.trim()) return true;
   return profileScore(c) >= 2;
 }

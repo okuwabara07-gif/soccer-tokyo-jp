@@ -9,6 +9,7 @@ import SiteFooter from "@/components/SiteFooter";
 import { isActiveSelection, isClubIndexable, todayJst } from "@/lib/club-quality";
 import ClubTracker, { TrackedLink } from "@/components/ClubTracker";
 import { PREFS, areaPath, isAreaNorm } from "@/lib/area";
+import { getLinkableSlugs } from "@/lib/linkable";
 
 export const revalidate = 3600;
 
@@ -88,6 +89,7 @@ function profileOf(club: PageClub & { nearest_station?: string | null }, extra: 
     practice_ground: club.practice_ground ?? null,
     nearest_station: club.nearest_station ?? null,
     notes: extra.notes,
+    intro: extra.intro ?? null,
   };
 }
 
@@ -183,6 +185,9 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
   const prefSlug = PREFS.find((p) => p.name === club.prefecture)?.slug;
   const selections = await getSelections(club.id);
   const extra = await getClubExtra(club.id);
+  // 今後の募集もクラブ情報も乏しいクラブは個別ページを出さない（lib/club-quality.ts）
+  if (!isClubIndexable(profileOf(club, extra), selections)) notFound();
+  const linkable = club.opponents && club.opponents.length > 0 ? await getLinkableSlugs() : new Set<string>();
   const girls = extra.team_gender === "girls";
   const today = todayJst();
   const current = selections
@@ -396,11 +401,15 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
           <section style={{ marginTop: 24, borderTop: "1px solid var(--kf-border)", paddingTop: 20 }}>
             <h2 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 12px", color: "var(--kf-primary)" }}>同じブロックのクラブ</h2>
             <div style={{ display: "grid", gap: 8 }}>
-              {club.opponents.slice(0, 10).map(opp => (
-                <Link key={opp.slug} href={`/clubs/${opp.slug}`} style={{ fontSize: 14, color: "var(--kf-primary)", textDecoration: "none" }}>
-                  {opp.name} →
-                </Link>
-              ))}
+              {club.opponents.slice(0, 10).map(opp =>
+                linkable.has(opp.slug) ? (
+                  <Link key={opp.slug} href={`/clubs/${opp.slug}`} style={{ fontSize: 14, color: "var(--kf-primary)", textDecoration: "none" }}>
+                    {opp.name} →
+                  </Link>
+                ) : (
+                  <span key={opp.slug} style={{ fontSize: 14, color: "var(--kf-text)" }}>{opp.name}</span>
+                )
+              )}
             </div>
           </section>
         )}

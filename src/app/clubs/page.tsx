@@ -33,6 +33,7 @@ export default async function ClubsPage() {
     league_season: c.league_season,
     active: c.activeSelections > 0,
     checked: checkedMonth(c),
+    linkable: c.indexable,
   }));
 
   return (

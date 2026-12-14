@@ -23,9 +23,13 @@ export default function AreaClubList({ clubs }: { clubs: AreaClub[] }) {
         return (
           <li key={c.id} className="kf-card" style={{ padding: "12px 14px" }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 8, flexWrap: "wrap", marginBottom: 6 }}>
-              <Link href={`/clubs/${c.slug}`} style={{ fontWeight: 800, fontSize: 15, color: "var(--kf-primary)", textDecoration: "none" }}>
-                {c.name}
-              </Link>
+              {c.indexable ? (
+                <Link href={`/clubs/${c.slug}`} style={{ fontWeight: 800, fontSize: 15, color: "var(--kf-primary)", textDecoration: "none" }}>
+                  {c.name}
+                </Link>
+              ) : (
+                <span style={{ fontWeight: 800, fontSize: 15, color: "var(--kf-text)" }}>{c.name}</span>
+              )}
               <span style={{ fontSize: 11, color: "var(--kf-muted)" }}>{TYPE_LABEL[c.club_type] ?? ""}</span>
               {c.activeSelections > 0 && (
                 <span style={{ fontSize: 11, fontWeight: 700, color: "#fff", background: "var(--kf-primary)", borderRadius: 999, padding: "1px 8px" }}>

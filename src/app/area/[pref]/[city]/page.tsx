@@ -76,7 +76,7 @@ export default async function CityAreaPage({ params }: { params: Promise<{ pref:
       "@type": "ItemList",
       name: `${group.label}のジュニアユース一覧`,
       numberOfItems: clubs.length,
-      itemListElement: clubs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, url: `${SITE_URL}/clubs/${c.slug}` })),
+      itemListElement: clubs.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, ...(c.indexable ? { url: `${SITE_URL}/clubs/${c.slug}` } : {}) })),
     },
   ];
 

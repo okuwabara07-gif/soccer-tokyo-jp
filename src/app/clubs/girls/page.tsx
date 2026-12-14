@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import ClubsClient from "@/components/ClubsClient";
+import { getLinkableSlugs } from "@/lib/linkable";
 
 // 女子チーム（中学生年代）の一覧。clubs.team_gender = 'girls' の掲載中クラブだけを出す。
 export const revalidate = 3600;
@@ -46,7 +47,8 @@ export default async function GirlsClubsPage() {
     .order("name")
     .limit(500);
   if (error) console.error("[GirlsClubsPage] Supabase error:", error);
-  const clubs = (data as Club[]) ?? [];
+  const linkable = await getLinkableSlugs();
+  const clubs = ((data as Club[]) ?? []).map((c) => ({ ...c, linkable: linkable.has(c.slug) }));
 
   return (
     <div style={{ background: "var(--kf-bg)", minHeight: "100vh", color: "var(--kf-text)" }}>

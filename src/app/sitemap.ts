@@ -24,6 +24,7 @@ type ClubRow = {
   practice_ground: string | null;
   nearest_station: string | null;
   notes: string | null;
+  intro: string | null;
 };
 
 type SelRow = { club_id: string; event_date: string | null; event_date_end: string | null };
@@ -46,7 +47,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const clubRows = await fetchAll<ClubRow>((from, to) =>
     supabase
       .from("clubs")
-      .select("id, slug, monthly_fee, practice_days, practice_ground, nearest_station, notes")
+      .select("id, slug, monthly_fee, practice_days, practice_ground, nearest_station, notes, intro")
       .eq("is_published", true)
       .range(from, to)
   );
