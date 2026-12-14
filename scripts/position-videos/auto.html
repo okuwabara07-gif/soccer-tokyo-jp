@@ -67,7 +67,7 @@ const firstOK = Math.max(1, steps.findIndex(s => s.tag === 'OK'));
 const tStep = i => T0 + i * STEP + (i >= firstOK ? QUIZ : 0), tEnd = tStep(N - 1) + STEP, DUR = tEnd + END;
 const tQuiz = tStep(firstOK) - QUIZ;
 const BR = sc.mode === 'branch';
-if (BR) { document.getElementById('hookline').textContent = '答えは1つじゃない'; document.querySelector('#quiz .s').textContent = '見えたもので、答えが変わる'; }
+if (BR) document.querySelector('#quiz .s').textContent = '見えたもので、答えが変わる';
 const stepAt = t => { let i = 0; for (let j = 0; j < N; j++) if (t >= tStep(j)) i = j; return i; };
 window.DURATION = DUR;
 const tSplit = N > 1 ? tStep(1) : tEnd; // 2本目のステップから2画面（上: 選手目線 / 下: 上から見ると）
@@ -75,9 +75,15 @@ const tSplit = N > 1 ? tStep(1) : tEnd; // 2本目のステップから2画面�
 // ---- 文字 ----
 document.getElementById('tag').textContent = (sc.tag || '').split('｜').pop() || 'コツ';
 document.getElementById('ttl').textContent = sc.title;
-document.getElementById('kick').textContent = sc.kicker || 'ジュニアユースを目指す君へ';
-{ const ls = esc(sc.hook).split(/(?<=、)/); const tt = document.getElementById('tt');
-  tt.innerHTML = ls.join('<br>'); tt.style.fontSize = Math.min(124, Math.floor(960 / Math.max(...ls.map(l => l.length)))) + 'px'; }
+// 表紙（Instagramは最初のコマを表紙に使う）。伸びた投稿と同じ「場面 / 黄色の一言 / 3つのコツ」の3行にする
+const POS = (sc.tag || '').split('｜').pop() || '';
+const cover = Array.isArray(sc.cover) && sc.cover.length === 3 ? sc.cover
+  : BR ? [sc.title, 'キミならどうする？', '3秒で決めろ'] : [(POS && POS !== '全員' ? POS + 'の' : '') + sc.title, 'できる選手はここが違う', '3つのコツ'];
+document.getElementById('kick').textContent = sc.kicker_cover || (BR ? '選手目線クイズ' : 'ジュニアユースを目指す君へ');
+{ const tt = document.getElementById('tt');
+  tt.innerHTML = `${esc(cover[0])}<br><span>${esc(cover[1])}</span><br>${esc(cover[2])}`;
+  tt.style.fontSize = Math.min(124, Math.floor(980 / Math.max(...cover.map(l => l.length)))) + 'px'; }
+document.getElementById('hookline').textContent = sc.hook || (BR ? '答えは1つじゃない' : '最後の「こうする」が一番大事');
 document.getElementById('next').textContent = sc.next ? `次回：${sc.next}` : '次回：セレクションで差がつく別のコツ';
 document.getElementById('bar').innerHTML = steps.map(() => '<div><i></i></div>').join('');
 document.getElementById('rows').innerHTML = sc.points.map((p, i) => `<div class="row"><div class="n">${i + 1}</div><span>${esc(p)}</span></div>`).join('');
@@ -171,7 +177,7 @@ window.render = function (t) {
   if (!split) { ovOp('lHero', 0); ovOp('lOpp', 0); }
 
   // 文字
-  ovOp('title', fade(t, 0, T0, 0.4)); ovOp('hookline', fade(t, 0.5, T0, 0.3));
+  ovOp('title', t < T0 - 0.4 ? 1 : fade(t, 0, T0, 0.4)); ovOp('hookline', t < T0 - 0.3 ? 1 : fade(t, 0, T0, 0.3));
   { const q = t >= tQuiz && t < tQuiz + QUIZ; ovOp('quiz', q ? fade(t, tQuiz, tQuiz + QUIZ, 0.2) : 0);
     if (q) { const n = String(3 - Math.min(2, Math.floor((t - tQuiz) / (QUIZ / 3)))); const e = document.querySelector('#quiz .n'); if (e.textContent !== n) e.textContent = n; } } ovOp('top', ss(T0 - 0.2, T0 + 0.2, t) * (1 - ss(tEnd, tEnd + 0.4, t))); ovOp('end', ss(tEnd, tEnd + 0.6, t));
   document.querySelectorAll('#bar i').forEach((b, j) => b.style.width = (cl((t - tStep(j)) / STEP) * 100) + '%');
