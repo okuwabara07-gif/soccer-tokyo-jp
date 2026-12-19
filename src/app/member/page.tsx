@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { useLineAuth } from "@/components/LineLogin";
 
 const PLANS = [
-  { id: "papa_mama", name: "パパママ応援プラン", price: "¥4,500", sub: "6ヶ月一括", badge: "一番お得", badgeColor: "#854F0B", badgeBg: "#FAEEDA", features: ["セレクション締切リマインド通知", "AI診断フル開放（足型・体格・栄養）", "お気に入りチーム無制限", "診断結果・締切一覧のPDF保存"], highlight: true },
-  { id: "standard", name: "スタンダード", price: "¥500", sub: "月額", badge: "まずはここから", badgeColor: "#0C447C", badgeBg: "#E6F1FB", features: ["セレクション締切リマインド通知", "AI診断フル開放（足型・体格・栄養）", "お気に入りチーム無制限"], highlight: false },
+  { id: "papa_mama", name: "パパママ応援プラン", price: "¥4,500", sub: "6ヶ月一括", badge: "一番お得", badgeColor: "#854F0B", badgeBg: "#FAEEDA", features: ["セレクション締切リマインド通知", "AI診断フル開放（足型・体格・栄養）", "お気に入りチーム無制限", "わが子リール作り放題（AIつき）", "診断結果・締切一覧のPDF保存"], highlight: true },
+  { id: "standard", name: "スタンダード", price: "¥500", sub: "月額", badge: "まずはここから", badgeColor: "#0C447C", badgeBg: "#E6F1FB", features: ["セレクション締切リマインド通知", "AI診断フル開放（足型・体格・栄養）", "お気に入りチーム無制限", "わが子リール作り放題（AIつき）"], highlight: false },
   { id: "premium", name: "プレミアム", price: "¥1,500", sub: "月額", badge: "しっかりサポート", badgeColor: "#3C3489", badgeBg: "#EEEDFE", features: ["スタンダード全機能", "診断結果・締切一覧のPDF保存", "過去のセレクション開催履歴", "新着セレクションの優先通知"], highlight: false },
 ];
 

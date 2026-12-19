@@ -109,6 +109,16 @@ export default function PrivacyPage() {
       </LegalBody>
 
       <LegalSectionHead
+        num="05"
+        label="REEL"
+        title="わが子リール（動画とAI）に関する取扱い"
+        fig="05.R"
+      />
+      <LegalBody>
+        「わが子リール」で選んだ試合動画は、利用者の端末（ブラウザ）の中だけで処理し、当サイトのサーバーには送信・保存しません。AIの場面探しとアドバイスを使う場合に限り、同意をいただいたうえで、動画から切り出した静止画を数枚、回答を作るためにAnthropic社のAI（Claude）へ送ります。送った静止画は当サイトでは保存しません。当サイトが保存するのは、LINEユーザーIDにひもづく書き出し本数・AIの利用回数と、AI候補のうち残された数（精度の確認用の数値）だけです。
+      </LegalBody>
+
+      <LegalSectionHead
         num="06"
         label="SECURITY"
         title="安全管理"
