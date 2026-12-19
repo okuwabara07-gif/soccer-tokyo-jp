@@ -95,10 +95,14 @@ export default function ShoesPage() {
                     <div style={{ flex: 1 }}>
                       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
                         <div style={{ fontWeight: 800, fontSize: 14 }}>{s.brand} {s.name.replace(s.brand === "Adidas" ? "アディダス " : "", "")}</div>
-                        <div style={{ fontWeight: 800, fontSize: 14, whiteSpace: "nowrap" }}>{s.price} <span style={{ fontSize: 11, color: "var(--kf-muted)" }}>(税込)</span></div>
+                        <div style={{ fontWeight: 800, fontSize: 14, whiteSpace: "nowrap" }}><span style={{ fontSize: 11, color: "var(--kf-muted)" }}>参考 </span>{s.price} <span style={{ fontSize: 11, color: "var(--kf-muted)" }}>(税込)</span></div>
                       </div>
                       {s.star && <div style={{ fontSize: 12, color: "var(--kf-accent-dark)", marginTop: 2 }}>★ {s.star}</div>}
                       <p style={{ fontSize: 12, color: "var(--kf-muted)", margin: "6px 0 10px", lineHeight: 1.6 }}>{s.point}</p>
+                      <a href={`/hikaku?q=${encodeURIComponent(s.name)}`}
+                        style={{ display: "block", textAlign: "center", padding: "10px", borderRadius: 9, fontSize: 14, fontWeight: 800, color: "#fff", background: "var(--kf-primary)", textDecoration: "none", marginBottom: 8 }}>
+                        最安値を比べる（楽天・Yahoo!・Amazon）
+                      </a>
                       <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                         {storeLinks(s).map(l => (
                           <a key={l.label} href={l.url} target="_blank" rel="noopener noreferrer sponsored"

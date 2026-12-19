@@ -1,57 +1,30 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- 外部APIの応答はそのまま受けて、ここで型をそろえる */
 import { NextResponse } from "next/server";
+import { RAKUTEN_AFFILIATE_ID, RAKUTEN_APP_ID, RAKUTEN_ENDPOINT } from "@/lib/shop";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
-
-const AFFILIATE_ID = "5253b9ed.08f9d938.5253b9ee.e71aefe8";
-
-const PATHS = [
-  "/services/api/IchibaItem/Search/20220601",
-  "/api/IchibaItem/Search/20220601",
-  "/services/api/IchibaItem/Search/20170706",
-  "/ichiba/api/IchibaItem/Search/20220601",
-  "/IchibaItem/Search/20220601",
-];
-
+// 楽天市場の商品検索（2026-05 の API 移行後の新しい接続先）
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const keyword = searchParams.get("keyword") || "スパイク";
-  const hits = searchParams.get("hits") || "6";
-  const probe = searchParams.get("probe");
-  const appId = process.env.RAKUTEN_APP_ID;
+  const hits = String(Math.min(30, Number(searchParams.get("hits")) || 6));
   const accessKey = process.env.RAKUTEN_ACCESS_KEY;
-  if (!appId || !accessKey) return NextResponse.json({ items: [], reason: "no_env" });
-
-  const qs = `format=json&applicationId=${appId}&accessKey=${accessKey}&affiliateId=${AFFILIATE_ID}&keyword=${encodeURIComponent(keyword)}&hits=${hits}`;
-
-  // probeモード: 全パスを試してどれが成功するか報告
-  if (probe) {
-    const results: any[] = [];
-    for (const p of PATHS) {
-      try {
-        const r = await fetch(`https://openapi.rakuten.co.jp${p}?${qs}`, { cache: "no-store" });
-        const t = await r.text();
-        results.push({ path: p, status: r.status, head: t.slice(0, 80) });
-      } catch (e: any) { results.push({ path: p, error: String(e) }); }
-    }
-    return NextResponse.json({ results });
-  }
-
-  // 通常: 最初に成功したパスを使う
-  for (const p of PATHS) {
-    try {
-      const r = await fetch(`https://openapi.rakuten.co.jp${p}?${qs}`, { cache: "no-store" });
-      if (!r.ok) continue;
-      const data = await r.json();
-      if (!data.Items) continue;
-      const items = data.Items.map((w: any) => {
-        const i = w.Item || w;
-        return { name: i.itemName, price: i.itemPrice, url: i.affiliateUrl || i.itemUrl,
-          image: i.mediumImageUrls?.[0]?.imageUrl?.replace("?_ex=128x128", "?_ex=300x300") || "",
-          shop: i.shopName, reviewCount: i.reviewCount, reviewAverage: i.reviewAverage };
-      });
-      return NextResponse.json({ items, usedPath: p });
-    } catch { continue; }
-  }
-  return NextResponse.json({ items: [] });
+  if (!accessKey) return NextResponse.json({ items: [], reason: "no_env" });
+  const qs = new URLSearchParams({
+    format: "json", applicationId: RAKUTEN_APP_ID, accessKey, affiliateId: RAKUTEN_AFFILIATE_ID, keyword, hits,
+  });
+  const res = await fetch(`${RAKUTEN_ENDPOINT}?${qs}`, {
+    headers: { Origin: "https://soccer-selection.jp", Referer: "https://soccer-selection.jp" },
+    next: { revalidate: 86400 },
+  });
+  if (!res.ok) return NextResponse.json({ items: [], status: res.status });
+  const data = await res.json();
+  const items = (data.Items ?? []).map((w: any) => {
+    const i = w.Item || w;
+    return {
+      name: i.itemName, price: i.itemPrice, url: i.affiliateUrl || i.itemUrl,
+      image: i.mediumImageUrls?.[0]?.imageUrl?.replace("?_ex=128x128", "?_ex=300x300") || "",
+      shop: i.shopName, reviewCount: i.reviewCount, reviewAverage: i.reviewAverage,
+    };
+  });
+  return NextResponse.json({ items });
 }
