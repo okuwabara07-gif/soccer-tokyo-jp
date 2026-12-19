@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>わが子リール｜試合動画からわが子のハイライト | soccer-selection.jp</title>
+<meta name="description" content="少年サッカーの試合動画から、わが子の活躍場面だけを集めた縦型ハイライト動画を作るツール。動画は端末の中で処理します。">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f2,#0b1a12);--ink:light-dark(#10201a,#eaf3ec);--sub:light-dark(#4a5d52,#a8bdb0);--pitch:#0f6b3a;--pitch2:#0b5a30;--line:light-dark(#d6e2d8,#21402e);--card:light-dark(#ffffff,#102619);--acc:#ffd21f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;border-radius:12px;border:0;padding:0 18px;font-weight:700;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:max(16px,4vw)}
+h2{font-size:20px;margin:0 0 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--pitch);color:#fff;padding-block:22px 26px;background-image:repeating-linear-gradient(90deg,transparent 0 80px,rgba(255,255,255,.05) 80px 160px)}
+header .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+header .back{grid-column:1/-1;color:#dcefe2;font-size:14px;text-decoration:none}
+header h1{font-size:clamp(32px,6vw,48px);line-height:1.05;margin:0 0 8px;font-weight:900}
+header p{margin:0;color:#dcefe2;max-width:36em}
+.lock{display:inline-block;margin-top:12px;background:rgba(0,0,0,.25);border-radius:999px;padding:4px 12px;font-size:14px;color:#fff}
+#hero{width:132px;aspect-ratio:9/16;border-radius:18px;border:4px solid #fff;background:#000;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+@media(max-width:520px){#hero{width:96px}}
+</style>
+<header><div class="wrap"><a class="back" href="/reel">← わが子リールの紹介へ</a>
+ <div>
+  <h1>わが子リール</h1>
+  <p>試合動画を再生しながら「ここ！」とタップするだけ。わが子の場面を集めた縦型ハイライトを1本にまとめます。</p>
+  <span class="lock">動画は端末の中で処理します。AI機能を使うときだけ、静止画を数枚AIに送ります</span>
+ </div>
+ <canvas id="hero" width="270" height="480" aria-label="完成イメージ"></canvas>
+</div></header>
+
+<style>
+main{padding-block:24px 48px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.stage{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
+.stage video{width:100%;height:100%;object-fit:contain;display:block}
+#pick{position:absolute;inset:0;display:none;cursor:crosshair;background:rgba(255,210,31,.08);outline:3px dashed var(--acc);outline-offset:-3px}
+#pick span{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--acc);color:#111;font-weight:700;padding:4px 12px;border-radius:999px;font-size:14px;white-space:nowrap}
+.empty{color:#cfe3d5;text-align:center;padding:24px;font-size:15px}
+.file{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.file label{background:var(--pitch);color:#fff;border-radius:12px;padding:10px 18px;font-weight:700;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+#files{display:flex;gap:6px;flex-wrap:wrap}
+#files button{min-height:36px;padding:0 12px;font-size:14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500}
+#files button[aria-pressed=true]{background:var(--acc);color:#111;border-color:var(--acc)}
+.mark{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap}
+#here{background:var(--acc);color:#111;font-size:20px;min-height:60px;padding:0 32px;flex:1 1 200px}
+.mark small{color:var(--sub)}
+</style>
+<main class="wrap"><div class="grid">
+<section class="panel" aria-labelledby="h-play">
+ <h2 id="h-play">1. 動画を選んで、場面をタップ</h2>
+ <div class="file"><label for="in">試合動画を選ぶ<input id="in" type="file" accept="video/*" multiple></label><div id="files"></div></div>
+ <div class="stage"><video id="v" controls playsinline preload="metadata" hidden></video><div class="empty" id="ve">まだ動画がありません。スマホで撮った試合動画を選んでください。</div><div id="pick"><span>わが子をタップ</span></div></div>
+ <div class="mark"><button id="here" disabled>ここ！</button><small id="hint">いい場面の直後に押すと、その前の6秒と後の3秒を切り出します</small></div>
+ <div class="ai" id="aibox">
+  <b>AIで場面を探す</b>
+  <div class="set">
+   <label>ユニフォームの色<select id="uc"><option>赤</option><option>青</option><option>白</option><option>黒</option><option>黄</option><option>緑</option><option>オレンジ</option><option>水色</option><option>紫</option><option>ピンク</option></select></label>
+   <label>背番号<input id="un" type="text" inputmode="numeric" maxlength="3" value="10"></label>
+   <label>探す範囲<select id="ur"><option value="5">最初の5分</option><option value="10" selected>最初の10分</option><option value="20">最初の20分</option><option value="999">全部</option></select></label>
+   <label>間隔<select id="ui"><option value="3">3秒ごと</option><option value="4" selected>4秒ごと</option><option value="6">6秒ごと</option></select></label>
+  </div>
+  <div class="row" style="margin-top:10px"><button id="aigo" class="sm on" disabled>AIで探す</button><button id="aistop" class="sm" hidden>止める</button><span class="t" id="aimsg">動画を選ぶと使えます。見つかった場面が「2」に候補として並びます</span></div>
+ </div>
+</section>
+<style>
+.ai{margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+.ai b{display:block;margin-bottom:6px}
+.adv{margin:0;font-size:14px;background:var(--card);border-left:4px solid var(--acc);padding:8px 10px;border-radius:6px;white-space:pre-line}
+textarea{width:100%;min-height:72px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 10px;font:inherit;font-size:16px}
+.ai-tag{font-size:12px;background:var(--acc);color:#111;border-radius:999px;padding:1px 8px;font-weight:700}
+#pay{display:none;margin-top:14px;border:2px solid var(--acc);border-radius:14px;padding:14px;background:var(--bg)}
+#pay b{display:block;font-size:18px;margin-bottom:4px}
+#pay a{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;padding:0 18px;border-radius:12px;background:var(--pitch);color:#fff;font-weight:700;text-decoration:none}
+.cta{display:flex;align-items:center;justify-content:center;min-height:52px;margin-top:12px;border-radius:12px;background:#06c755;color:#fff;font-weight:700;text-decoration:none}
+#consent{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:16px;z-index:9}
+#consent div{background:var(--card);color:var(--ink);border-radius:16px;padding:20px;max-width:440px}
+#consent .row{margin-top:14px}
+footer{border-top:1px solid var(--line);padding-block:20px 32px;font-size:14px;color:var(--sub)}
+footer a{color:var(--sub);margin-right:16px}
+#free{font-size:14px;color:var(--sub);margin:10px 0 0}
+</style>
+
+<style>
+#clips{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#clips li{border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:8px;background:var(--bg)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row b{font-size:15px}
+.row .t{color:var(--sub);font-size:14px}
+.row select,.row input[type=text]{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.row input[type=text]{flex:1 1 180px}
+.row label{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.sm{min-height:40px;padding:0 12px;font-size:14px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.sm.on{background:var(--acc);color:#111;border-color:var(--acc)}
+.none{color:var(--sub);font-size:15px;margin:0}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:4px}
+.set label{display:grid;gap:4px;font-size:14px;color:var(--sub)}
+.set input,.set select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.set .w{grid-column:1/-1}
+#go{width:100%;margin-top:14px;background:var(--pitch);color:#fff;min-height:56px;font-size:18px}
+#go:disabled,#here:disabled{opacity:.45;cursor:not-allowed}
+#bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin-top:12px;display:none}
+#bar i{display:block;height:100%;width:0;background:var(--acc)}
+#msg{font-size:14px;color:var(--sub);margin:8px 0 0}
+#out{display:none;margin-top:14px}
+#out video{width:100%;max-height:70vh;border-radius:12px;background:#000}
+#save{width:100%;margin-top:10px;background:var(--acc);color:#111}
+</style>
+<section class="panel" aria-labelledby="h-clips">
+ <h2 id="h-clips">2. 選んだ場面</h2>
+ <ul id="clips"></ul>
+ <p class="none" id="noclip">「ここ！」を押すと、ここに場面が並びます。</p>
+ <datalist id="caps"><option value="前を向けたら → シュート"><option value="寄せられたら → ターンして右へ"><option value="仲間が右に動いた → 左が空く"><option value="仲間がフリー → ラストパス"><option value="ナイスカバー"><option value="ボール奪取"></datalist>
+
+ <h2 style="margin-top:22px">3. 仕上げて書き出す</h2>
+ <div class="set">
+  <label>名前・背番号<input id="nm" type="text" value="背番号10" maxlength="16"></label>
+  <label>試合名<input id="mt" type="text" value="練習試合" maxlength="20"></label>
+  <label>日付<input id="dt" type="date"></label>
+  <label>向き<select id="or"><option value="v">縦（リール）</option><option value="h">横</option></select></label>
+  <label class="w"><span><input id="bl" type="checkbox" checked> ほかの子の顔をぼかす（「わが子の位置」を指定した場面は、わが子の顔を残します）</span></label>
+  <label class="w">デザイン<select id="th"><option value="pitch">ピッチ（緑×黄）</option><option value="night">ナイター（黒×白）</option></select></label>
+ </div>
+ <p id="free">LINEでログインすると、3回まで無料で作れます</p>
+ <a id="login" class="cta" href="/api/auth/line/login?redirect=%2Freel%2Fapp">LINEでログインして始める</a>
+ <button id="go" disabled>ハイライトを作る</button>
+ <div id="pay"><b>無料の3回を使い切りました</b>4回目からは、soccer-selection.jpの会員（スタンダード月500円から）で何本でも作れます。AIの場面探しとアドバイスも使えます。<br><a href="/member">会員プランを見る</a></div>
+ <div id="bar"><i></i></div>
+ <p id="msg"></p>
+ <div id="out"><video id="ov" controls playsinline></video><button id="save">端末に保存</button><p id="sv" class="none" style="margin-top:6px"></p></div>
+</section>
+</div></main>
+
+<footer class="wrap"><a href="/reel">紹介</a><a href="/contact">お問い合わせ</a><a href="/terms">利用規約</a><a href="/privacy">プライバシーポリシー</a><a href="/tokushoho">特定商取引法に基づく表記</a></footer>
+<div id="consent" role="dialog" aria-modal="true" aria-labelledby="cs-t"><div>
+ <b id="cs-t">AI機能を使う前に</b>
+ <p>AIの場面探しとアドバイスでは、動画から切り出した静止画を数枚、AI（Anthropic社のClaude）に送ります。動画そのものは送りません。送った静止画はAIの回答を作るためだけに使い、soccer-selection.jpでは保存しません。</p>
+ <div class="row"><button id="cs-ok" class="sm on">同意して使う</button><button id="cs-no" class="sm">やめる</button></div>
+</div></div>
+<video id="rv" playsinline muted hidden></video>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const v=$('v'),rv=$('rv'),gv=document.createElement('video'),files=[];let cur=-1,pickFor=null,ai=null,me={loggedIn:false,member:false,used:0,free:3},foundTotal=0;const clips=[];
+gv.muted=true;gv.playsInline=true;gv.preload='auto';
+const T={pitch:{bg:'#0f6b3a',bg2:'#0b5a30',ink:'#ffffff',acc:'#ffd21f',bar:'rgba(0,0,0,.55)'},night:{bg:'#0d0f12',bg2:'#1a1e24',ink:'#ffffff',acc:'#ffffff',bar:'rgba(0,0,0,.6)'}};
+const pad=n=>String(n).padStart(2,'0');
+const tm=s=>`${Math.floor(s/60)}:${pad(Math.floor(s%60))}`;
+const now=new Date();$('dt').value=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const fmtD=s=>{if(!s)return'';const[y,m,d]=s.split('-');return`${y}.${Number(m)}.${Number(d)}`};
+
+function titleCard(ctx,W,H,th,a){
+ const t=T[th];ctx.fillStyle=t.bg;ctx.fillRect(0,0,W,H);
+ ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=W*.012;
+ ctx.strokeRect(W*.08,H*.06,W*.84,H*.88);ctx.beginPath();ctx.arc(W/2,H/2,Math.min(W,H)*.2,0,7);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(W*.08,H/2);ctx.lineTo(W*.92,H/2);ctx.stroke();
+ const f=Math.min(W,H);ctx.textAlign='center';ctx.globalAlpha=a;
+ ctx.fillStyle=t.acc;ctx.font=`900 ${f*.06}px "Zen Kaku Gothic New",sans-serif`;ctx.fillText('HIGHLIGHT',W/2,H/2-f*.2);
+ ctx.fillStyle=t.ink;ctx.font=`900 ${f*.13}px "Zen Kaku Gothic New",sans-serif`;ctx.fillText($('nm').value||'わが子',W/2,H/2+f*.04);
+ ctx.font=`700 ${f*.055}px "Zen Kaku Gothic New",sans-serif`;ctx.fillText($('mt').value,W/2,H/2+f*.16);
+ ctx.fillStyle=t.acc;ctx.font=`700 ${f*.045}px "Zen Kaku Gothic New",sans-serif`;ctx.fillText(fmtD($('dt').value),W/2,H/2+f*.24);
+ ctx.globalAlpha=1;
+}
+function endCard(ctx,W,H,th,a){
+ const t=T[th];ctx.fillStyle=t.bg2;ctx.fillRect(0,0,W,H);const f=Math.min(W,H);ctx.textAlign='center';ctx.globalAlpha=a;
+ ctx.fillStyle=t.ink;ctx.font=`900 ${f*.1}px "Zen Kaku Gothic New",sans-serif`;ctx.fillText('ナイスプレー！',W/2,H/2);
+ ctx.fillStyle=t.acc;ctx.font=`700 ${f*.05}px "Zen Kaku Gothic New",sans-serif`;ctx.fillText(`${clips.length}場面 ・ ${$('mt').value}`,W/2,H/2+f*.1);ctx.globalAlpha=1;
+}
+function drawFrame(ctx,W,H,c,i,el,elapsed,th,bs){
+ const t=T[th],vw=el.videoWidth||16,vh=el.videoHeight||9,z=c.zoom?1.45:1;
+ const sc=Math.max(W/vw,H/vh)*z,dw=vw*sc,dh=vh*sc;
+ let x=W/2-c.fx*dw,y=H/2-c.fy*dh;x=Math.min(0,Math.max(W-dw,x));y=Math.min(0,Math.max(H-dh,y));
+ ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(el,x,y,dw,dh);if(bs)blurFaces(ctx,bs,c,x,y,dw,dh);
+ const f=Math.min(W,H);
+ if(c.ring&&elapsed<1.4){const a=1-elapsed/1.4,px=x+c.fx*dw,py=y+c.fy*dh,r=f*(.09+.05*(1-a));
+  ctx.globalAlpha=a;ctx.strokeStyle=t.acc;ctx.lineWidth=f*.014;ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(px,py-r-f*.03);ctx.lineTo(px-f*.025,py-r-f*.07);ctx.lineTo(px+f*.025,py-r-f*.07);ctx.closePath();ctx.fillStyle=t.acc;ctx.fill();ctx.globalAlpha=1}
+ ctx.textAlign='left';ctx.fillStyle=t.bar;const bh=f*.075;ctx.fillRect(0,0,W,bh);
+ ctx.fillStyle=t.ink;ctx.font=`700 ${f*.04}px "Zen Kaku Gothic New",sans-serif`;ctx.fillText($('nm').value,f*.04,bh*.66);
+ ctx.textAlign='right';ctx.fillStyle=t.acc;ctx.fillText(`${i+1} / ${clips.length}${c.slow?'  スロー':''}`,W-f*.04,bh*.66);
+ if(c.cap){ctx.textAlign='center';ctx.font=`900 ${f*.06}px "Zen Kaku Gothic New",sans-serif`;
+  const tw=Math.min(W*.92,ctx.measureText(c.cap).width+f*.08),cy=H-f*.16;
+  ctx.fillStyle=t.acc;ctx.fillRect(W/2-tw/2,cy-f*.06,tw,f*.09);ctx.fillStyle='#111';ctx.fillText(c.cap,W/2,cy+f*.01,W*.88)}
+}
+{const h=$('hero'),x=h.getContext('2d');document.fonts?.ready.then(()=>titleCard(x,270,480,'pitch',1));titleCard(x,270,480,'pitch',1)}
+
+function setFile(i){cur=i;v.src=files[i].url;v.hidden=false;$('ve').hidden=true;$('here').disabled=false;gate();if($('bl').checked)loadFD();
+ [...$('files').children].forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+$('in').addEventListener('change',e=>{for(const f of e.target.files)files.push({name:f.name,url:URL.createObjectURL(f)});
+ $('files').innerHTML='';files.forEach((f,i)=>{const b=document.createElement('button');b.textContent=`動画${i+1}`;b.title=f.name;b.onclick=()=>setFile(i);$('files').append(b)});
+ if(cur<0&&files.length)setFile(0);e.target.value=''});
+
+$('here').addEventListener('click',()=>{const t=v.currentTime;
+ clips.push({f:cur,t,pre:6,post:3,cap:'',br:'',adv:'',auto:false,slow:false,zoom:false,fx:.5,fy:.5,ring:false});
+ clips.sort((a,b)=>a.f-b.f||a.t-b.t);draw();$('hint').textContent=`${tm(t)} を追加しました。続けて再生できます`});
+
+function draw(){const ul=$('clips');ul.innerHTML='';$('noclip').hidden=clips.length>0;$('go').disabled=!clips.length;
+ clips.forEach((c,i)=>{const li=document.createElement('li');
+  li.innerHTML=`<div class="row"><b>場面${i+1}</b><span class="t"></span></div>
+  <div class="row"><label>前<select data-k="pre">${[2,3,4,5,6,8,10].map(n=>`<option${n===c.pre?' selected':''}>${n}</option>`).join('')}</select>秒</label>
+  <label>後<select data-k="post">${[1,2,3,4,5,6].map(n=>`<option${n===c.post?' selected':''}>${n}</option>`).join('')}</select>秒</label>
+  <label><input type="checkbox" data-k="slow"${c.slow?' checked':''}>スロー</label><label><input type="checkbox" data-k="zoom"${c.zoom?' checked':''}>寄る</label></div>
+  <div class="row"><input type="text" data-k="cap" list="caps" maxlength="22" placeholder="キャプション（例：ナイスシュート）"></div>
+  <div class="row"><textarea data-k="br" placeholder="分岐カード（1行に1つ、3つまで）&#10;例：前を向けたら → シュート"></textarea></div>
+  <p class="adv" hidden></p>
+  <div class="row"><button class="sm" data-a="pv">見る</button><button class="sm${c.ring?' on':''}" data-a="pk">${c.ring?'位置 ◯':'わが子の位置'}</button><button class="sm" data-a="ai"${ai?'':' hidden'}>AIアドバイス</button><button class="sm" data-a="del">削除</button></div>`;
+  li.querySelector('.t').textContent=`動画${c.f+1} ${tm(Math.max(0,c.t-c.pre))}〜${tm(c.t+c.post)}`;
+  if(c.auto){const s=document.createElement('span');s.className='ai-tag';s.textContent='AI候補';li.querySelector('.row').append(s)}
+  li.querySelector('[data-k=cap]').value=c.cap;li.querySelector('[data-k=br]').value=c.br;
+  const ad=li.querySelector('.adv');if(c.adv){ad.hidden=false;ad.textContent=c.adv}
+  li.addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;c[k]=e.target.type==='checkbox'?e.target.checked:(k==='cap'||k==='br')?e.target.value:Number(e.target.value);if(k!=='cap'&&k!=='br')draw()});
+  li.addEventListener('input',e=>{const k=e.target.dataset.k;if(k==='cap'||k==='br')c[k]=e.target.value});
+  li.addEventListener('click',e=>{const a=e.target.dataset.a;if(!a)return;
+   if(a==='del'){clips.splice(i,1);draw()}
+   if(a==='ai')advise(c,e.target);
+   if(a==='pv'){setFile(c.f);v.currentTime=Math.max(0,c.t-c.pre);v.play().catch(()=>{});const end=c.t+c.post;const stop=()=>{if(v.currentTime>=end){v.pause();v.removeEventListener('timeupdate',stop)}};v.addEventListener('timeupdate',stop)}
+   if(a==='pk'){setFile(c.f);v.pause();v.currentTime=Math.max(0,c.t-c.pre);pickFor=c;$('pick').style.display='block';v.scrollIntoView({block:'center'})}});
+  ul.append(li)})}
+
+$('pick').addEventListener('click',e=>{if(!pickFor)return;const r=v.getBoundingClientRect(),vw=v.videoWidth,vh=v.videoHeight;
+ const s=Math.min(r.width/vw,r.height/vh),ox=(r.width-vw*s)/2,oy=(r.height-vh*s)/2;
+ pickFor.fx=Math.min(1,Math.max(0,(e.clientX-r.left-ox)/(vw*s)));pickFor.fy=Math.min(1,Math.max(0,(e.clientY-r.top-oy)/(vh*s)));
+ pickFor.ring=true;pickFor=null;$('pick').style.display='none';draw()});
+
+const wait=(el,ev)=>new Promise(r=>el.addEventListener(ev,r,{once:true}));
+async function seekG(f,t){if(gv.dataset.f!==String(f)){gv.src=files[f].url;gv.dataset.f=f;await wait(gv,'loadedmetadata')}
+ gv.currentTime=Math.min(Math.max(0,t),(gv.duration||t+1)-.05);await wait(gv,'seeked')}
+const jpg=cv=>new Promise(r=>cv.toBlob(r,'image/jpeg',.75));
+function label(x,n,px,py,s){x.fillStyle='rgba(0,0,0,.7)';x.fillRect(px,py,s*1.6,s*1.2);x.fillStyle='#ffd21f';x.font=`700 ${s}px sans-serif`;x.textAlign='left';x.fillText(n,px+s*.3,py+s)}
+async function sheet(f,times,cols,tw,th){const rows=Math.ceil(times.length/cols),cv=document.createElement('canvas');cv.width=cols*tw;cv.height=rows*th;const x=cv.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,cv.width,cv.height);
+ for(const [k,t] of times.entries()){await seekG(f,t);const px=(k%cols)*tw,py=Math.floor(k/cols)*th;x.drawImage(gv,px,py,tw,th);label(x,String(k+1),px+4,py+4,22)}return jpg(cv)}
+const MSG={login:'LINEでログインすると使えます。',limit:'無料の回数を使い切りました。会員になると使えます。',daily:'今日のAIの利用上限に達しました。明日また使えます。',consent:'AIの利用に同意すると使えます。'};
+function err(e){return MSG[e?.code]||'AIに聞けませんでした。もう一度お試しください。'}
+const b64=bl=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(bl)});
+function consented(){try{if(localStorage.getItem('reel_ai_ok')==='1')return Promise.resolve(true)}catch(e){}
+ return new Promise(r=>{$('consent').style.display='grid';const done=ok=>{$('consent').style.display='none';if(ok){try{localStorage.setItem('reel_ai_ok','1')}catch(e){}}r(ok)};$('cs-ok').onclick=()=>done(true);$('cs-no').onclick=()=>done(false)})}
+async function callAI(body,signal){if(!(await consented()))throw{code:'consent'};
+ const r=await fetch('/api/reel/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});const d=await r.json().catch(()=>({}));if(!r.ok)throw{code:d.error||'ai'};return d}
+
+let stopAI=null;
+$('aigo').addEventListener('click',async()=>{if(!ai||cur<0)return;
+ const f=cur,col=$('uc').value,num=($('un').value||'').replace(/\D/g,''),step=Number($('ui').value),lim=Number($('ur').value)*60;
+ await seekG(f,0);const dur=Math.min(gv.duration||0,lim),ts=[];for(let t=1;t<dur;t+=step)ts.push(t);
+ if(!ts.length)return;const ac=new AbortController();stopAI=ac;$('aigo').disabled=true;$('aistop').hidden=false;
+ const hits=[];let n=0;
+ try{for(let i=0;i<ts.length;i+=9){if(ac.signal.aborted)break;const part=ts.slice(i,i+9);
+   $('aimsg').textContent=`探しています… ${tm(part[0])} 〜 ${tm(part.at(-1))}（${Math.round(i/ts.length*100)}%）`;
+   const img=await sheet(f,part,3,320,180);
+   const r=await callAI({kind:'find',image:await b64(img),color:col,number:num,step,count:part.length},ac.signal);
+   for(const h of (r?.hits||[]))if(h.conf>=.5&&part[h.tile-1]!=null)hits.push({t:part[h.tile-1],what:String(h.what||'').slice(0,14)})}
+ }catch(e){if(!ac.signal.aborted)$('aimsg').textContent=err(e)}
+ hits.sort((a,b)=>a.t-b.t);let last=-99;
+ for(const h of hits){if(h.t-last<7){const c=clips.at(-1);if(c&&c.auto&&c.f===f)c.t=h.t+2;last=h.t;continue}
+  clips.push({f,t:h.t+2,pre:6,post:3,cap:h.what,br:'',adv:'',auto:true,slow:false,zoom:false,fx:.5,fy:.5,ring:false});n++;foundTotal++;last=h.t}
+ clips.sort((a,b)=>a.f-b.f||a.t-b.t);draw();
+ if(!$('aimsg').textContent.startsWith('AI'))$('aimsg').textContent=n?`${n}個の候補を見つけました。「見る」で確かめて、違うものは削除してください。`:'見つかりませんでした。色や背番号、間隔を変えて試してください。';
+ $('aigo').disabled=false;$('aistop').hidden=true;stopAI=null});
+$('aistop').addEventListener('click',()=>stopAI?.abort());
+
+async function advise(c,btn){if(!ai)return;btn.disabled=true;btn.textContent='考えています…';
+ try{const st=Math.max(0,c.t-c.pre),en=c.t+c.post,img=await sheet(c.f,[st+.5,(st+c.t)/2,c.t,en-.3],2,480,270);
+  const r=await callAI({kind:'advise',image:await b64(img),color:$('uc').value,number:$('un').value,caption:c.cap});
+  const b=(r?.branches||[]).map(s=>String(s).slice(0,24)).slice(0,3);
+  if(!c.br.trim()&&b.length)c.br=b.join('\n');
+  c.adv=[r?.good&&`良かった：${r.good}`,r?.next&&`次は：${r.next}`].filter(Boolean).join('\n');draw();
+ }catch(e){btn.disabled=false;btn.textContent='AIアドバイス';const p=btn.closest('li').querySelector('.adv');p.hidden=false;p.textContent=err(e)}}
+
+const lockedNow=()=>me.loggedIn&&!me.member&&me.used>=me.free;
+function gate(){const lock=lockedNow();ai=me.loggedIn&&!lock;
+ $('login').hidden=me.loggedIn;
+ $('free').textContent=!me.loggedIn?'LINEでログインすると、3回まで無料で作れます（AIの場面探し・アドバイスつき）':me.member?'会員なので何本でも作れます（AIの場面探し・アドバイスつき）':lock?'':`無料であと${me.free-me.used}回作れます（AIの場面探し・アドバイスつき）`;
+ $('go').hidden=lock||!me.loggedIn;$('pay').style.display=lock?'block':'none';
+ $('aigo').disabled=!ai||cur<0;
+ if(!me.loggedIn)$('aimsg').textContent='AI機能はLINEでログインすると使えます';else if(lock)$('aimsg').textContent='AI機能は会員になると使えます'}
+async function loadMe(){try{const r=await fetch('/api/reel/usage',{cache:'no-store'});if(r.ok)me=await r.json()}catch(e){}gate();draw()}
+async function markMade(){const post=b=>fetch('/api/reel/usage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
+ try{const d=await (await post({action:'made'})).json();if(d.ok)me.used=d.used}catch(e){}
+ if(foundTotal>0){post({action:'stats',found:foundTotal,kept:clips.filter(c=>c.auto).length,step:Number($('ui').value)}).catch(()=>{});foundTotal=0}
+ gate()}
+loadMe();
+const lines=c=>c.br.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3);
+function branchCard(ctx,W,H,snap,ls,k,th){const t=T[th],f=Math.min(W,H);ctx.drawImage(snap,0,0);ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(0,0,W,H);
+ ctx.textAlign='center';ctx.fillStyle=t.acc;ctx.font=`900 ${f*.06}px "Zen Kaku Gothic New",sans-serif`;ctx.fillText('見えたもので、えらぶ',W/2,H*.3);
+ ls.slice(0,k).forEach((s,j)=>{const y=H*.42+j*f*.15,bw=W*.86;ctx.fillStyle=j===k-1?t.acc:'rgba(255,255,255,.92)';ctx.fillRect(W/2-bw/2,y-f*.065,bw,f*.11);
+  ctx.fillStyle='#111';ctx.font=`900 ${f*.052}px "Zen Kaku Gothic New",sans-serif`;ctx.fillText(s,W/2,y+f*.012,bw*.94)})}
+const sleepFrames=(ms,fn)=>new Promise(r=>{const s=performance.now();const tick=()=>{const e=(performance.now()-s)/1000;fn(e);if(e*1000<ms)requestAnimationFrame(tick);else r()};tick()});
+let actx,adest,blob=null,fd=null,fdLoading=null;
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+function loadFD(){if(fd)return Promise.resolve(fd);if(!fdLoading)fdLoading=(async()=>{const vis=await import(MP+'/vision_bundle.mjs');const fs=await vis.FilesetResolver.forVisionTasks(MP+'/wasm');
+ fd=await vis.FaceDetector.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'},runningMode:'VIDEO',minDetectionConfidence:.35});return fd})().catch(()=>null);return fdLoading}
+const mc=document.createElement('canvas'),mx=mc.getContext('2d');
+function mosaic(ctx,x,y,w,h){x=Math.max(0,x);y=Math.max(0,y);w=Math.min(ctx.canvas.width-x,w);h=Math.min(ctx.canvas.height-y,h);if(w<4||h<4)return;
+ mc.width=Math.max(3,Math.round(w/9));mc.height=Math.max(3,Math.round(h/9));mx.drawImage(ctx.canvas,x,y,w,h,0,0,mc.width,mc.height);ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(mc,0,0,mc.width,mc.height,x,y,w,h);ctx.restore()}
+function blurFaces(ctx,bs,c,x,y,dw,dh){const f=Math.min(ctx.canvas.width,ctx.canvas.height);
+ if(!bs.init){bs.init=1;if(c.ring)bs.kid={x:x+c.fx*dw,y:y+c.fy*dh}}
+ if(bs.n++%4===0){try{bs.faces=bs.det.detectForVideo(ctx.canvas,performance.now()).detections.map(d=>d.boundingBox)}catch(e){}
+  bs.keep=null;if(bs.kid){let bd=1e12;for(const b of bs.faces){const cx=b.originX+b.width/2,cy=b.originY+b.height/2,d=(cx-bs.kid.x)**2+(cy-bs.kid.y)**2;if(d<bd){bd=d;bs.keep=b}}
+   if(bs.keep&&bd<(f*.3)**2)bs.kid={x:bs.keep.originX+bs.keep.width/2,y:bs.keep.originY+bs.keep.height/2};else bs.keep=null}}
+ for(const b of bs.faces)if(b!==bs.keep)mosaic(ctx,b.originX-b.width*.25,b.originY-b.height*.25,b.width*1.5,b.height*1.5)}
+function pickMime(){for(const m of['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'])if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m;return''}
+
+$('go').addEventListener('click',async()=>{
+ if(!me.loggedIn||lockedNow()){gate();return}
+ const mime=pickMime();if(!mime||!HTMLCanvasElement.prototype.captureStream){$('msg').textContent='このブラウザでは書き出せません。SafariかChromeの最新版で開いてください。';return}
+ $('go').disabled=true;$('out').style.display='none';$('bar').style.display='block';const bar=$('bar').firstChild;
+ const vert=$('or').value==='v',W=vert?720:1280,H=vert?1280:720,th=$('th').value;
+ const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+ if(!actx){try{actx=new AudioContext();const src=actx.createMediaElementSource(rv);adest=actx.createMediaStreamDestination();src.connect(adest)}catch(e){actx=null}}
+ try{await actx?.resume()}catch(e){}
+ rv.muted=!actx;
+ const stream=cv.captureStream(30);adest?.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5e6});const ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ const total=clips.reduce((s,c)=>s+(c.pre+c.post)/(c.slow?.5:1)+lines(c).length*1.4,0)+3.5;let ok=true;let done=0;const prog=x=>bar.style.width=`${Math.min(100,(done+x)/total*100)}%`;
+ const det=$('bl').checked?await loadFD():null;if($('bl').checked&&!det)$('msg').textContent='顔のぼかしを読み込めませんでした。ぼかしなしで書き出します。';
+ rec.start(250);
+ try{
+  $('msg').textContent='タイトルを作っています…';
+  await sleepFrames(2000,e=>{titleCard(ctx,W,H,th,Math.min(1,e*2));prog(e)});done+=2;
+  for(const [i,c] of clips.entries()){
+   $('msg').textContent=`場面${i+1} / ${clips.length} を書き出しています…`;
+   if(rv.dataset.f!==String(c.f)){rv.src=files[c.f].url;rv.dataset.f=c.f;await wait(rv,'loadedmetadata')}
+   const st=Math.max(0,c.t-c.pre),en=Math.min(rv.duration||1e9,c.t+c.post);
+   rv.currentTime=st;await wait(rv,'seeked');rv.playbackRate=c.slow?.5:1;await rv.play();
+   const s0=performance.now(),bs=det?{det,n:0,faces:[],kid:null,keep:null}:null;
+   await new Promise(r=>{const tick=()=>{const el=(performance.now()-s0)/1000;drawFrame(ctx,W,H,c,i,rv,el,th,bs);prog(el);if(rv.currentTime>=en||rv.ended)r();else requestAnimationFrame(tick)};tick()});
+   rv.pause();done+=(en-st)/(c.slow?.5:1);
+   const ls=lines(c);if(ls.length){const snap=document.createElement('canvas');snap.width=W;snap.height=H;snap.getContext('2d').drawImage(cv,0,0);
+    for(let k=1;k<=ls.length;k++)await sleepFrames(1400,e=>{branchCard(ctx,W,H,snap,ls,k,th);prog(e)});done+=ls.length*1.4}}
+  $('msg').textContent='仕上げています…';
+  await sleepFrames(1500,e=>{endCard(ctx,W,H,th,Math.min(1,e*2));prog(e)});
+ }catch(x){ok=false;$('msg').textContent='途中で止まりました。動画を選び直して、もう一度お試しください。'}
+ const stopped=wait(rec,'stop');rec.stop();await stopped;
+ blob=new Blob(ch,{type:mime.split(';')[0]});$('ov').src=URL.createObjectURL(blob);$('out').style.display='block';
+ bar.style.width='100%';$('go').disabled=false;
+ if(ok){$('msg').textContent=`できました（${(blob.size/1048576).toFixed(1)}MB）。`;markMade()}
+});
+
+$('save').addEventListener('click',async()=>{if(!blob)return;
+ const ext=blob.type.includes('mp4')?'mp4':'webm',name=`highlight_${$('dt').value||'reel'}.${ext}`,file=new File([blob],name,{type:blob.type});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'わが子リール'});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();
+ $('sv').textContent='保存しました。見つからないときは、上の動画を長押しして保存してください。'});
+}
+</script>
+</body>
+</html>

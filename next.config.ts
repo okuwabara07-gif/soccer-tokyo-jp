@@ -41,9 +41,9 @@ const mergedColumns: Record<string, string> = {
 };
 
 const nextConfig: NextConfig = {
-  // サッカー人生シミュレーター本体（public/life/play.html）を /life/play、育成モード（public/life/ikusei.html）を /life/ikusei、世界版（public/life/world.html）を /life/world で配信する。exact-match のみ。
+  // サッカー人生シミュレーター本体（public/life/play.html）を /life/play、育成モード（public/life/ikusei.html）を /life/ikusei、世界版（public/life/world.html）を /life/world、わが子リール（public/reel/app.html）を /reel/app で配信する。exact-match のみ。
   async rewrites() {
-    return [{ source: "/life/play", destination: "/life/play.html" }, { source: "/life/ikusei", destination: "/life/ikusei.html" }, { source: "/life/world", destination: "/life/world.html" }];
+    return [{ source: "/life/play", destination: "/life/play.html" }, { source: "/life/ikusei", destination: "/life/ikusei.html" }, { source: "/life/world", destination: "/life/world.html" }, { source: "/reel/app", destination: "/reel/app.html" }];
   },
   async redirects() {
     return Object.entries(mergedColumns).map(([from, to]) => ({
