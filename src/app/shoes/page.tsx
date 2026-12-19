@@ -13,33 +13,44 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 // 足幅は編集部の目安（0=細め〜1=幅広）。価格・口コミはAPIの実データ。
-const MODELS: Record<string, { key: string; brand: string; model: string; q: string; width: number }[]> = {
+type Model = { key: string; brand: string; model: string; q: string; width: number; must?: string[][] };
+const NEO3 = [["NEO 3", "NEO III", "ネオ3", "ネオ 3"]];
+const MODELS: Record<string, Model[]> = {
   "U8〜U10": [
-    { key: "monarcida-select", brand: "ミズノ", model: "モナルシーダ NEO SELECT Jr", q: "モナルシーダ SELECT Jr", width: 0.9 },
+    { key: "monarcida-select", brand: "ミズノ", model: "モナルシーダ NEO 3 SELECT Jr", q: "モナルシーダ SELECT Jr", width: 0.9, must: NEO3 },
+    { key: "alpha-select", brand: "ミズノ", model: "ミズノアルファ SELECT Jr", q: "ミズノ アルファ Jr", width: 0.85 },
+    { key: "juniole", brand: "アシックス", model: "ジュニオーレ", q: "アシックス ジュニオーレ", width: 0.75 },
     { key: "dslight", brand: "アシックス", model: "DS LIGHT Jr", q: "DS LIGHT Jr", width: 0.72 },
-    { key: "phantom", brand: "ナイキ", model: "ファントム Jr", q: "ナイキ ファントム Jr", width: 0.15 },
+    { key: "predator-club", brand: "アディダス", model: "プレデター CLUB", q: "プレデター CLUB", width: 0.5 },
+    { key: "ultra-jr", brand: "プーマ", model: "ウルトラ Jr", q: "プーマ ウルトラ Jr", width: 0.4 },
   ],
   U12: [
-    { key: "predator", brand: "アディダス", model: "プレデター Jr", q: "アディダス プレデター Jr", width: 0.5 },
+    { key: "ultrezza", brand: "アシックス", model: "ウルトレッツァ Jr", q: "ウルトレッツァ Jr", width: 0.7 },
     { key: "rebula", brand: "ミズノ", model: "レビュラ Jr", q: "ミズノ レビュラ Jr", width: 0.85 },
+    { key: "predator-league", brand: "アディダス", model: "プレデター LEAGUE Jr", q: "プレデター LEAGUE Jr", width: 0.5 },
+    { key: "future-play", brand: "プーマ", model: "フューチャー PLAY Jr", q: "プーマ フューチャー PLAY", width: 0.45 },
     { key: "tiempo", brand: "ナイキ", model: "ティエンポ Jr", q: "ナイキ ティエンポ Jr", width: 0.3 },
+    { key: "phantom", brand: "ナイキ", model: "ファントム Jr", q: "ナイキ ファントム Jr", width: 0.15 },
   ],
   U15: [
+    { key: "monarcida-elite", brand: "ミズノ", model: "モナルシーダ NEO 3 ELITE", q: "モナルシーダ ELITE", width: 0.9, must: NEO3 },
+    { key: "morelia-neo", brand: "ミズノ", model: "モレリア NEO", q: "モレリア NEO", width: 0.8 },
+    { key: "dslight-xfly", brand: "アシックス", model: "DS LIGHT X-FLY", q: "DS LIGHT X-FLY", width: 0.7 },
     { key: "copa", brand: "アディダス", model: "コパ ピュア", q: "アディダス コパ ピュア", width: 0.55 },
-    { key: "monarcida-elite", brand: "ミズノ", model: "モナルシーダ NEO ELITE", q: "モナルシーダ ELITE", width: 0.9 },
     { key: "future", brand: "プーマ", model: "フューチャー MATCH", q: "プーマ フューチャー MATCH", width: 0.45 },
+    { key: "phantom-academy", brand: "ナイキ", model: "ファントム ACADEMY", q: "ナイキ ファントム アカデミー", width: 0.15 },
   ],
 };
 
 export default async function ShoesPage() {
   const groups: Record<string, MapItem[]> = {};
   for (const [age, list] of Object.entries(MODELS)) {
-    const rs = await Promise.all(list.map((m) => compare(m.q, { requireAny: SHOE_WORDS })));
+    const rs = await Promise.all(list.map((m) => compare(m.q, { requireAny: SHOE_WORDS, must: m.must })));
     groups[age] = list
       .map((m, i) => {
         const s = summarize(rs[i]);
         return { key: m.key, brand: m.brand, model: m.model, width: m.width, price: s.price, rating: s.rating, reviews: s.reviews, image: s.image,
-          url: `/hikaku?q=${encodeURIComponent(m.q)}` } satisfies MapItem;
+          url: `/hikaku?q=${encodeURIComponent(m.q)}&shoe=1` } satisfies MapItem;
       })
       .filter((x) => x.price != null)
       .sort((a, b) => reviewScore(b.rating, b.reviews) - reviewScore(a.rating, a.reviews));
