@@ -2,12 +2,20 @@
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { formatPeriod } from "@/lib/selection-period";
+import { GRADE_BAND_LABEL, type GradeBand } from "@/lib/grade-band";
 
 type Selection = {
   id: string; slug: string; club_name: string; prefecture: string; city: string;
   selection_type: string; event_date: string; event_date_end: string; apply_deadline: string; venue: string;
   apply_url: string | null; source_url?: string | null; title: string; is_jleague: boolean;
+  target_grade?: string; band?: GradeBand;
 };
+
+const BANDS: { key: "all" | GradeBand; label: string }[] = [
+  { key: "all", label: "全学年" },
+  { key: "u15", label: "中学生（ジュニアユース）" },
+  { key: "u12", label: "小学生（U-12以下）" },
+];
 
 const PREFS = ["すべて", "東京都", "神奈川県", "埼玉県", "千葉県",
   "茨城県", "栃木県", "群馬県", "山梨県",
@@ -23,18 +31,23 @@ function fmt(d: string) {
 export default function SelectionClient({ selections }: { selections: Selection[] }) {
   const [pref, setPref] = useState("すべて");
   const [jleagueOnly, setJleagueOnly] = useState(false);
+  const [band, setBand] = useState<"all" | GradeBand>("all");
 
   // /selection?pref=東京都 で県を選んだ状態で開く（サッカー人生シミュレーターの結末画面からの導線）
   useEffect(() => {
     const q = new URLSearchParams(window.location.search).get("pref");
     if (q && PREFS.includes(q)) setPref(q);
+    // /selection?grade=u12 で小学生向けだけを開く（SNS・記事からの導線）
+    const g = new URLSearchParams(window.location.search).get("grade");
+    if (g === "u12" || g === "u15") setBand(g);
   }, []);
 
   const filtered = useMemo(() =>
     selections
       .filter(s => pref === "すべて" || s.prefecture === pref)
-      .filter(s => !jleagueOnly || s.is_jleague),
-    [selections, pref, jleagueOnly]
+      .filter(s => !jleagueOnly || s.is_jleague)
+      .filter(s => band === "all" || (s.band ?? "u15") === band),
+    [selections, pref, jleagueOnly, band]
   );
 
   const visible = filtered;
@@ -47,6 +60,15 @@ export default function SelectionClient({ selections }: { selections: Selection[
             style={{ padding: "7px 14px", borderRadius: 999, border: "1px solid var(--kf-border)", cursor: "pointer", fontSize: 13, fontWeight: 600,
               background: pref === p ? "var(--kf-primary)" : "var(--kf-surface)", color: pref === p ? "#fff" : "var(--kf-text)" }}>
             {p === "すべて" ? "全エリア" : p.replace(/[都県]/, "")}
+          </button>
+        ))}
+      </div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+        {BANDS.map((b) => (
+          <button key={b.key} onClick={() => setBand(b.key)}
+            style={{ padding: "7px 14px", borderRadius: 999, border: "1px solid var(--kf-border)", cursor: "pointer", fontSize: 13, fontWeight: 600,
+              background: band === b.key ? "var(--kf-primary)" : "var(--kf-surface)", color: band === b.key ? "#fff" : "var(--kf-text)" }}>
+            {b.label}
           </button>
         ))}
       </div>
@@ -71,6 +93,12 @@ export default function SelectionClient({ selections }: { selections: Selection[
               </div>
               <div style={{ fontSize: 13, color: "var(--kf-muted)", marginTop: 8, lineHeight: 1.8 }}>
                 {s.title && <div style={{ color: "var(--kf-text)", fontWeight: 600 }}>{s.title}</div>}
+                {s.target_grade && (
+                  <div>
+                    対象: {s.target_grade}
+                    {s.band === "u12" && <span className="kf-badge" style={{ marginLeft: 6 }}>{GRADE_BAND_LABEL.u12}</span>}
+                  </div>
+                )}
                 開催: {formatPeriod(s.event_date, s.event_date_end)}／種別: {s.selection_type}／{s.prefecture} {s.city}
               </div>
               <div style={{ marginTop: 10 }}>
