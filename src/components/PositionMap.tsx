@@ -38,7 +38,7 @@ const LABELS: Record<Axis, [string, string, string, string, string]> = {
   B: ["細め", "幅広", "高い", "安い", "横＝足幅（編集部の目安）　縦＝最安値（実データ）"],
 };
 
-export default function PositionMap({ items, variant, title }: { items: MapItem[]; variant: Variant; title: string }) {
+export default function PositionMap({ items, variant, title, listTitle, listNote }: { items: MapItem[]; variant: Variant; title: string; listTitle?: string; listNote?: string }) {
   const [axis, setAxis] = useState<Axis>("A");
   const pts = place(items, axis);
   const [l, r, t, b, note] = LABELS[axis];
@@ -87,6 +87,10 @@ export default function PositionMap({ items, variant, title }: { items: MapItem[
         })}
       </div>
 
+      {variant !== 1 && listTitle && (
+        <h2 style={{ fontSize: 16, fontWeight: 800, margin: "16px 0 2px" }}>{listTitle}</h2>
+      )}
+      {variant !== 1 && listNote && <p style={{ fontSize: 11, color: "var(--kf-muted)", margin: 0 }}>{listNote}</p>}
       {variant !== 1 && (
         <ol style={{ listStyle: "none", padding: 0, margin: "12px 0 0", display: "grid", gap: 8 }}>
           {pts.map((p, i) => (
@@ -97,7 +101,7 @@ export default function PositionMap({ items, variant, title }: { items: MapItem[
                 <span style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ display: "block", fontSize: 13, fontWeight: 800 }}>{p.brand} {p.model}</span>
                   <span style={{ display: "block", fontSize: 11, color: "var(--kf-muted)" }}>
-                    {p.rating != null && p.reviews > 0 ? `口コミ★${p.rating.toFixed(1)}（${p.reviews}件）` : "口コミはまだ少なめ"}
+                    {p.rating != null && p.reviews > 0 ? `口コミ★${p.rating.toFixed(1)}（${p.reviews.toLocaleString("ja-JP")}件）` : "口コミはまだありません"}{p.reviews > 0 && p.reviews < FEW ? "・件数が少なめ" : ""}
                   </span>
                 </span>
                 <span style={{ textAlign: "right" }}>

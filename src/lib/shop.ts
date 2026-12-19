@@ -122,12 +122,15 @@ export type CompareResult = {
   links: { amazon: string; rakuten: string; yahoo: string };
 };
 
-export async function compare(q: string, opts: { minPrice?: number; revalidate?: number } = {}): Promise<CompareResult> {
+export async function compare(q: string, opts: { minPrice?: number; revalidate?: number; requireAny?: string[] } = {}): Promise<CompareResult> {
   const minPrice = opts.minPrice ?? 1000;
   const revalidate = opts.revalidate ?? 3600;
   const [r, y] = await Promise.allSettled([rakuten(q, minPrice, revalidate), yahoo(q, minPrice, revalidate)]);
   const pick = (s: PromiseSettledResult<Offer[]>) =>
-    s.status === "fulfilled" ? s.value.filter((o) => o.price > 0 && matches(o.name, q) && clean(o.name)) : [];
+    s.status === "fulfilled"
+      ? s.value.filter((o) => o.price > 0 && matches(o.name, q) && clean(o.name) &&
+          (!opts.requireAny || opts.requireAny.some((w) => norm(o.name).includes(norm(w)))))
+      : [];
   const ro = pick(r);
   const yo = pick(y);
   const offers = [...ro, ...yo].sort((a, b) => a.price - b.price);
@@ -148,4 +151,28 @@ export async function compare(q: string, opts: { minPrice?: number; revalidate?:
       yahoo: `https://shopping.yahoo.co.jp/search?p=${e}`,
     },
   };
+}
+
+// スパイク・トレシューの比較で、ボールや小物を混ぜないための条件
+export const SHOE_WORDS = ["スパイク", "シューズ", "トレシュー", "トレーニング"];
+
+export type ModelSummary = {
+  price: number | null;
+  rating: number | null; // 件数で重みづけした平均
+  reviews: number;
+  image: string | null;
+  offers: number;
+};
+
+export function summarize(r: CompareResult): ModelSummary {
+  const rated = r.offers.filter((o) => o.reviewAverage != null && o.reviewCount > 0);
+  const reviews = rated.reduce((s, o) => s + o.reviewCount, 0);
+  const rating = reviews ? rated.reduce((s, o) => s + (o.reviewAverage as number) * o.reviewCount, 0) / reviews : null;
+  return { price: r.offers[0]?.price ?? null, rating, reviews, image: r.offers.find((o) => o.image)?.image ?? null, offers: r.offers.length };
+}
+
+// 口コミの並び順に使う点数（件数が少ないものは全体の平均4.0に寄せる）
+export function reviewScore(rating: number | null, reviews: number, prior = 4.0, weight = 5) {
+  if (rating == null || reviews === 0) return prior * 0.9;
+  return (prior * weight + rating * reviews) / (weight + reviews);
 }
