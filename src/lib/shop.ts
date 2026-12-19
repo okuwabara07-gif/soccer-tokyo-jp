@@ -42,9 +42,10 @@ function matches(name: string, q: string) {
     .every((t) => n.includes(norm(t)));
 }
 
-const NG = ["中古", "訳あり", "インソール", "中敷", "シューレース", "靴紐", "ケース", "袋"];
-function clean(name: string) {
-  return !NG.some((w) => name.includes(w));
+const NG = ["中古", "USED", "訳あり", "キーチェーン", "キーホルダー", "プラモデル", "1/48", "1/72", "インソール", "中敷", "シューレース", "靴紐", "ケース", "袋"];
+const NG_SHOP = ["質屋", "リサイクル", "古着", "ブランドオフ"];
+function clean(name: string, shop = "") {
+  return !NG.some((w) => name.includes(w)) && !NG_SHOP.some((w) => shop.includes(w));
 }
 
 async function rakuten(q: string, minPrice: number, revalidate: number): Promise<Offer[]> {
@@ -122,13 +123,14 @@ export type CompareResult = {
   links: { amazon: string; rakuten: string; yahoo: string };
 };
 
-export async function compare(q: string, opts: { minPrice?: number; revalidate?: number; requireAny?: string[] } = {}): Promise<CompareResult> {
+export async function compare(q: string, opts: { minPrice?: number; revalidate?: number; requireAny?: string[]; must?: string[][] } = {}): Promise<CompareResult> {
   const minPrice = opts.minPrice ?? 1000;
   const revalidate = opts.revalidate ?? 3600;
   const [r, y] = await Promise.allSettled([rakuten(q, minPrice, revalidate), yahoo(q, minPrice, revalidate)]);
   const pick = (s: PromiseSettledResult<Offer[]>) =>
     s.status === "fulfilled"
-      ? s.value.filter((o) => o.price > 0 && matches(o.name, q) && clean(o.name) &&
+      ? s.value.filter((o) => o.price > 0 && matches(o.name, q) && clean(o.name, o.shop) &&
+          (!opts.must || opts.must.every((g) => g.some((w) => norm(o.name).includes(norm(w))))) &&
           (!opts.requireAny || opts.requireAny.some((w) => norm(o.name).includes(norm(w)))))
       : [];
   const ro = pick(r);
