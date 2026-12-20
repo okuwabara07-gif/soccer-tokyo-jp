@@ -9,11 +9,12 @@ import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { isActiveSelection, todayJst } from "@/lib/club-quality";
 import { formatPeriod, safeSourceUrl } from "@/lib/selection-period";
+import { gradeBand, type GradeBand } from "@/lib/grade-band";
 
 export const metadata = pageMeta(
   "/selection",
-  "セレクション情報｜関東・関西のジュニアユース・ジュニア募集一覧 | サッカーセレクション",
-  "関東・関西のジュニアユース・ジュニアのセレクション・練習会の日程・会場・申込先を、情報元へのリンクつきで一覧にまとめています。"
+  "セレクション情報｜関東・関西のジュニアユース・小学生アドバンスクラス募集一覧 | サッカーセレクション",
+  "関東・関西のジュニアユース（中学生）と、Jクラブのアドバンスクラスなど小学生（U-12以下）向けのセレクション・練習会の日程・会場・申込先を、情報元へのリンクつきで一覧にまとめています。"
 );
 
 export const revalidate = 3600;
@@ -22,6 +23,7 @@ type Selection = {
   id: string; slug: string; club_name: string; prefecture: string; city: string;
   selection_type: string; event_date: string; event_date_end: string; apply_deadline: string; venue: string;
   apply_url: string | null; source_url: string | null; title: string; is_jleague: boolean;
+  target_grade: string; band: GradeBand;
 };
 
 const supabase = createClient(
@@ -34,7 +36,7 @@ export default async function SelectionPage() {
   const { data: allSelections, error } = await supabase
     .from("selections")
     // 公開中のクラブにひもづく募集だけを出す（非公開クラブの募集は名前なしの空行になるため）
-    .select("id,club_id,selection_type,title,event_date,event_date_end,apply_deadline,venue,apply_url,source_url,clubs!inner(slug,name,prefecture,city,club_type,is_published)")
+    .select("id,club_id,selection_type,title,target_grade,event_date,event_date_end,apply_deadline,venue,apply_url,source_url,clubs!inner(slug,name,prefecture,city,club_type,is_published)")
     .eq("status", "published")
     .eq("clubs.is_published", true)
     .order("event_date", { ascending: false });
@@ -55,6 +57,8 @@ export default async function SelectionPage() {
       event_date: row.event_date || "",
       event_date_end: row.event_date_end || "",
       title: row.title || "",
+      target_grade: row.target_grade || "",
+      band: gradeBand(row.target_grade),
       is_jleague: row.clubs?.club_type === "j_academy",
       apply_deadline: row.apply_deadline || "",
       venue: row.venue || "",
@@ -76,7 +80,7 @@ export default async function SelectionPage() {
       <main className="kf-container" style={{ padding: "24px 16px 56px", maxWidth: 820 }}>
         <h1 style={{ fontSize: 22, fontWeight: 800, margin: "0 0 4px" }}>セレクション情報センター</h1>
         <p style={{ fontSize: 13, color: "var(--kf-muted)", margin: "0 0 16px", lineHeight: 1.7 }}>
-          関東・関西のジュニアユース・ジュニアのセレクション開催情報。日程・会場・申込先をまとめています。合否の傾向や合格率は扱いません。
+          関東・関西のジュニアユース（中学生）と、Jクラブのアドバンスクラスなど小学生（U-12以下）向けのセレクション開催情報。日程・会場・申込先をまとめています。合否の傾向や合格率は扱いません。
         </p>
         <SelectionClient selections={current} />
 
@@ -95,7 +99,7 @@ export default async function SelectionPage() {
                 <li key={x.id}>
                   {formatPeriod(x.event_date, x.event_date_end, true)}{"　"}
                   {linkable.has(x.slug) ? <Link href={`/clubs/${x.slug}`} style={{ color: "var(--kf-primary)" }}>{x.club_name}</Link> : x.club_name}
-                  {"　"}{x.selection_type}{x.title ? `「${x.title}」` : ""}（{x.prefecture}{x.city}）
+                  {"　"}{x.selection_type}{x.title ? `「${x.title}」` : ""}{x.target_grade ? `［${x.target_grade}］` : ""}（{x.prefecture}{x.city}）
                   {x.source_url && (
                     <>
                       {"　"}
