@@ -50,7 +50,18 @@ export default function FootCheckPage() {
       <Header />
       <main className="kf-container" style={{ padding: "24px 16px 56px", maxWidth: 680 }}>
         <h1 style={{ fontSize: 22, fontWeight: 800, margin: "0 0 4px", textAlign: "center" }}>足型診断</h1>
-        <p style={{ fontSize: 13, color: "var(--kf-muted)", margin: "0 0 20px", textAlign: "center" }}>あなたの足型に合いやすいスパイクの傾向を診断します</p>
+        <p style={{ fontSize: 13, color: "var(--kf-muted)", margin: "0 0 16px", textAlign: "center" }}>あなたの足型に合いやすいスパイクの傾向を診断します</p>
+
+        <Link href="/foot-camera" className="kf-card" style={{ display: "flex", alignItems: "center", gap: 14, padding: "16px 18px", marginBottom: 12, textDecoration: "none", color: "#fff", background: "linear-gradient(135deg,#168342,#0F6A34)", border: "none" }}>
+          <span style={{ fontSize: 30 }} aria-hidden>📷</span>
+          <span style={{ flex: 1 }}>
+            <span style={{ display: "inline-block", fontSize: 11, fontWeight: 800, background: "#F5C542", color: "#3a2e0a", borderRadius: 999, padding: "2px 8px", marginBottom: 4 }}>おすすめ</span>
+            <span style={{ display: "block", fontSize: 17, fontWeight: 900 }}>写真で診断する（AI）</span>
+            <span style={{ display: "block", fontSize: 12, opacity: 0.9, marginTop: 2 }}>足を真上から1枚撮るだけ。AIが幅・甲・アーチを判定します</span>
+          </span>
+          <span style={{ fontSize: 20, fontWeight: 900 }}>›</span>
+        </Link>
+        <p style={{ fontSize: 12, color: "var(--kf-muted)", margin: "0 0 18px", textAlign: "center" }}>写真を使わない場合は、下の3つの質問に答えてください</p>
 
         <div style={{ display: "flex", alignItems: "center", marginBottom: 24 }}>
           {STEP_LABELS.map((l, i) => (
