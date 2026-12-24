@@ -23,7 +23,7 @@ export default function FootCameraPage() {
 
   const LOADING_MSGS = [
     '足の幅を計測中...', '甲の高さを解析中...', 'アーチを確認中...',
-    'つま先の形を分析中...', 'ブランドをマッチング中...', '選手データと照合中...',
+    'つま先の形を分析中...', 'ブランドをマッチング中...', 'スパイクの傾向を整理中...',
     'おすすめを選定中...', 'もうすぐ完了...✨'
   ]
 
@@ -112,7 +112,7 @@ export default function FootCameraPage() {
       ctx.fillText(reason, 20, img.height*0.78)
       ctx.fillStyle = 'rgba(255,255,255,0.35)'
       ctx.font = '16px sans-serif'
-      ctx.fillText('soccer-tokyo-jp.vercel.app', img.width-300, img.height-18)
+      ctx.fillText('soccer-selection.jp', img.width-300, img.height-18)
       const link = document.createElement('a')
       link.download = 'foot-diagnosis.png'
       link.href = canvas.toDataURL('image/png')
@@ -123,7 +123,7 @@ export default function FootCameraPage() {
 
   const share = () => {
     if (!result) return
-    const text = `AI足型診断：${(result.footType||[]).join('・')} → ${(result.recommend||[]).join('/')}がおすすめ！ https://soccer-tokyo-jp.vercel.app/foot-camera`
+    const text = `AI足型診断：${(result.footType||[]).join('・')} → ${(result.recommend||[]).join('/')}がおすすめ！ https://soccer-selection.jp/foot-camera`
     if (navigator.share) navigator.share({ title: 'AI足型診断結果', text })
     else { navigator.clipboard.writeText(text); alert('コピーしました！') }
   }
@@ -148,7 +148,7 @@ export default function FootCameraPage() {
               <div style={{position:'absolute',bottom:16,left:16,right:16}}>
                 <p style={{color:'rgba(255,255,255,0.4)',fontSize:9,letterSpacing:'0.2em',marginBottom:4}}>AI POWERED DIAGNOSIS</p>
                 <h1 style={{color:'white',fontSize:22,fontWeight:300,marginBottom:2}}>AI足型診断</h1>
-                <p style={{color:'rgba(255,255,255,0.5)',fontSize:11}}>写真1枚で最適なスパイクをAIが提案</p>
+                <p style={{color:'rgba(255,255,255,0.5)',fontSize:11}}>写真1枚で、合いやすいスパイクの傾向をAIが提案</p>
               </div>
             </div>
           </div>
@@ -223,6 +223,9 @@ export default function FootCameraPage() {
                   🖼 ライブラリから選ぶ
                 </button>
               </div>
+              <p style={{fontSize:11,color:'rgba(255,255,255,0.45)',lineHeight:1.7,marginTop:12}}>
+                ※写真は足型の判定のためだけにAIへ送り、このサイトには保存しません。顔や名前が写らないよう、足だけを撮影してください。結果は目安です。購入前に必ず試し履きをしてください。
+              </p>
             </>
           )}
 
@@ -443,28 +446,6 @@ export default function FootCameraPage() {
                       ))}
                     </div>
                   )}
-                </div>
-              )}
-
-              {/* 選手マッチング */}
-              {result.playerMatch && (
-                <div style={{background:'linear-gradient(135deg,#0a0a2e,#1a1a4e)',borderRadius:14,padding:'16px',border:'1px solid rgba(255,215,0,0.2)'}}>
-                  <p style={{fontSize:10,color:'rgba(255,215,0,0.7)',letterSpacing:'0.15em',marginBottom:12}}>⚽ あなたと同じ足型の選手</p>
-                  <p style={{fontSize:11,color:'rgba(255,255,255,0.5)',marginBottom:12,lineHeight:1.6}}>{result.playerMatch.description}</p>
-                  <div style={{display:'flex',flexDirection:'column',gap:8}}>
-                    {result.playerMatch.players.map((player:any,i:number)=>(
-                      <div key={i} style={{display:'flex',alignItems:'center',gap:12,background:'rgba(255,255,255,0.05)',borderRadius:10,padding:'10px 12px'}}>
-                        <div style={{width:36,height:36,borderRadius:'50%',background:'rgba(255,215,0,0.15)',border:'1px solid rgba(255,215,0,0.3)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:18,flexShrink:0}}>
-                          {player.emoji}
-                        </div>
-                        <div style={{flex:1}}>
-                          <p style={{fontSize:13,fontWeight:700,color:'white',marginBottom:2}}>{player.name}</p>
-                          <p style={{fontSize:10,color:'rgba(255,255,255,0.4)'}}>{player.position} · {player.team}</p>
-                        </div>
-                        {i===0 && <span style={{fontSize:9,padding:'2px 8px',borderRadius:8,background:'rgba(255,215,0,0.2)',color:'#FFD700',fontWeight:600,flexShrink:0}}>最も近い</span>}
-                      </div>
-                    ))}
-                  </div>
                 </div>
               )}
 
