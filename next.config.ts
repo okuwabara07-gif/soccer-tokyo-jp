@@ -46,11 +46,14 @@ const nextConfig: NextConfig = {
     return [{ source: "/life/play", destination: "/life/play.html" }, { source: "/life/ikusei", destination: "/life/ikusei.html" }, { source: "/life/world", destination: "/life/world.html" }, { source: "/reel/app", destination: "/reel/app.html" }];
   },
   async redirects() {
-    return Object.entries(mergedColumns).map(([from, to]) => ({
-      source: `/column/${from}`,
-      destination: `/column/${to}`,
-      permanent: true,
-    }));
+    return [
+      { source: "/diagnosis", destination: "/uranai", permanent: true },
+      ...Object.entries(mergedColumns).map(([from, to]) => ({
+        source: `/column/${from}`,
+        destination: `/column/${to}`,
+        permanent: true,
+      })),
+    ];
   },
 };
 
