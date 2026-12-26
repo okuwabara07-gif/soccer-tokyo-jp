@@ -7,6 +7,10 @@
     {
       "path": "/api/cron/app-push",
       "schedule": "7 23 * * *"
+    },
+    {
+      "path": "/api/cron/scout",
+      "schedule": "41 18 * * *"
     }
   ]
 }
