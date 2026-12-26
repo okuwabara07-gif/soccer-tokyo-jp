@@ -14,9 +14,9 @@ const VIEW_SEC = 600;
 export const SCOUT_COOKIE = "kf_scout";
 export type ScoutAccount = Account & { scout_status: "none" | "applied" | "approved" };
 
-// 本番は SCOUT_ENABLED=1 を入れるまで閉じておく（プレビューと手元では開く）。
+// 緊急時は SCOUT_ENABLED=0 を入れて再デプロイすると、ページもAPIも閉じる（動画の自動削除は動き続ける）。
 export function scoutEnabled() {
-  return process.env.SCOUT_ENABLED === "1" || (process.env.VERCEL_ENV ?? "development") !== "production";
+  return process.env.SCOUT_ENABLED !== "0";
 }
 // 署名の鍵が無い環境では、子どもの動画を扱う機能を動かさない（session.ts の開発用の鍵に落ちるのを防ぐ）。
 export function scoutReady() {
