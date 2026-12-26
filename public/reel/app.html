@@ -111,6 +111,8 @@ footer a{color:var(--sub);margin-right:16px}
 .sm.on{background:var(--acc);color:#111;border-color:var(--acc)}
 .none{color:var(--sub);font-size:15px;margin:0}
 .set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:4px}
+[hidden]{display:none!important}
+#clips.sb [data-k=cap],#clips.sb [data-k=br],#clips.sb label:has([data-k=slow]),#clips.sb label:has([data-k=zoom]),#clips.sb [data-a=ai]{display:none}
 .set label{display:grid;gap:4px;font-size:14px;color:var(--sub)}
 .set input,.set select{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
 .set .w{grid-column:1/-1}
@@ -131,6 +133,7 @@ footer a{color:var(--sub);margin-right:16px}
 
  <h2 style="margin-top:22px">3. 仕上げて書き出す</h2>
  <div class="set">
+  <label class="w">使い道<select id="md"><option value="reel">思い出用（タイトル・スローなどの演出つき）</option><option value="submit">提出用（チームに送る・90秒まで・演出なし）</option></select></label>
   <label>名前・背番号<input id="nm" type="text" value="背番号10" maxlength="16"></label>
   <label>試合名<input id="mt" type="text" value="練習試合" maxlength="20"></label>
   <label>日付<input id="dt" type="date"></label>
@@ -144,7 +147,7 @@ footer a{color:var(--sub);margin-right:16px}
  <div id="pay"><b>無料の3回を使い切りました</b>4回目からは、soccer-selection.jpの会員（スタンダード月500円から）で何本でも作れます。AIの場面探しとアドバイスも使えます。<br><a href="/member">会員プランを見る</a></div>
  <div id="bar"><i></i></div>
  <p id="msg"></p>
- <div id="out"><video id="ov" controls playsinline></video><button id="save">端末に保存</button><p id="sv" class="none" style="margin-top:6px"></p></div>
+ <div id="out"><video id="ov" controls playsinline></video><button id="save">端末に保存</button><button id="toscout" hidden style="width:100%;margin-top:10px;background:var(--pitch);color:#fff">動画スカウトに使う</button><p id="sv" class="none" style="margin-top:6px"></p></div>
 </section>
 </div></main>
 
@@ -184,8 +187,9 @@ function endCard(ctx,W,H,th,a){
  ctx.fillStyle=t.ink;ctx.font=`900 ${f*.1}px "Zen Kaku Gothic New",sans-serif`;ctx.fillText('ナイスプレー！',W/2,H/2);
  ctx.fillStyle=t.acc;ctx.font=`700 ${f*.05}px "Zen Kaku Gothic New",sans-serif`;ctx.fillText(`${clips.length}場面 ・ ${$('mt').value}`,W/2,H/2+f*.1);ctx.globalAlpha=1;
 }
+const sub=()=>$('md').value==='submit';
 function drawFrame(ctx,W,H,c,i,el,elapsed,th,bs){
- const t=T[th],vw=el.videoWidth||16,vh=el.videoHeight||9,z=c.zoom?1.45:1;
+ const t=T[th],vw=el.videoWidth||16,vh=el.videoHeight||9,z=c.zoom&&!sub()?1.45:1;
  const sc=Math.max(W/vw,H/vh)*z,dw=vw*sc,dh=vh*sc;
  let x=W/2-c.fx*dw,y=H/2-c.fy*dh;x=Math.min(0,Math.max(W-dw,x));y=Math.min(0,Math.max(H-dh,y));
  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.drawImage(el,x,y,dw,dh);if(bs)blurFaces(ctx,bs,c,x,y,dw,dh);
@@ -193,6 +197,7 @@ function drawFrame(ctx,W,H,c,i,el,elapsed,th,bs){
  if(c.ring&&elapsed<1.4){const a=1-elapsed/1.4,px=x+c.fx*dw,py=y+c.fy*dh,r=f*(.09+.05*(1-a));
   ctx.globalAlpha=a;ctx.strokeStyle=t.acc;ctx.lineWidth=f*.014;ctx.beginPath();ctx.arc(px,py,r,0,7);ctx.stroke();
   ctx.beginPath();ctx.moveTo(px,py-r-f*.03);ctx.lineTo(px-f*.025,py-r-f*.07);ctx.lineTo(px+f*.025,py-r-f*.07);ctx.closePath();ctx.fillStyle=t.acc;ctx.fill();ctx.globalAlpha=1}
+ if(sub())return;
  ctx.textAlign='left';ctx.fillStyle=t.bar;const bh=f*.075;ctx.fillRect(0,0,W,bh);
  ctx.fillStyle=t.ink;ctx.font=`700 ${f*.04}px "Zen Kaku Gothic New",sans-serif`;ctx.fillText($('nm').value,f*.04,bh*.66);
  ctx.textAlign='right';ctx.fillStyle=t.acc;ctx.fillText(`${i+1} / ${clips.length}${c.slow?'  スロー':''}`,W-f*.04,bh*.66);
@@ -296,7 +301,7 @@ async function markMade(){const post=b=>fetch('/api/reel/usage',{method:'POST',h
  if(foundTotal>0){post({action:'stats',found:foundTotal,kept:clips.filter(c=>c.auto).length,step:Number($('ui').value)}).catch(()=>{});foundTotal=0}
  gate()}
 loadMe();
-const lines=c=>c.br.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3);
+const lines=c=>sub()?[]:c.br.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,3);
 function branchCard(ctx,W,H,snap,ls,k,th){const t=T[th],f=Math.min(W,H);ctx.drawImage(snap,0,0);ctx.fillStyle='rgba(0,0,0,.62)';ctx.fillRect(0,0,W,H);
  ctx.textAlign='center';ctx.fillStyle=t.acc;ctx.font=`900 ${f*.06}px "Zen Kaku Gothic New",sans-serif`;ctx.fillText('見えたもので、えらぶ',W/2,H*.3);
  ls.slice(0,k).forEach((s,j)=>{const y=H*.42+j*f*.15,bw=W*.86;ctx.fillStyle=j===k-1?t.acc:'rgba(255,255,255,.92)';ctx.fillRect(W/2-bw/2,y-f*.065,bw,f*.11);
@@ -320,39 +325,48 @@ function pickMime(){for(const m of['video/mp4;codecs=avc1','video/mp4','video/we
 $('go').addEventListener('click',async()=>{
  if(!me.loggedIn||lockedNow()){gate();return}
  const mime=pickMime();if(!mime||!HTMLCanvasElement.prototype.captureStream){$('msg').textContent='このブラウザでは書き出せません。SafariかChromeの最新版で開いてください。';return}
+ const S=sub();if(S){const len=clips.reduce((s,c)=>s+c.pre+c.post,0);if(len>88){$('msg').textContent=`合計${len}秒あります。提出用は88秒以内になるように、場面を減らすか短くしてください。`;return}}
  $('go').disabled=true;$('out').style.display='none';$('bar').style.display='block';const bar=$('bar').firstChild;
- const vert=$('or').value==='v',W=vert?720:1280,H=vert?1280:720,th=$('th').value;
+ const vert=!S&&$('or').value==='v',W=vert?720:1280,H=vert?1280:720,th=$('th').value;
  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
  if(!actx){try{actx=new AudioContext();const src=actx.createMediaElementSource(rv);adest=actx.createMediaStreamDestination();src.connect(adest)}catch(e){actx=null}}
  try{await actx?.resume()}catch(e){}
  rv.muted=!actx;
- const stream=cv.captureStream(30);adest?.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
- const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5e6});const ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
- const total=clips.reduce((s,c)=>s+(c.pre+c.post)/(c.slow?.5:1)+lines(c).length*1.4,0)+3.5;let ok=true;let done=0;const prog=x=>bar.style.width=`${Math.min(100,(done+x)/total*100)}%`;
+ const stream=cv.captureStream(30);if(!S)adest?.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+ const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:S?35e5:5e6});const ch=[];rec.ondataavailable=e=>e.data.size&&ch.push(e.data);
+ const total=clips.reduce((s,c)=>s+(c.pre+c.post)/(c.slow&&!S?.5:1)+lines(c).length*1.4,0)+(S?0:3.5);let ok=true;let done=0;const prog=x=>bar.style.width=`${Math.min(100,(done+x)/total*100)}%`;
  const det=$('bl').checked?await loadFD():null;if($('bl').checked&&!det)$('msg').textContent='顔のぼかしを読み込めませんでした。ぼかしなしで書き出します。';
  rec.start(250);
  try{
-  $('msg').textContent='タイトルを作っています…';
-  await sleepFrames(2000,e=>{titleCard(ctx,W,H,th,Math.min(1,e*2));prog(e)});done+=2;
+  if(!S){$('msg').textContent='タイトルを作っています…';
+  await sleepFrames(2000,e=>{titleCard(ctx,W,H,th,Math.min(1,e*2));prog(e)});done+=2}
   for(const [i,c] of clips.entries()){
    $('msg').textContent=`場面${i+1} / ${clips.length} を書き出しています…`;
    if(rv.dataset.f!==String(c.f)){rv.src=files[c.f].url;rv.dataset.f=c.f;await wait(rv,'loadedmetadata')}
    const st=Math.max(0,c.t-c.pre),en=Math.min(rv.duration||1e9,c.t+c.post);
-   rv.currentTime=st;await wait(rv,'seeked');rv.playbackRate=c.slow?.5:1;await rv.play();
+   rv.currentTime=st;await wait(rv,'seeked');rv.playbackRate=c.slow&&!S?.5:1;await rv.play();
    const s0=performance.now(),bs=det?{det,n:0,faces:[],kid:null,keep:null}:null;
    await new Promise(r=>{const tick=()=>{const el=(performance.now()-s0)/1000;drawFrame(ctx,W,H,c,i,rv,el,th,bs);prog(el);if(rv.currentTime>=en||rv.ended)r();else requestAnimationFrame(tick)};tick()});
-   rv.pause();done+=(en-st)/(c.slow?.5:1);
+   rv.pause();done+=(en-st)/(c.slow&&!S?.5:1);
    const ls=lines(c);if(ls.length){const snap=document.createElement('canvas');snap.width=W;snap.height=H;snap.getContext('2d').drawImage(cv,0,0);
     for(let k=1;k<=ls.length;k++)await sleepFrames(1400,e=>{branchCard(ctx,W,H,snap,ls,k,th);prog(e)});done+=ls.length*1.4}}
   $('msg').textContent='仕上げています…';
-  await sleepFrames(1500,e=>{endCard(ctx,W,H,th,Math.min(1,e*2));prog(e)});
+  if(!S)await sleepFrames(1500,e=>{endCard(ctx,W,H,th,Math.min(1,e*2));prog(e)});
  }catch(x){ok=false;$('msg').textContent='途中で止まりました。動画を選び直して、もう一度お試しください。'}
  const stopped=wait(rec,'stop');rec.stop();await stopped;
- blob=new Blob(ch,{type:mime.split(';')[0]});$('ov').src=URL.createObjectURL(blob);$('out').style.display='block';
+ blob=new Blob(ch,{type:mime.split(';')[0]});$('ov').src=URL.createObjectURL(blob);$('out').style.display='block';$('toscout').hidden=!S||!ok||!scoutOn;
  bar.style.width='100%';$('go').disabled=false;
  if(ok){$('msg').textContent=`できました（${(blob.size/1048576).toFixed(1)}MB）。`;markMade()}
 });
 
+let scoutOn=false;fetch('/api/scout/requests').then(r=>{scoutOn=r.ok}).catch(()=>{});
+if(new URLSearchParams(location.search).get('mode')==='submit')$('md').value='submit';
+const mdSync=()=>{for(const i of['nm','mt','dt','or','th'])$(i).closest('label').hidden=sub();$('go').textContent=sub()?'提出用の動画を作る':'ハイライトを作る';if(blob)$('toscout').hidden=true;$('clips').classList.toggle('sb',sub())};
+$('md').addEventListener('change',mdSync);mdSync();
+// 提出用の動画を、同じ端末の中だけで保護者ページ（/scout/my）へ渡す
+$('toscout').addEventListener('click',()=>{const no=()=>{$('sv').textContent='渡せませんでした。「端末に保存」してから、保護者ページで選んでください。'};
+ const o=indexedDB.open('kf_scout',1);o.onupgradeneeded=()=>o.result.createObjectStore('draft');o.onerror=no;
+ o.onsuccess=()=>{const t=o.result.transaction('draft','readwrite');t.objectStore('draft').put(blob,'v');t.oncomplete=()=>{location.href='/scout/my'};t.onerror=no}});
 $('save').addEventListener('click',async()=>{if(!blob)return;
  const ext=blob.type.includes('mp4')?'mp4':'webm',name=`highlight_${$('dt').value||'reel'}.${ext}`,file=new File([blob],name,{type:blob.type});
  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'わが子リール'});return}catch(e){if(e.name==='AbortError')return}}

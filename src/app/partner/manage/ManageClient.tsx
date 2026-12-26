@@ -2,6 +2,7 @@
 
 import { useEffect, useState, FormEvent } from "react";
 import RegisterForm from "../register/RegisterForm";
+import ScoutTeam from "./ScoutTeam";
 
 type Me = {
   account: { status: string; plan: string; effective_plan: string; plan_status: string; trial_until: string | null; club_name: string | null; line_linked: boolean };
@@ -20,10 +21,10 @@ const field: React.CSSProperties = { width: "100%", minHeight: 44, border: "1px 
 const label: React.CSSProperties = { display: "block", fontSize: 13, fontWeight: 700, margin: "12px 0 4px" };
 const h2: React.CSSProperties = { fontSize: 16, fontWeight: 800, margin: "28px 0 10px", color: "var(--kf-primary)" };
 
-export default function ManageClient({ token, paid }: { token: string; paid: boolean }) {
+export default function ManageClient({ token, paid, scout }: { token: string; paid: boolean; scout: boolean }) {
   const [me, setMe] = useState<Me | null>(null);
   const [err, setErr] = useState("");
-  const [tab, setTab] = useState<"home" | "selection" | "profile" | "plan">("home");
+  const [tab, setTab] = useState<"home" | "selection" | "scout" | "profile" | "plan">("home");
 
   useEffect(() => {
     fetch(`/api/partner/me?t=${encodeURIComponent(token)}`).then(async (r) => {
@@ -49,9 +50,9 @@ export default function ManageClient({ token, paid }: { token: string; paid: boo
         <div className="kf-card" style={{ padding: 16, marginTop: 16, fontSize: 14, lineHeight: 1.8 }}>登録内容を確認しています。掲載が始まったらお知らせします。</div>
       ) : (
         <div style={{ display: "flex", gap: 8, margin: "18px 0 0", flexWrap: "wrap" }}>
-          {(["home", "selection", "profile", "plan"] as const).map((t) => (
+          {(["home", "selection", ...(scout ? (["scout"] as const) : []), "profile", "plan"] as const).map((t) => (
             <button key={t} type="button" onClick={() => setTab(t)} className={`kf-btn ${tab === t ? "kf-btn--primary" : "kf-btn--ghost"}`} style={{ padding: "8px 14px", fontSize: 14 }}>
-              {{ home: "ホーム", selection: "募集を登録", profile: "情報を更新", plan: "プラン" }[t]}
+              {{ home: "ホーム", selection: "募集を登録", scout: "動画スカウト", profile: "情報を更新", plan: "プラン" }[t]}
             </button>
           ))}
         </div>
@@ -98,6 +99,7 @@ export default function ManageClient({ token, paid }: { token: string; paid: boo
       )}
 
       {!pending && tab === "selection" && <SelectionForm token={token} />}
+      {!pending && scout && tab === "scout" && <ScoutTeam token={token} />}
       {!pending && tab === "profile" && <div style={{ marginTop: 8 }}><RegisterForm manage={token} maxPhotos={me.limits.photos} /></div>}
       {!pending && tab === "plan" && <PlanBox token={token} me={me} />}
     </div>
