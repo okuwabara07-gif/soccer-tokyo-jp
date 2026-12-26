@@ -1,6 +1,7 @@
 'use client'
 import { useState, useRef } from 'react'
 import Link from 'next/link'
+import { shrinkImage } from '@/lib/shrink-image'
 
 export default function FootCameraPage() {
   const [image, setImage] = useState<string|null>(null)
@@ -16,9 +17,8 @@ export default function FootCameraPage() {
   const handleImage = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
-    const reader = new FileReader()
-    reader.onload = () => { setImage(reader.result as string); setResult(null); setShowGuide(false) }
-    reader.readAsDataURL(file)
+    // スマホの写真は大きくて送信上限を超えることがあるため、縮小してから使う
+    shrinkImage(file).then(v => { setImage(v); setResult(null); setShowGuide(false) }).catch(() => alert('写真を読み込めませんでした。別の写真でお試しください。'))
   }
 
   const LOADING_MSGS = [
@@ -224,7 +224,7 @@ export default function FootCameraPage() {
                 </button>
               </div>
               <p style={{fontSize:11,color:'rgba(255,255,255,0.45)',lineHeight:1.7,marginTop:12}}>
-                ※写真は足型の判定のためだけにAIへ送り、このサイトには保存しません。顔や名前が写らないよう、足だけを撮影してください。結果は目安です。購入前に必ず試し履きをしてください。
+                ※写真は足型の判定のためだけにAIへ送り、診断だけではこのサイトに保存しません。顔や名前が写らないよう、足だけを撮影してください。結果は目安です。購入前に必ず試し履きをしてください。
               </p>
             </>
           )}
@@ -480,6 +480,14 @@ export default function FootCameraPage() {
                   <p style={{fontSize:11,color:'rgba(255,255,255,0.4)',padding:'6px 10px',background:'rgba(255,255,255,0.04)',borderRadius:8,lineHeight:1.6}}>{result.size_advice}</p>
                 )}
               </div>
+
+              {/* 任意の記録。写真はこのタブの中だけで引き継ぎ、送信するまでサーバーへは渡らない */}
+              <Link href="/fit/post?from=camera"
+                onClick={()=>{ try { if (image) sessionStorage.setItem('fit-foot-photo', image) } catch {} }}
+                style={{display:'block',padding:'14px',borderRadius:12,border:'1px solid rgba(255,215,0,0.5)',textDecoration:'none'}}>
+                <span style={{display:'block',fontSize:14,fontWeight:700,color:'#FFD700'}}>今の靴の履き心地を記録する（任意）</span>
+                <span style={{display:'block',fontSize:12,color:'rgba(255,255,255,0.7)',marginTop:4,lineHeight:1.6}}>足型の近い子の靴選びに役立ちます。写真は送らなくてもかまいません。</span>
+              </Link>
 
               {/* アクション */}
               <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8}}>

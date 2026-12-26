@@ -119,6 +119,16 @@ export default function PrivacyPage() {
       </LegalBody>
 
       <LegalSectionHead
+        num="05"
+        label="FIT"
+        title="足と靴の記録に関する取扱い"
+        fig="05.F"
+      />
+      <LegalBody>
+        「足と靴の記録」は、18歳以上の保護者による任意の投稿です。学年の区分・足型・足の長さ・靴のブランドとモデルとサイズ・履いた感想を保存し、確認のうえ名前なしで図鑑に掲載し、集計に使います。写真は任意で、位置情報などの付帯情報を消して非公開の場所に保存します。公開に同意いただいた写真だけを、確認のうえ掲載します。同意のない写真は公開せず、足型と靴の相性を調べるためだけに使います。連続投稿を防ぐため、IPアドレスを元に戻せない形に変えた値も保存します。投稿の完了画面に出る削除用リンクから、いつでも記録と写真を削除できます。リンクを失くした場合は、お問合せフォームからご連絡ください。AI足型診断で撮影した写真は、判定のためにAnthropic社のAI（Claude）へ送り、診断だけでは当サイトに保存しません。
+      </LegalBody>
+
+      <LegalSectionHead
         num="06"
         label="SECURITY"
         title="安全管理"
@@ -155,7 +165,7 @@ export default function PrivacyPage() {
         secondaryHref="/terms"
       />
 
-      <LegalRevisedAt date="2026.05.21" />
+      <LegalRevisedAt date="2026.12.26" />
     </LegalShell>
   );
 }

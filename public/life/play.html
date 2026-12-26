@@ -1361,6 +1361,7 @@ function setRates(r){ RATES = r; }
       <div class="box"><h3>6人の路線図</h3>${routeSvg(st)}</div>
       ${afterHtml(st)}
       ${ctaHtml(st)}
+      <div class="box"><h3>保護者の方へ：今の足と靴を記録（任意）</h3><p class="fine">足型と靴の感想を集めて、合わない靴を選んでしまう失敗を減らします。写真は無くても送れます。</p><a class="btn btn-ghost" href="/fit/post?from=life${opt.kidAge!=null?`&band=${opt.kidAge<=7?"g12":opt.kidAge<=9?"g34":opt.kidAge<=11?"g56":opt.kidAge<=14?"jh":"hs"}`:""}">足と靴を記録する</a><a class="btn btn-ghost" href="/life/stats">みんなの結末を見る</a></div>
       <div class="box"><h3>あの分岐をやり直す</h3><p class="fine">同じ運命のまま、1つの選択だけ変えて生き直します。</p><div class="redo">${redo || '<span class="fine">選んだ岐路はありません。</span>'}</div></div>
       <div class="box"><h3>結末図鑑${st.girl?"（女子）":""} ${got.size}/${ZUKAN.length}</h3><div class="zukan">${ZUKAN.map(([k,n,ic])=>`<div class="${got.has(k)?"got":""} ${keys.includes(k)?"now":""}"><i aria-hidden="true">${got.has(k)?ic:"？"}</i>${got.has(k)?n:"まだ見ぬ結末"}</div>`).join("")}</div></div>
       <canvas class="card" id="card" width="1080" height="1350" aria-label="結果カード"></canvas>

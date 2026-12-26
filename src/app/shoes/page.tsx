@@ -67,7 +67,7 @@ export default async function ShoesPage() {
         <h1 style={{ fontSize: 22, fontWeight: 800, margin: "4px 0 4px" }}>スパイク・トレシュー選び</h1>
         <p style={{ fontSize: 13, color: "var(--kf-muted)", margin: "0 0 16px" }}>学年別に、価格と口コミの位置関係を地図で見て、ランキングから最安値を比べられます。</p>
         <ShoesView groups={groups} fetchedAt={new Date().toISOString()} />
-        <p style={{ fontSize: 12, color: "var(--kf-muted)", marginTop: 4 }}>足の形から選ぶなら <a href="/foot-check" style={{ color: "var(--kf-primary)" }}>AI足型診断</a></p>
+        <p style={{ fontSize: 12, color: "var(--kf-muted)", marginTop: 4 }}>足の形から選ぶなら <a href="/foot-check" style={{ color: "var(--kf-primary)" }}>AI足型診断</a>　履いた感想は <a href="/fit" style={{ color: "var(--kf-primary)" }}>足と靴の図鑑</a></p>
         <p style={{ fontSize: 11, color: "var(--kf-muted)", lineHeight: 1.7, marginTop: 12 }}>
           ※価格・口コミは楽天市場・Yahoo!ショッピングの公式APIから取得し、約1時間ごとに更新しています。価格は税込の商品本体価格で、送料は含みません。足幅は各ブランドの足型をもとにした編集部の目安です。商品画像は各ショップの画像を表示しています。本ページはアフィリエイトプログラムを利用しています（PR）。
         </p>
