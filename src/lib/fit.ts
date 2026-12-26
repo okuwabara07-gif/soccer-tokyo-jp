@@ -1,7 +1,6 @@
 // 足と靴の記録のサーバー側処理（service_role を使う）。
-import { createHash } from "crypto";
-import { SignJWT, jwtVerify } from "jose";
-import { admin, SITE } from "@/lib/partner";
+import { createHash, timingSafeEqual } from "crypto";
+import { admin } from "@/lib/partner";
 import type { PublicFit } from "@/lib/fit-options";
 
 export const BUCKET = "foot-fit";
@@ -12,30 +11,16 @@ export type FitRow = Omit<PublicFit, "hasFoot" | "hasShoe"> & {
 
 export const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
-// 承認ページの鍵。SESSION_SECRET が無い環境では発行も検証もしない（既定値で動かすと偽造できるため）。
-function secret() {
-  const s = process.env.SESSION_SECRET;
-  if (!s) throw new Error("SESSION_SECRET is not configured");
-  return new TextEncoder().encode(s);
-}
-export async function signReview() {
-  return new SignJWT({ k: "fit-review" }).setProtectedHeader({ alg: "HS256" }).setIssuedAt().setExpirationTime("30d").sign(secret());
-}
-export async function isReviewer(t: unknown): Promise<boolean> {
-  if (typeof t !== "string" || !t) return false;
-  try {
-    const { payload } = await jwtVerify(t, secret(), { algorithms: ["HS256"] });
-    return payload.k === "fit-review";
-  } catch { return false; }
+// 承認ページの鍵。元の値は運営だけが持ち、ここにはハッシュだけを置く（鍵は256ビットの乱数なので逆算できない）。
+// 鍵が漏れたときは、新しい鍵のハッシュに差し替えれば古いリンクは無効になる。
+const REVIEW_KEY_HASH = "a2639a916a491ee3f79ebc10da612fb5b9359f5f015548ba9e1b19e663fcaabd";
+export function isReviewer(t: unknown): boolean {
+  if (typeof t !== "string" || t.length < 40 || t.length > 100) return false;
+  return timingSafeEqual(Buffer.from(sha(t), "hex"), Buffer.from(REVIEW_KEY_HASH, "hex"));
 }
 export function ipHash(ip: string) {
   return sha(`${ip}|${process.env.SESSION_SECRET ?? ""}`).slice(0, 32);
 }
-// メールに載せるURL。Host ヘッダーは信用しない。
-export function baseUrl() {
-  return process.env.VERCEL_ENV === "preview" && process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : SITE;
-}
-
 export function toPublic(r: FitRow): PublicFit {
   return {
     id: r.id, grade_band: r.grade_band, width: r.width, instep: r.instep, foot_cm: r.foot_cm == null ? null : Number(r.foot_cm),

@@ -8,7 +8,7 @@ const no = (error: string, status: number) => NextResponse.json({ error }, { sta
 // action なし: 一覧。approve / private（写真は出さず集計だけ）/ reject（写真も消す）
 export async function POST(req: NextRequest) {
   const b = await req.json().catch(() => null);
-  if (!(await isReviewer(b?.t))) return no("リンクが無効か、期限が切れています。", 403);
+  if (!isReviewer(b?.t)) return no("リンクが無効です。", 403);
   const sb = admin();
   if (b.action) {
     if (typeof b.id !== "string" || !["approve", "private", "reject"].includes(b.action)) return no("操作を確認してください。", 400);

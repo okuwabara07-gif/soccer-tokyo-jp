@@ -12,7 +12,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string;
   const path = r && (kind === "foot" ? r.foot_path : r.shoe_path);
   if (!r || !path) return none();
   const open = r.status === "approved" && r.photo_public;
-  if (!open && !(await isReviewer(req.nextUrl.searchParams.get("t")))) return none();
+  if (!open && !isReviewer(req.headers.get("x-review-key"))) return none();
   const { data, error } = await sb.storage.from(BUCKET).download(path);
   if (error || !data) return none();
   return new NextResponse(await data.arrayBuffer(), {

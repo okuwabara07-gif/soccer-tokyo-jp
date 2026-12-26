@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import sharp from "sharp";
 import { admin, clean, newToken, notifyOperator } from "@/lib/partner";
-import { BUCKET, baseUrl, ipHash, removePhotos, sha, signReview } from "@/lib/fit";
+import { BUCKET, ipHash, removePhotos, sha } from "@/lib/fit";
 import { BRANDS, CONSENT_VERSION, FITS, GRADES, INSTEPS, PAINS, TYPES, WIDTHS, has } from "@/lib/fit-options";
 
 export const runtime = "nodejs";
@@ -66,7 +66,8 @@ export async function POST(req: NextRequest) {
   if (error) { console.error("[fit] 記録に失敗", error.message); await removePhotos([footPath, shoePath]); return bad("送信できませんでした。時間をおいてお試しください。", 500); }
 
   try {
-    await notifyOperator("[soccer-selection] 足と靴の記録が届きました（確認待ち）", `${b.brand} ${model} ${size}cm\n\n確認・承認はこちら（30日有効・転送しないでください）\n${baseUrl()}/fit/review?t=${await signReview()}`);
+    const r = await notifyOperator("[soccer-selection] 足と靴の記録が届きました（確認待ち）", `${b.brand} ${model} ${size}cm\n\nブックマークした確認ページから承認してください。`);
+    if (!r.ok) console.error("[fit] 運営への通知メールを送れませんでした", r.reason);
   } catch (e) { console.error("[fit] 運営への通知に失敗", e instanceof Error ? e.message : e); }
   return NextResponse.json({ ok: true, delete_path: `/fit/delete#${del}` });
 }
