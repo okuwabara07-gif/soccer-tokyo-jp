@@ -7,7 +7,7 @@ import ApplyForm from "./ApplyForm";
 export const metadata = pageMeta(
   "/clubs/apply",
   "クラブの掲載・情報更新を申請する | サッカーセレクション",
-  "関東・関西のジュニアユース・ジュニアのクラブ情報の掲載や、セレクション情報の更新を申請できます。保護者・クラブ関係者どちらからでも申請できます。"
+  "全国のジュニアユース・ジュニアのクラブ情報の掲載や、セレクション情報の更新を申請できます。保護者・クラブ関係者どちらからでも申請できます。"
 );
 
 export default async function ApplyPage(props: { searchParams: Promise<{ pref?: string }> }) {

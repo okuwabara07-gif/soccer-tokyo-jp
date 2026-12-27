@@ -2,15 +2,15 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
-import { PREFS, areaPath, getPrefClubs, groupByCity, MIN_CLUBS_FOR_INDEX, seasonYear } from "@/lib/area";
+import { PREFS, REGIONS, areaPath, getPrefClubs, groupByCity, MIN_CLUBS_FOR_INDEX, seasonYear } from "@/lib/area";
 import { pageMeta, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
 
 export const metadata = pageMeta(
   "/area",
-  "地域からジュニアユースを探す｜関東・関西・愛知・福岡のクラブ一覧",
-  "関東・関西・愛知・福岡のジュニアユース（中学生年代）サッカークラブを都府県・市区町村別に一覧で掲載。所属リーグ・練習場所・練習日・月会費・募集状況をまとめて比べられます。"
+  "地域からジュニアユースを探す｜全国のクラブ一覧",
+  "全国のジュニアユース（中学生年代）サッカークラブを都道府県・市区町村別に一覧で掲載。所属リーグ・練習場所・練習日・月会費・募集状況をまとめて比べられます。"
 );
 
 export default async function AreaIndexPage() {
@@ -22,7 +22,7 @@ export default async function AreaIndexPage() {
       return { ...p, total: clubs.length, cities };
     })
   );
-  const regions = ["関東", "関西", "東海・九州"] as const;
+  const regions = REGIONS.filter((r) => prefs.some((p) => p.region === r && p.total > 0));
 
   const ld = {
     "@context": "https://schema.org",

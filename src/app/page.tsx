@@ -15,14 +15,14 @@ import { POSITION_VIDEOS, POSITION_LABEL, videoPath, INSTAGRAM_URL } from "@/lib
 
 export const metadata = pageMeta(
   "/",
-  "サッカーセレクション | 関東・関西のジュニアチーム検索・セレクション情報",
-  "関東8都県・関西6府県のジュニアサッカークラブ・ジュニアユースのセレクション情報を検索。日程・会場・申込先と情報元へのリンクをまとめています。"
+  "サッカーセレクション | 全国のジュニアチーム検索・セレクション情報",
+  "全国のジュニアサッカークラブ・ジュニアユースのセレクション情報を検索。日程・会場・申込先と情報元へのリンクをまとめています。"
 );
 
 export const revalidate = 3600;
 
 const BIG = [
-  { label: "クラブを探す", href: "/clubs", img: "/images/kf/panels/p_teams.jpg", desc: "関東・関西の主要クラブから検索", color: "var(--kf-primary)" },
+  { label: "クラブを探す", href: "/clubs", img: "/images/kf/panels/p_teams.jpg", desc: "全国の掲載クラブから検索", color: "var(--kf-primary)" },
   { label: "セレクション情報", href: "/selection", img: "/images/kf/panels/p_selection.jpg", desc: "最新の募集・セレクションをチェック", color: "#2F6FDB" },
   { label: "口コミランキング", href: "/reviews", img: "/images/kf/panels/p_reviews.jpg", desc: "保護者の口コミを読む・投稿する", color: "var(--kf-accent-dark)" },
 ];
@@ -60,6 +60,23 @@ const AREA_PREFS = [
   { pref: "和歌山県", label: "和歌山", img: "" },
   { pref: "愛知県", label: "愛知", img: "" },
   { pref: "福岡県", label: "福岡", img: "" },
+  { pref: "北海道", label: "北海道", img: "" },
+  { pref: "山形県", label: "山形", img: "" },
+  { pref: "福島県", label: "福島", img: "" },
+  { pref: "新潟県", label: "新潟", img: "" },
+  { pref: "富山県", label: "富山", img: "" },
+  { pref: "岐阜県", label: "岐阜", img: "" },
+  { pref: "静岡県", label: "静岡", img: "" },
+  { pref: "三重県", label: "三重", img: "" },
+  { pref: "鳥取県", label: "鳥取", img: "" },
+  { pref: "島根県", label: "島根", img: "" },
+  { pref: "岡山県", label: "岡山", img: "" },
+  { pref: "広島県", label: "広島", img: "" },
+  { pref: "山口県", label: "山口", img: "" },
+  { pref: "徳島県", label: "徳島", img: "" },
+  { pref: "香川県", label: "香川", img: "" },
+  { pref: "愛媛県", label: "愛媛", img: "" },
+  { pref: "大分県", label: "大分", img: "" },
 ];
 const GOODS = ["入団準備ガイド","遠征準備ガイド","夏の暑さ対策ガイド","冬の寒さ対策ガイド","GK専用ガイド","ジュニアユース準備"];
 
@@ -90,12 +107,15 @@ export default async function HomePage() {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
     );
 
-    const { data: clubs, error: clubsError } = await supabase
-      .from("clubs")
-      .select("prefecture")
-      .eq("is_published", true);
-
-  if (clubsError) console.error("[HomePage] clubs query error:", clubsError);
+    // 1回で返る上限（1,000件）を超えるので、分けて数える
+    const clubs: { prefecture: string }[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase.from("clubs").select("prefecture").eq("is_published", true).order("id").range(from, from + 999);
+      if (error) console.error("[HomePage] clubs query error:", error);
+      clubs.push(...(data ?? []));
+      if (!data || data.length < 1000) break;
+    }
+    const { count: u12Count } = await supabase.from("u12_teams").select("id", { count: "exact", head: true }).eq("is_published", true);
 
   const { data: reviews, error: reviewsError } = await supabase
     .from("club_reviews")
@@ -147,8 +167,8 @@ export default async function HomePage() {
             <div style={{ position:"absolute", inset:0, background:"linear-gradient(90deg,#fff 26%,rgba(255,255,255,.82) 44%,rgba(255,255,255,0) 68%)" }} />
             <div style={{ position:"relative", padding:"48px 16px", maxWidth:640 }}>
               <h1 style={{ margin:0, fontSize:42, lineHeight:1.2, fontWeight:800 }}>お子さんに合う<br/>サッカークラブを探そう</h1>
-              <p style={{ margin:"16px 0 8px", fontSize:18, fontWeight:700, color:"var(--kf-primary)" }}>関東・関西・愛知・福岡 {clubTotal}クラブ掲載</p>
-              <p style={{ margin:0, color:"var(--kf-muted)", fontSize:14, lineHeight:1.7 }}>東京・神奈川・埼玉・千葉・茨城・栃木・群馬・山梨・大阪・兵庫・京都・滋賀・奈良・和歌山・愛知・福岡のジュニアサッカー・ジュニアユース・スクールの主要リーグを収録</p>
+              <p style={{ margin:"16px 0 8px", fontSize:18, fontWeight:700, color:"var(--kf-primary)" }}>全国 {(clubTotal + (u12Count ?? 0)).toLocaleString()}チーム掲載</p>
+              <p style={{ margin:0, color:"var(--kf-muted)", fontSize:14, lineHeight:1.7 }}>47都道府県の小学生チームと、中学生年代のジュニアユースを、協会や連盟の名簿と公式サイトをもとに掲載しています</p>
               <div style={{ display:"flex", gap:12, marginTop:24, flexWrap:"wrap" }}>
                 <Link href="/clubs" className="kf-btn kf-btn--primary" style={{ padding:"14px 24px" }}>クラブを探す</Link>
               </div>
@@ -158,8 +178,9 @@ export default async function HomePage() {
       </section>
 
       <section className="kf-container" style={{ padding:"24px 16px 0" }}><StatBar stats={[
-        { value: clubTotal.toString(), label: "掲載クラブ" },
-        { value: "16都府県", label: "対応エリア" },
+        { value: (u12Count ?? 0).toLocaleString(), label: "小学生チーム" },
+        { value: clubTotal.toLocaleString(), label: "ジュニアユース" },
+        { value: "47都道府県", label: "対応エリア" },
         { value: "無料", label: "基本機能" },
         ...(reviewTotal > 0 ? [{ value: reviewTotal.toString(), label: "口コミ件数" }] : []),
       ]} /></section>

@@ -55,7 +55,7 @@ export default function SiteFooter() {
             className="text-[12px] leading-[1.85] text-white/70"
             style={{ fontFamily: FONT_SANS }}
           >
-            関東8都県・関西6府県のジュニアサッカー保護者と子どもたちのための、独立系情報プラットフォーム。
+            全国のジュニアサッカー保護者と子どもたちのための、独立系情報プラットフォーム。
           </p>
         </div>
 

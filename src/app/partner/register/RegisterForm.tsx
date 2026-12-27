@@ -2,7 +2,7 @@
 
 import { useEffect, useState, FormEvent } from "react";
 
-const PREFS = ["東京都", "神奈川県", "埼玉県", "千葉県", "茨城県", "栃木県", "群馬県", "山梨県", "大阪府", "兵庫県", "京都府", "滋賀県", "奈良県", "和歌山県"];
+const PREFS = ["東京都", "神奈川県", "埼玉県", "千葉県", "茨城県", "栃木県", "群馬県", "山梨県", "大阪府", "兵庫県", "京都府", "滋賀県", "奈良県", "和歌山県", "愛知県", "福岡県", "北海道", "青森県", "岩手県", "宮城県", "秋田県", "山形県", "福島県", "新潟県", "富山県", "石川県", "福井県", "長野県", "岐阜県", "静岡県", "三重県", "鳥取県", "島根県", "岡山県", "広島県", "山口県", "徳島県", "香川県", "愛媛県", "高知県", "佐賀県", "長崎県", "熊本県", "大分県", "宮崎県", "鹿児島県", "沖縄県"];
 const field: React.CSSProperties = { width: "100%", minHeight: 44, border: "1px solid var(--kf-border)", borderRadius: 10, padding: "8px 12px", fontSize: 16, background: "#fff", boxSizing: "border-box" };
 const label: React.CSSProperties = { display: "block", fontSize: 13, fontWeight: 700, margin: "14px 0 4px" };
 const hint: React.CSSProperties = { fontSize: 12, color: "var(--kf-muted)", margin: "4px 0 0", lineHeight: 1.6 };

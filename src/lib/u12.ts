@@ -2,6 +2,7 @@
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { MIN_CLUBS_FOR_INDEX } from "@/lib/area";
+import { U12_CITY_SLUGS } from "@/lib/u12-city-slugs";
 
 export type U12Team = {
   id: string; name: string; city: string; city_norm: string; gender: "mixed" | "girls"; block: number | null;
@@ -22,6 +23,9 @@ export const getU12Teams = cache(async (prefName: string): Promise<U12Team[]> =>
   }
 });
 
+/** 活動する市区町村をまだ確認できていないチームのまとまり */
+export const U12_NO_CITY = "確認中";
+
 export function groupU12(teams: U12Team[]): U12City[] {
   const m = new Map<string, U12City>();
   for (const t of teams) {
@@ -29,7 +33,7 @@ export function groupU12(teams: U12Team[]): U12City[] {
     g.teams.push(t);
     m.set(t.city_norm, g);
   }
-  return [...m.values()].sort((a, b) => b.teams.length - a.teams.length || a.norm.localeCompare(b.norm, "ja"));
+  return [...m.values()].sort((a, b) => Number(a.norm === U12_NO_CITY) - Number(b.norm === U12_NO_CITY) || b.teams.length - a.teams.length || a.norm.localeCompare(b.norm, "ja"));
 }
 
 // 市区町村ページのURL。日本語のままだと、ビルド後に初めて開かれたページが500になる（Next の x-next-cache-tags に日本語が入るため）のでローマ字にする。
@@ -52,7 +56,7 @@ const CITY_SLUG: Record<string, Record<string, string>> = {
   aichi: { "名古屋市千種": "nagoya-chikusa", "名古屋市東": "nagoya-higashi", "名古屋市北": "nagoya-kita", "名古屋市西": "nagoya-nishi", "名古屋市中村": "nagoya-nakamura", "名古屋市中": "nagoya-naka", "名古屋市昭和": "nagoya-showa", "名古屋市瑞穂": "nagoya-mizuho", "名古屋市熱田": "nagoya-atsuta", "名古屋市中川": "nagoya-nakagawa", "名古屋市港": "nagoya-minato", "名古屋市南": "nagoya-minami", "名古屋市守山": "nagoya-moriyama", "名古屋市緑": "nagoya-midori", "名古屋市名東": "nagoya-meito", "名古屋市天白": "nagoya-tempaku", "豊橋": "toyohashi", "豊川": "toyokawa", "田原": "tahara", "蒲郡": "gamagori", "新城": "shinshiro", "東三河": "higashi-mikawa", "西三河": "nishi-mikawa", "西尾": "nishio", "岡崎": "okazaki", "刈谷": "kariya", "豊田": "toyota", "みよし": "miyoshi", "知立": "chiryu", "幸田": "kota", "安城": "anjo", "高浜": "takahama", "碧南": "hekinan", "東浦": "higashiura", "半田": "handa", "東海": "tokai", "武豊": "taketoyo", "大府": "obu", "阿久比": "agui", "知多": "chita", "知多地区": "chita-area", "南知多": "minamichita", "春日井": "kasugai", "日進": "nisshin", "豊明": "toyoake", "瀬戸": "seto", "東尾張": "higashi-owari", "小牧": "komaki", "清須": "kiyosu", "尾張旭": "owariasahi", "東郷": "togo", "北名古屋": "kitanagoya", "一宮": "ichinomiya", "愛西": "aisai", "弥富": "yatomi", "江南": "konan", "大口": "oguchi", "あま": "ama", "稲沢": "inazawa", "岩倉": "iwakura", "津島": "tsushima", "扶桑": "fuso", "犬山": "inuyama" },
   fukuoka: { "福岡": "fukuoka-city", "志免": "shime", "太宰府": "dazaifu", "北九州": "kitakyushu", "飯塚": "iizuka", "直方": "nogata", "久留米": "kurume", "大野城": "onojo", "新宮": "shingu", "福岡地区": "fukuoka-area", "筑前地区": "chikuzen", "筑後地区": "chikugo", "筑豊地区": "chikuho", "北九州地区": "kitakyushu-area" },
 };
-export const citySlug = (pref: string, norm: string): string | undefined => CITY_SLUG[pref]?.[norm];
+export const citySlug = (pref: string, norm: string): string | undefined => CITY_SLUG[pref]?.[norm] ?? U12_CITY_SLUGS[pref]?.[norm];
 export const u12Path = (pref: string, norm?: string) => (norm ? `/u12/${pref}/${citySlug(pref, norm)}` : `/u12/${pref}`);
 export const u12Indexable = (pref: string, g: U12City) => g.teams.length >= MIN_CLUBS_FOR_INDEX && !!citySlug(pref, g.norm);
 
@@ -61,11 +65,14 @@ export const U12_PREF_NOTE: Record<string, string> = {
   tokyo: "練馬区は区の団体一覧などで確認できたチームだけです。小金井市・清瀬市・西東京市・東久留米市は、いま名簿を確認しているため掲載していません。",
   chiba: "県協会第4種委員会のチーム紹介（2022年度の加入分まで）がもとで、県のブロック分けに沿ってまとめています。いまの活動状況は各チームにご確認ください。",
   osaka: "府協会の地区分けに沿ってまとめています。2024年度の府大会の参加チームに、2026年度のリーグで確認できたチームを加えました。",
-  hyogo: "神戸市・明石市・尼崎市と、東播（加古川・高砂など）・北播磨（三木・小野など）・北摂（伊丹・宝塚・川西など）の各地区を掲載しています。姫路市・西宮市・芦屋市・但馬・西播磨・淡路などは、いまの名簿を確認できていないため未掲載です。チーム名の一部は大会表の略称のままです。",
+  hyogo: "東播は加古川・高砂など、北播磨は三木・小野など、北摂は伊丹・宝塚・川西などの地区です。ほかの地域は、全日本U-12サッカー選手権の県大会（2025年度）の出場チームを加えています。チーム名の一部は大会表の略称のままです。",
   aichi: "名簿に活動する市町村の記載がないチームは、「東三河地区」のように協会の地区でまとめています。",
   kanagawa: "横浜市以外は、県大会の組み合わせ表にある略称で掲載しています。正式なチーム名は各チームにご確認ください。所属の市を確認できないチームは「神奈川県内」にまとめています。",
-  fukuoka: "県協会のサイトにページがあるチームと、県大会に出場したチームだけなので、実際のチーム数より少なくなっています。市町村がわからないチームは「福岡地区」のように協会の地区でまとめています。",
+  fukuoka: "県協会のサイトにページがあるチームと、県大会に出場したチームを掲載しています。市町村がわからないチームは「福岡地区」のように協会の地区でまとめています。",
 };
+
+const CUP_NOTE = "全日本U-12サッカー選手権の都道府県大会に出場したチームをもとにしているため、出場していないチームは載っていないことがあります。市区町村は、協会の名簿かチーム名の地名から判断できたものだけを分けています。";
+export const u12Note = (pref: string) => U12_PREF_NOTE[pref] ?? CUP_NOTE;
 
 /** 一覧のまとまりの呼び方。名簿が市区町村別でない府県だけ変える */
 const U12_UNIT: Record<string, string> = { osaka: "地区", chiba: "地域", hyogo: "市・地区", aichi: "市町村・地区", fukuoka: "市町村・地区" };

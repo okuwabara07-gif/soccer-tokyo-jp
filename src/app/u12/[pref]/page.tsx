@@ -5,8 +5,8 @@ import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import U12TeamList from "@/components/U12TeamList";
-import { areaPath, prefBySlug, PREFS } from "@/lib/area";
-import { getU12Teams, groupU12, U12_PREF_NOTE, u12Indexable, u12Path, u12Unit } from "@/lib/u12";
+import { areaPath, getPrefClubs, prefBySlug, PREFS } from "@/lib/area";
+import { getU12Teams, groupU12, U12_NO_CITY, u12Indexable, u12Note, u12Path, u12Unit } from "@/lib/u12";
 import { pageMeta, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -29,6 +29,7 @@ export default async function Page({ params }: { params: Promise<{ pref: string 
   if (!teams.length) notFound();
   const cities = groupU12(teams);
   const small = cities.filter((c) => !u12Indexable(p.slug, c));
+  const hasJy = (await getPrefClubs(p.name)).length > 0;
   const girls = teams.filter((t) => t.gender === "girls").length;
   const ld = {
     "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -45,12 +46,12 @@ export default async function Page({ params }: { params: Promise<{ pref: string 
         <nav aria-label="現在の位置" style={{ fontSize: 12, color: "var(--kf-muted)", marginBottom: 8 }}><Link href="/" style={{ color: "var(--kf-muted)" }}>ホーム</Link> ＞ {p.name}の少年サッカーチーム</nav>
         <h1 style={{ fontSize: 24, fontWeight: 800, margin: "0 0 6px" }}>{p.name}の少年サッカーチーム一覧（小学生）</h1>
         <p style={{ fontSize: 14, lineHeight: 1.8, margin: "0 0 14px" }}>
-          {p.name}で活動する小学生年代（U-12）のチームを{teams.length}件、{cities.length}の{u12Unit(p.slug)}に分けて掲載しています。{girls > 0 && `うち${girls}件は女子チームです。`}{U12_PREF_NOTE[p.slug]}
+          {p.name}で活動する小学生年代（U-12）のチームを{teams.length}件、{cities.filter((c) => c.norm !== U12_NO_CITY).length}の{u12Unit(p.slug)}に分けて掲載しています。{girls > 0 && `うち${girls}件は女子チームです。`}{u12Note(p.slug)}
         </p>
-        <Link href={areaPath(p.slug)} className="kf-card" style={{ display: "block", padding: "12px 14px", margin: "0 0 18px", textDecoration: "none", color: "var(--kf-text)", fontSize: 14 }}>
+        {hasJy && <Link href={areaPath(p.slug)} className="kf-card" style={{ display: "block", padding: "12px 14px", margin: "0 0 18px", textDecoration: "none", color: "var(--kf-text)", fontSize: 14 }}>
           中学生のチームを探す方は<strong style={{ color: "var(--kf-primary)" }}>{p.name}のジュニアユース一覧</strong>へ
-        </Link>
-        <h2 style={{ fontSize: 17, fontWeight: 800, margin: "0 0 8px" }}>{u12Unit(p.slug)}から探す</h2>
+        </Link>}
+        {small.length < cities.length && <h2 style={{ fontSize: 17, fontWeight: 800, margin: "0 0 8px" }}>{u12Unit(p.slug)}から探す</h2>}
         <div style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", marginBottom: 22 }}>
           {cities.filter((c) => u12Indexable(p.slug, c)).map((c) => (
             <Link key={c.norm} href={u12Path(p.slug, c.norm)} className="kf-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 44, padding: "4px 12px", fontSize: 14, fontWeight: 700, color: "var(--kf-primary)", textDecoration: "none" }}>

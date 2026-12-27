@@ -38,6 +38,23 @@ const PREFS = [
   { key: "和歌山県", label: "和歌山" },
   { key: "愛知県", label: "愛知" },
   { key: "福岡県", label: "福岡" },
+  { key: "北海道", label: "北海道" },
+  { key: "山形県", label: "山形" },
+  { key: "福島県", label: "福島" },
+  { key: "新潟県", label: "新潟" },
+  { key: "富山県", label: "富山" },
+  { key: "岐阜県", label: "岐阜" },
+  { key: "静岡県", label: "静岡" },
+  { key: "三重県", label: "三重" },
+  { key: "鳥取県", label: "鳥取" },
+  { key: "島根県", label: "島根" },
+  { key: "岡山県", label: "岡山" },
+  { key: "広島県", label: "広島" },
+  { key: "山口県", label: "山口" },
+  { key: "徳島県", label: "徳島" },
+  { key: "香川県", label: "香川" },
+  { key: "愛媛県", label: "愛媛" },
+  { key: "大分県", label: "大分" },
 ];
 
 const CLUB_TYPES = [
