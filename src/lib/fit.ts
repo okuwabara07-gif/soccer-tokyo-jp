@@ -13,10 +13,14 @@ export const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 
 // 承認ページの鍵。元の値は運営だけが持ち、ここにはハッシュだけを置く（鍵は256ビットの乱数なので逆算できない）。
 // 鍵が漏れたときは、新しい鍵のハッシュに差し替えれば古いリンクは無効になる。
-const REVIEW_KEY_HASH = "a2639a916a491ee3f79ebc10da612fb5b9359f5f015548ba9e1b19e663fcaabd";
+const REVIEW_KEY_HASHES = [
+  "a2639a916a491ee3f79ebc10da612fb5b9359f5f015548ba9e1b19e663fcaabd", // 足の記録の確認リンク
+  "21f78e0c1ea35fa4e29f6269cf4f168139350c261290e541300cae0b774ca97d", // 運営の受信箱（/admin）のリンク
+];
 export function isReviewer(t: unknown): boolean {
   if (typeof t !== "string" || t.length < 40 || t.length > 100) return false;
-  return timingSafeEqual(Buffer.from(sha(t), "hex"), Buffer.from(REVIEW_KEY_HASH, "hex"));
+  const h = Buffer.from(sha(t), "hex");
+  return REVIEW_KEY_HASHES.some((k) => timingSafeEqual(h, Buffer.from(k, "hex")));
 }
 export function ipHash(ip: string) {
   return sha(`${ip}|${process.env.SESSION_SECRET ?? ""}`).slice(0, 32);
