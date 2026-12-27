@@ -6,7 +6,7 @@ import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import U12TeamList from "@/components/U12TeamList";
 import { areaPath, prefBySlug, PREFS } from "@/lib/area";
-import { getU12Teams, groupU12, isPreview, U12_PREF_NOTE, u12Indexable, u12Path } from "@/lib/u12";
+import { getU12Teams, groupU12, U12_PREF_NOTE, u12Indexable, u12Path } from "@/lib/u12";
 import { pageMeta, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ pref: str
   const p = prefBySlug((await params).pref);
   if (!p) return {};
   const n = (await getU12Teams(p.name)).length;
-  return pageMeta(u12Path(p.slug), `${p.name}の少年サッカーチーム一覧｜小学生${n}チームを市区町村別に掲載`, `${p.name}で活動する小学生年代（U-12）のサッカーチーム${n}件を、連盟・協会の名簿をもとに市区町村別にまとめました。女子チームも掲載しています。`, { noindex: isPreview || n === 0 });
+  return pageMeta(u12Path(p.slug), `${p.name}の少年サッカーチーム一覧｜小学生${n}チームを市区町村別に掲載`, `${p.name}で活動する小学生年代（U-12）のサッカーチーム${n}件を、連盟・協会の名簿をもとに市区町村別にまとめました。女子チームも掲載しています。`, { noindex: n === 0 });
 }
 
 export default async function Page({ params }: { params: Promise<{ pref: string }> }) {

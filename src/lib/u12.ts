@@ -1,7 +1,6 @@
 // 小学生年代（U-12）のチーム一覧（/u12/[pref]/[city]）。中学年代の clubs とは表もページも分ける。
 import { cache } from "react";
 import { createClient } from "@supabase/supabase-js";
-import { admin } from "@/lib/partner";
 import { MIN_CLUBS_FOR_INDEX } from "@/lib/area";
 
 export type U12Team = {
@@ -11,16 +10,12 @@ export type U12Team = {
 export type U12City = { norm: string; label: string; teams: U12Team[] };
 
 const COLS = "id,name,city,city_norm,gender,block,official_url,source_url,source_period,is_published";
-// 【本番に入れる前に false にする】公開前のチームも表示する、作業ブランチだけの目印
-export const isPreview: boolean = true;
 
 export const getU12Teams = cache(async (prefName: string): Promise<U12Team[]> => {
-  const sb = isPreview ? admin() : createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
+  const sb = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
   const out: U12Team[] = [];
   for (let from = 0; ; from += 1000) {
-    let q = sb.from("u12_teams").select(COLS).eq("prefecture", prefName);
-    if (!isPreview) q = q.eq("is_published", true);
-    const { data, error } = await q.order("name").order("id").range(from, from + 999);
+    const { data, error } = await sb.from("u12_teams").select(COLS).eq("prefecture", prefName).eq("is_published", true).order("name").order("id").range(from, from + 999);
     if (error) throw new Error(`u12_teams: ${error.message}`);
     out.push(...(data as U12Team[]));
     if (data.length < 1000) return out;

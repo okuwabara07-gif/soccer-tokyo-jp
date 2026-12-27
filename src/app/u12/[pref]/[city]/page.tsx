@@ -6,7 +6,7 @@ import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import U12TeamList from "@/components/U12TeamList";
 import { areaPath, getPrefClubs, groupByCity, MIN_CLUBS_FOR_INDEX, prefBySlug, PREFS } from "@/lib/area";
-import { citySlug, getU12Teams, groupU12, hostLabel, isPreview, u12Indexable, u12Path } from "@/lib/u12";
+import { citySlug, getU12Teams, groupU12, hostLabel, u12Indexable, u12Path } from "@/lib/u12";
 import { pageMeta, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ pref: str
   const d = await load(params);
   if (!d) return {};
   const n = d.g.teams.length;
-  return pageMeta(u12Path(d.p.slug, d.g.norm), `${d.g.label}の少年サッカーチーム一覧｜小学生${n}チーム`, `${d.p.name}${d.g.label}で活動する小学生年代（U-12）のサッカーチーム${n}件の一覧。連盟・協会の名簿をもとに、チームのサイトへのリンクと中学生年代のクラブもあわせて確認できます。`, { noindex: isPreview });
+  return pageMeta(u12Path(d.p.slug, d.g.norm), `${d.g.label}の少年サッカーチーム一覧｜小学生${n}チーム`, `${d.p.name}${d.g.label}で活動する小学生年代（U-12）のサッカーチーム${n}件の一覧。連盟・協会の名簿をもとに、チームのサイトへのリンクと中学生年代のクラブもあわせて確認できます。`);
 }
 
 export default async function Page({ params }: { params: Promise<{ pref: string; city: string }> }) {

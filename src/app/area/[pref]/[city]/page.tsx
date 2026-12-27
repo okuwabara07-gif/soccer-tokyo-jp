@@ -6,26 +6,19 @@ import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import AreaClubList from "@/components/AreaClubList";
 import {
-  PREFS, areaPath, areaStats, decodeCity, getPrefClubs, groupByCity, leagueLabel, MIN_CLUBS_FOR_INDEX, prefBySlug, seasonYear, yen,
+  areaPath, areaStats, decodeCity, getPrefClubsHourly, groupByCity, leagueLabel, MIN_CLUBS_FOR_INDEX, prefBySlug, seasonYear, yen,
 } from "@/lib/area";
 import { pageMeta, SITE_URL } from "@/lib/seo";
 
-export const revalidate = 3600;
-
-export async function generateStaticParams() {
-  const out: { pref: string; city: string }[] = [];
-  for (const p of PREFS) {
-    const groups = groupByCity(await getPrefClubs(p.name));
-    for (const g of groups) out.push({ pref: p.slug, city: g.norm });
-  }
-  return out;
-}
+// URL に日本語が入るページを静的生成にすると、ビルド後の再生成と未知の地域名が500になる
+// （Next が x-next-cache-tags ヘッダーに日本語のパスを入れるため）。毎回組み立て、データだけ1時間キャッシュする。
+export const dynamic = "force-dynamic";
 
 async function load(prefSlug: string, cityParam: string) {
   const p = prefBySlug(prefSlug);
   if (!p) return null;
   const norm = decodeCity(cityParam);
-  const groups = groupByCity(await getPrefClubs(p.name));
+  const groups = groupByCity(await getPrefClubsHourly(p.name));
   const group = groups.find((g) => g.norm === norm);
   if (!group) return null;
   return { p, group, groups };
