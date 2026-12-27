@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { spendAi } from '@/lib/ai-limit'
 
 export async function POST(req: NextRequest) {
   try {
     const { timing, position, grade } = await req.json()
+    const limited = await spendAi(req)
+    if (limited) return limited
+
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -15,7 +19,7 @@ export async function POST(req: NextRequest) {
         max_tokens: 300,
         messages: [{
           role: 'user',
-          content: `ジュニアサッカー選手への栄養アドバイスを100文字以内で。${timing || ''}・ポジション:${position || '不明'}・${grade || ''}。具体的な食事例を1つ含めてください。`
+          content: `ジュニアサッカー選手への栄養アドバイスを100文字以内で。${String(timing ?? '').slice(0, 60)}・ポジション:${String(position || '不明').slice(0, 20)}・${String(grade ?? '').slice(0, 20)}。具体的な食事例を1つ含めてください。`
         }]
       })
     })

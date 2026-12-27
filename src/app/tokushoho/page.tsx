@@ -58,36 +58,18 @@ export default function TokushohoPage() {
 
       <LegalSectionHead num="02" label="PRICE" title="販売価格" fig="02.D" />
       <LegalTable>
-        <LegalRow label="パパママ応援">
-          ¥4,500 / 6ヶ月一括
+        <LegalRow label="会員（月額）">
+          ¥300 / 月
           <div
             className="mt-0.5 text-[11px] text-[#0B1F3A]/50"
             style={{ fontFamily: FONT_SANS }}
           >
-            (税込・初回限定 / 自動更新なし)
-          </div>
-        </LegalRow>
-        <LegalRow label="スタンダード">
-          ¥500 / 月
-          <div
-            className="mt-0.5 text-[11px] text-[#0B1F3A]/50"
-            style={{ fontFamily: FONT_SANS }}
-          >
-            (税込・初月14日間無料 / 自動更新)
-          </div>
-        </LegalRow>
-        <LegalRow label="プレミアム">
-          ¥1,500 / 月
-          <div
-            className="mt-0.5 text-[11px] text-[#0B1F3A]/50"
-            style={{ fontFamily: FONT_SANS }}
-          >
-            (税込・初月14日間無料 / 自動更新)
+            (税込・自動更新)
           </div>
         </LegalRow>
       </LegalTable>
       <LegalNote tone="navy">
-        各プランの提供内容・差分は料金プランページに記載しています。
+        提供内容は会員のご案内ページに記載しています。申込前に、カード登録不要の3日間お試しを利用できます。お試しから自動で課金されることはありません。旧プラン(パパママ応援・プレミアム)の新しい受付は終了しました。
       </LegalNote>
 
       <LegalSectionHead
@@ -111,7 +93,6 @@ export default function TokushohoPage() {
           "支払方法 · クレジットカード(Stripe決済)",
           "対応カード · VISA / Mastercard / JCB / American Express / Diners",
           "月額プラン · 毎月の課金日に自動決済",
-          "6ヶ月一括プラン · お申込時に一括決済",
         ]}
       />
 
@@ -133,9 +114,9 @@ export default function TokushohoPage() {
       />
       <LegalList
         items={[
-          "月額プランは、マイページから次回更新日の前日までに解約手続きを行うことで、翌月以降の課金が停止します。",
-          "6ヶ月一括プランは、購入後の返金には応じません(購入後180日間ご利用いただけます)。",
-          "無料トライアル期間中の解約は、料金は発生しません。",
+          "月額プランは、マイページから次回更新日の前日までに解約手続きを行うことで、翌月以降の課金が停止します。解約後も、支払い済みの期間は利用できます。",
+          "受付を終了した6ヶ月一括プランは、購入から180日間ご利用いただけます。購入後の返金には応じません。",
+          "3日間お試しは、終了後に自動で課金されることはありません。",
           "デジタルコンテンツの性質上、購入後の返金は原則として承りません。",
           "システム障害等、当サイトの責に帰すべき事由による解約はこの限りではありません。",
         ]}

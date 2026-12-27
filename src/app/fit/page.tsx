@@ -4,6 +4,7 @@ import PageShell from "@/components/PageShell";
 import { pageMeta } from "@/lib/seo";
 import { approvedFits } from "@/lib/fit";
 import ShopLinks from "@/components/ShopLinks";
+import NextSteps from "@/components/NextSteps";
 import FitGallery from "./FitGallery";
 
 export const revalidate = 300;
@@ -29,6 +30,7 @@ export default async function FitPage() {
         <ShopLinks q="トレーニングシューズ ジュニア" shoe />
       </section>
       <p style={{ fontSize: 12, color: "var(--kf-muted)", lineHeight: 1.8, marginTop: 18 }}>感じ方には個人差があります。購入前に必ず試し履きをしてください。写真の転載はご遠慮ください。</p>
+      <NextSteps from="fit" />
     </PageShell>
   );
 }

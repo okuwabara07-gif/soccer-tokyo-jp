@@ -1,3 +1,4 @@
+import NextSteps from "@/components/NextSteps";
 import Link from "next/link";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
@@ -51,6 +52,7 @@ export default function GoodsPage() {
         </div>
 
         <p style={{ fontSize: 11, color: "var(--kf-muted)", marginTop: 16 }}>※本ページはアフィリエイトプログラムを利用した商品紹介を含みます。価格・在庫は各販売サイトでご確認ください。※掲載画像はイメージです。</p>
+        <NextSteps from="goods" />
       </main>
       <SiteFooter />
       <BottomNav />

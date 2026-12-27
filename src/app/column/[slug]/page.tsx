@@ -1,3 +1,4 @@
+import NextSteps from "@/components/NextSteps";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
@@ -77,6 +78,7 @@ export default async function ColumnArticlePage({ params }: { params: Promise<{ 
           </div>
         )}
         <p style={{ fontSize: 11, color: "var(--kf-muted)", marginTop: 24 }}>※本コラムは一般的な情報提供を目的としています。個別の判断は各専門家・所属チームにご確認ください。</p>
+        <NextSteps from="column" />
       </main>
       <SiteFooter />
       <BottomNav />

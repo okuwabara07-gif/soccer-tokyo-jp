@@ -551,7 +551,7 @@ export default function FootCameraPage() {
               ユニフォームを探す
             </a>
           </div>
-          <p style={{fontSize:'9px',color:'rgba(255,255,255,0.3)',marginTop:8,textAlign:'center'}}>PR</p>
+          <p style={{fontSize:12,color:'rgba(255,255,255,0.75)',marginTop:8,textAlign:'center'}}>PR｜Amazonのアソシエイトとして、AOKAE合同会社は適格販売により収入を得ています。</p>
         </div>
       </div>
     </main>

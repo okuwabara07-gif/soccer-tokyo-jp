@@ -11,6 +11,10 @@
     {
       "path": "/api/cron/scout",
       "schedule": "41 18 * * *"
+    },
+    {
+      "path": "/api/cron/member-remind",
+      "schedule": "23 23 * * *"
     }
   ]
 }

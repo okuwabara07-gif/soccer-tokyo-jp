@@ -1,3 +1,4 @@
+import NextSteps from "@/components/NextSteps";
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
@@ -138,6 +139,7 @@ export default async function HikakuPage({ searchParams }: { searchParams: Promi
             </div>
           </>
         )}
+        <NextSteps from="hikaku" />
       </main>
       <SiteFooter />
       <BottomNav />

@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata = pageMeta(
   "/member/success",
   "登録完了 | サッカーセレクション",
-  "プレミアム会員の登録が完了しました。",
+  "会員の登録が完了しました。",
   { noindex: true }
 );
 

@@ -1,4 +1,5 @@
 "use client";
+import NextSteps from "@/components/NextSteps";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -57,6 +58,7 @@ export default function GoodsCategoryPage() {
             </>
           )}
         <p style={{ fontSize: 11, color: "var(--kf-muted)", marginTop: 20 }}>※アフィリエイトを含みます。価格・在庫は各販売サイトでご確認ください。</p>
+        <NextSteps from="goods" />
       </main>
       <SiteFooter />
       <BottomNav />

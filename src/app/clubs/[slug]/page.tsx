@@ -6,6 +6,7 @@ import { createClient } from "@supabase/supabase-js";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
+import RemindButton from "@/components/RemindButton";
 import { isActiveSelection, isClubIndexable, todayJst } from "@/lib/club-quality";
 import ClubTracker, { TrackedLink } from "@/components/ClubTracker";
 import { PREFS, areaPath, isAreaNorm } from "@/lib/area";
@@ -300,6 +301,7 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
 
         <section style={{ marginTop: 24, borderTop: "1px solid var(--kf-border)", paddingTop: 20 }}>
           <h2 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 12px", color: "var(--kf-primary)" }}>セレクション・練習会情報</h2>
+          <div style={{ marginBottom: 14 }}><RemindButton slug={slug} /></div>
           {current.length === 0 ? (
             <p style={{ fontSize: 14, color: "var(--kf-muted)" }}>現在受付中・開催予定のセレクション情報はありません。{past.length > 0 ? "下の「過去の実施例」で例年の時期を確認できます。" : ""}最新情報はクラブ公式の発表をご確認ください。</p>
           ) : (

@@ -235,7 +235,7 @@ export default function RulesPage() {
         body: JSON.stringify({ question: aiQuestion })
       })
       const data = await res.json()
-      setAiAnswer(data.answer || '回答を取得できませんでした')
+      setAiAnswer(data.answer || data.error || '回答を取得できませんでした')
     } catch {
       setAiAnswer('エラーが発生しました。もう一度お試しください。')
     }

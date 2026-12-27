@@ -1002,7 +1002,7 @@ function finish(path, sc, PR){
     <div class="card"><h3 style="font-size:15px">この人生の記録</h3><ul class="log">${S.log.slice().reverse().map(l=>`<li class="${l.tone||""}"><b>${l.g}</b><span>${l.txt}</span></li>`).join("")}</ul></div>
     <div class="cta"><b>現実の分かれ道は、セレクションです</b><p>ゲームで迷った進路は、現実では小6の夏〜秋にやってきます。関東・関西のジュニアユースのセレクション日程と締切を、まとめて確認できます。</p><a class="btn main" href="${GIRL?"/clubs/girls":"/selection"}?${Q}" style="display:inline-flex;align-items:center;text-decoration:none">${GIRL?"女子チームを探す":"セレクション情報を見る"}</a></div>
     <div class="links">
-      <a href="/member?${Q}&from=ikusei"><b>締切をLINEでお知らせ（会員）</b><i aria-hidden="true">›</i><span>お気に入りクラブの締切リマインド、体格・足型のAI診断。月500円から</span></a>
+      <a href="/member?${Q}&from=ikusei"><b>締切をLINEでお知らせ（会員）</b><i aria-hidden="true">›</i><span>選んだクラブの新しい募集と締切が届きます。月300円</span></a>
       <a href="/books/oyako-soccer-note?${Q}"><b>本『9歳から始める 親子サッカーノート』</b><i aria-hidden="true">›</i><span>ゲームの「サッカーノート」を、親子で現実に</span></a>
       <a href="/life/play?${Q}"><b>統計で生きる通常モード（年長〜70歳）</b><i aria-hidden="true">›</i><span>県・誕生月・家庭が統計の確率で決まる「4.5万分の1」</span></a>
     </div>

@@ -1,3 +1,4 @@
+import NextSteps from "@/components/NextSteps";
 import type { Metadata } from "next";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
@@ -71,6 +72,7 @@ export default async function ShoesPage() {
         <p style={{ fontSize: 11, color: "var(--kf-muted)", lineHeight: 1.7, marginTop: 12 }}>
           ※価格・口コミは楽天市場・Yahoo!ショッピングの公式APIから取得し、約1時間ごとに更新しています。価格は税込の商品本体価格で、送料は含みません。足幅は各ブランドの足型をもとにした編集部の目安です。商品画像は各ショップの画像を表示しています。本ページはアフィリエイトプログラムを利用しています（PR）。
         </p>
+        <NextSteps from="shoes" />
       </main>
       <SiteFooter />
       <BottomNav />

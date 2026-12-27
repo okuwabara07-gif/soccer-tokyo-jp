@@ -120,6 +120,14 @@ export async function linePush(to: string, messages: unknown[]) {
   return { ok: r.ok, reason: r.ok ? "" : `line_${r.status}` };
 }
 
+// 公式アカウントの友だちか。null は確認できないとき（未設定・LINE側の不調）
+export async function lineIsFriend(uid: string): Promise<boolean | null> {
+  const token = await lineToken();
+  if (!token) return null;
+  const r = await fetch(`https://api.line.me/v2/bot/profile/${encodeURIComponent(uid)}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  return r.ok ? true : r.status === 404 || r.status === 400 ? false : null;
+}
+
 export async function lineReply(replyToken: string, messages: unknown[]) {
   const token = await lineToken();
   if (!token) { console.warn("[line reply] no access token"); return { ok: false }; }

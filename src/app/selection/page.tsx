@@ -1,3 +1,4 @@
+import NextSteps from "@/components/NextSteps";
 import { createClient } from "@supabase/supabase-js";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
@@ -114,6 +115,7 @@ export default async function SelectionPage() {
         <p style={{ fontSize: 12, color: "var(--kf-muted)", marginTop: 20, lineHeight: 1.7 }}>
           ※掲載情報は変更される場合があります。応募前に必ず各クラブ公式サイトで最新の募集要項をご確認ください。
         </p>
+        <NextSteps from="selection" />
       </main>
       <SiteFooter />
       <BottomNav />
