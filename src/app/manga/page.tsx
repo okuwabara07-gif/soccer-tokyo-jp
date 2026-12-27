@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import MangaCover from "@/components/MangaCover";
 import { useState } from "react";
+import { rakutenSearch } from "@/lib/shop-links";
 
 const SOCCER_MANGA = [
   {
@@ -15,7 +16,7 @@ const SOCCER_MANGA = [
     learn: '得点感覚・個人の強さ・メンタル',
     color: '#e63946',
     amazon: 'https://www.amazon.co.jp/s?k=ブルーロック+漫画&tag=haircolorab22-22',
-    rakuten: 'https://search.rakuten.co.jp/search/mall/ブルーロック+漫画/?af=5253b9ed.08f9d938.5253b9ee.e71aefe8',
+    rakuten: rakutenSearch('ブルーロック 漫画'),
   },
   {
     rank: 2,
@@ -28,7 +29,7 @@ const SOCCER_MANGA = [
     learn: '戦術理解・ポジショニング・チームプレー',
     color: '#2b9348',
     amazon: 'https://www.amazon.co.jp/s?k=アオアシ+漫画&tag=haircolorab22-22',
-    rakuten: 'https://search.rakuten.co.jp/search/mall/アオアシ+漫画/?af=5253b9ed.08f9d938.5253b9ee.e71aefe8',
+    rakuten: rakutenSearch('アオアシ 漫画'),
   },
   {
     rank: 3,
@@ -41,7 +42,7 @@ const SOCCER_MANGA = [
     learn: '夢・情熱・諦めない心',
     color: '#023e8a',
     amazon: 'https://www.amazon.co.jp/s?k=キャプテン翼+漫画&tag=haircolorab22-22',
-    rakuten: 'https://search.rakuten.co.jp/search/mall/キャプテン翼+漫画/?af=5253b9ed.08f9d938.5253b9ee.e71aefe8',
+    rakuten: rakutenSearch('キャプテン翼 漫画'),
   },
   {
     rank: 4,
@@ -54,7 +55,7 @@ const SOCCER_MANGA = [
     learn: 'チームワーク・友情・粘り強さ',
     color: '#e85d04',
     amazon: 'https://www.amazon.co.jp/s?k=シュート+漫画+大島司&tag=haircolorab22-22',
-    rakuten: 'https://search.rakuten.co.jp/search/mall/シュート+漫画/?af=5253b9ed.08f9d938.5253b9ee.e71aefe8',
+    rakuten: rakutenSearch('シュート 漫画'),
   },
   {
     rank: 5,
@@ -67,7 +68,7 @@ const SOCCER_MANGA = [
     learn: '親子の絆・子どもへの向き合い方',
     color: '#7b2d8b',
     amazon: 'https://www.amazon.co.jp/s?k=オレンジ+高野苺+漫画&tag=haircolorab22-22',
-    rakuten: 'https://search.rakuten.co.jp/search/mall/オレンジ+高野苺/?af=5253b9ed.08f9d938.5253b9ee.e71aefe8',
+    rakuten: rakutenSearch('オレンジ 高野苺'),
   },
 ]
 

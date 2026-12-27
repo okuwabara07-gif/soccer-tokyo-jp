@@ -3,7 +3,7 @@ import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import type { MapItem } from "@/components/PositionMap";
-import { compare, reviewScore, SHOE_WORDS, summarize } from "@/lib/shop";
+import { compare, reviewScore, SHOE_EXCLUDE, SHOE_WORDS, summarize } from "@/lib/shop";
 import ShoesView from "./ShoesView";
 
 export const metadata: Metadata = {
@@ -45,7 +45,7 @@ const MODELS: Record<string, Model[]> = {
 export default async function ShoesPage() {
   const groups: Record<string, MapItem[]> = {};
   for (const [age, list] of Object.entries(MODELS)) {
-    const rs = await Promise.all(list.map((m) => compare(m.q, { requireAny: SHOE_WORDS, must: m.must })));
+    const rs = await Promise.all(list.map((m) => compare(m.q, { requireAny: SHOE_WORDS, exclude: SHOE_EXCLUDE, must: m.must })));
     groups[age] = list
       .map((m, i) => {
         const s = summarize(rs[i]);

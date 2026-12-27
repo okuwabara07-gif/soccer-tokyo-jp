@@ -4,6 +4,9 @@ import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import { GOODS_CATEGORIES } from "@/lib/goodsCategories";
 import GoodsCatImage from "@/components/GoodsCatImage";
+import BuyTiming from "@/components/BuyTiming";
+
+export const revalidate = 86400; // 「今月に見直すもの」を月替わりで更新する
 
 export const metadata = {
   title: "準備物・グッズガイド | サッカーセレクション",
@@ -20,6 +23,8 @@ export default function GoodsPage() {
           <span className="kf-pr-label">PR</span>
         </div>
         <p style={{ fontSize: 13, color: "var(--kf-muted)", margin: "6px 0 20px" }}>入団・遠征・季節対策の必需品を、選び方とあわせて解説します。</p>
+
+        <BuyTiming />
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(280px,1fr))", gap: 16 }}>
           {GOODS_CATEGORIES.map(c => (
