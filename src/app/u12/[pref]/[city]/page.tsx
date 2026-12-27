@@ -73,7 +73,7 @@ export default async function Page({ params }: { params: Promise<{ pref: string;
         <p style={{ fontSize: 14, lineHeight: 1.8, margin: "0 0 16px" }}>
           {g.label}で活動する小学生年代（U-12）のチームは{g.teams.length}件です{girls.length > 0 && `（うち女子チーム${girls.length}件）`}。{withSite > 0 && `${withSite}件はチームのサイトへ進めます。`}
           {p.slug === "tokyo" && blocks.length > 0 && `公式戦では東京都少年サッカー連盟の第${blocks.join("・")}ブロックに入ります。`}
-          {["chiba", "osaka", "hyogo"].includes(p.slug) && U12_PREF_NOTE[p.slug]}
+          {["chiba", "osaka", "hyogo", "kanagawa"].includes(p.slug) && U12_PREF_NOTE[p.slug]}
         </p>
         <U12TeamList teams={mixed} />
         {girls.length > 0 && (<><h2 style={h2}>女子チーム</h2><U12TeamList teams={girls} /></>)}
