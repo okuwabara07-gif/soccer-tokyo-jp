@@ -11,7 +11,7 @@ export default function U12TeamList({ teams }: { teams: U12Team[] }) {
               チームのサイト（{hostLabel(t.official_url)}）
             </a>
           ) : (
-            <div style={{ fontSize: 13, color: "var(--kf-muted)", padding: "6px 0" }}>サイトは名簿に記載なし</div>
+            <div style={{ fontSize: 13, color: "var(--kf-muted)", padding: "6px 0" }}>サイトは未確認</div>
           )}
         </li>
       ))}
