@@ -9,8 +9,8 @@ export const revalidate = 3600;
 
 export const metadata = pageMeta(
   "/area",
-  "地域からジュニアユースを探す｜関東・関西の市区町村別クラブ一覧",
-  "関東・関西のジュニアユース（中学生年代）サッカークラブを都府県・市区町村別に一覧で掲載。所属リーグ・練習場所・練習日・月会費・募集状況をまとめて比べられます。"
+  "地域からジュニアユースを探す｜関東・関西・愛知・福岡のクラブ一覧",
+  "関東・関西・愛知・福岡のジュニアユース（中学生年代）サッカークラブを都府県・市区町村別に一覧で掲載。所属リーグ・練習場所・練習日・月会費・募集状況をまとめて比べられます。"
 );
 
 export default async function AreaIndexPage() {
@@ -22,7 +22,7 @@ export default async function AreaIndexPage() {
       return { ...p, total: clubs.length, cities };
     })
   );
-  const regions = ["関東", "関西"] as const;
+  const regions = ["関東", "関西", "東海・九州"] as const;
 
   const ld = {
     "@context": "https://schema.org",

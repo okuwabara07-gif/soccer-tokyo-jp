@@ -6,7 +6,7 @@ import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import U12TeamList from "@/components/U12TeamList";
 import { areaPath, getPrefClubs, groupByCity, MIN_CLUBS_FOR_INDEX, prefBySlug, PREFS } from "@/lib/area";
-import { citySlug, getU12Teams, groupU12, hostLabel, u12Indexable, u12Path } from "@/lib/u12";
+import { citySlug, getU12Teams, groupU12, hostLabel, U12_PREF_NOTE, u12Indexable, u12Path } from "@/lib/u12";
 import { pageMeta, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -71,8 +71,9 @@ export default async function Page({ params }: { params: Promise<{ pref: string;
         </nav>
         <h1 style={{ fontSize: 24, fontWeight: 800, margin: "0 0 6px" }}>{g.label}の少年サッカーチーム一覧（小学生）</h1>
         <p style={{ fontSize: 14, lineHeight: 1.8, margin: "0 0 16px" }}>
-          {g.label}で活動する小学生年代（U-12）のチームは{g.teams.length}件です{girls.length > 0 && `（うち女子チーム${girls.length}件）`}。{withSite}件はチームのサイトへ進めます。
+          {g.label}で活動する小学生年代（U-12）のチームは{g.teams.length}件です{girls.length > 0 && `（うち女子チーム${girls.length}件）`}。{withSite > 0 && `${withSite}件はチームのサイトへ進めます。`}
           {p.slug === "tokyo" && blocks.length > 0 && `公式戦では東京都少年サッカー連盟の第${blocks.join("・")}ブロックに入ります。`}
+          {["chiba", "osaka", "hyogo"].includes(p.slug) && U12_PREF_NOTE[p.slug]}
         </p>
         <U12TeamList teams={mixed} />
         {girls.length > 0 && (<><h2 style={h2}>女子チーム</h2><U12TeamList teams={girls} /></>)}

@@ -6,7 +6,7 @@ import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import U12TeamList from "@/components/U12TeamList";
 import { areaPath, prefBySlug, PREFS } from "@/lib/area";
-import { getU12Teams, groupU12, U12_PREF_NOTE, u12Indexable, u12Path } from "@/lib/u12";
+import { getU12Teams, groupU12, U12_PREF_NOTE, u12Indexable, u12Path, u12Unit } from "@/lib/u12";
 import { pageMeta, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ pref: str
   const p = prefBySlug((await params).pref);
   if (!p) return {};
   const n = (await getU12Teams(p.name)).length;
-  return pageMeta(u12Path(p.slug), `${p.name}の少年サッカーチーム一覧｜小学生${n}チームを市区町村別に掲載`, `${p.name}で活動する小学生年代（U-12）のサッカーチーム${n}件を、連盟・協会の名簿をもとに市区町村別にまとめました。女子チームも掲載しています。`, { noindex: n === 0 });
+  return pageMeta(u12Path(p.slug), `${p.name}の少年サッカーチーム一覧｜小学生${n}チームを${u12Unit(p.slug)}別に掲載`, `${p.name}で活動する小学生年代（U-12）のサッカーチーム${n}件を、連盟・協会の名簿をもとに${u12Unit(p.slug)}別にまとめました。`, { noindex: n === 0 });
 }
 
 export default async function Page({ params }: { params: Promise<{ pref: string }> }) {
@@ -45,12 +45,12 @@ export default async function Page({ params }: { params: Promise<{ pref: string 
         <nav aria-label="現在の位置" style={{ fontSize: 12, color: "var(--kf-muted)", marginBottom: 8 }}><Link href="/" style={{ color: "var(--kf-muted)" }}>ホーム</Link> ＞ {p.name}の少年サッカーチーム</nav>
         <h1 style={{ fontSize: 24, fontWeight: 800, margin: "0 0 6px" }}>{p.name}の少年サッカーチーム一覧（小学生）</h1>
         <p style={{ fontSize: 14, lineHeight: 1.8, margin: "0 0 14px" }}>
-          {p.name}で活動する小学生年代（U-12）のチームを{teams.length}件、{cities.length}市区町村に分けて掲載しています。うち{girls}件は女子チームです。{U12_PREF_NOTE[p.slug]}
+          {p.name}で活動する小学生年代（U-12）のチームを{teams.length}件、{cities.length}の{u12Unit(p.slug)}に分けて掲載しています。{girls > 0 && `うち${girls}件は女子チームです。`}{U12_PREF_NOTE[p.slug]}
         </p>
         <Link href={areaPath(p.slug)} className="kf-card" style={{ display: "block", padding: "12px 14px", margin: "0 0 18px", textDecoration: "none", color: "var(--kf-text)", fontSize: 14 }}>
           中学生のチームを探す方は<strong style={{ color: "var(--kf-primary)" }}>{p.name}のジュニアユース一覧</strong>へ
         </Link>
-        <h2 style={{ fontSize: 17, fontWeight: 800, margin: "0 0 8px" }}>市区町村から探す</h2>
+        <h2 style={{ fontSize: 17, fontWeight: 800, margin: "0 0 8px" }}>{u12Unit(p.slug)}から探す</h2>
         <div style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", marginBottom: 22 }}>
           {cities.filter((c) => u12Indexable(p.slug, c)).map((c) => (
             <Link key={c.norm} href={u12Path(p.slug, c.norm)} className="kf-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 44, padding: "4px 12px", fontSize: 14, fontWeight: 700, color: "var(--kf-primary)", textDecoration: "none" }}>

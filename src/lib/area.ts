@@ -26,6 +26,8 @@ export const PREFS = [
   { slug: "shiga", name: "滋賀県", region: "関西" },
   { slug: "nara", name: "奈良県", region: "関西" },
   { slug: "wakayama", name: "和歌山県", region: "関西" },
+  { slug: "aichi", name: "愛知県", region: "東海・九州" },
+  { slug: "fukuoka", name: "福岡県", region: "東海・九州" },
 ] as const;
 
 export type Pref = (typeof PREFS)[number];

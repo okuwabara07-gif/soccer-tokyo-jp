@@ -36,6 +36,8 @@ const PREFS = [
   { key: "滋賀県", label: "滋賀" },
   { key: "奈良県", label: "奈良" },
   { key: "和歌山県", label: "和歌山" },
+  { key: "愛知県", label: "愛知" },
+  { key: "福岡県", label: "福岡" },
 ];
 
 const CLUB_TYPES = [

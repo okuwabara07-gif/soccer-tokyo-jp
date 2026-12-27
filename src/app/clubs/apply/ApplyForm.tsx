@@ -4,7 +4,7 @@ import { useState, FormEvent } from "react";
 import { createClient } from "@supabase/supabase-js";
 
 // クラブ掲載・情報更新の申請フォーム。club_listing_requests へ匿名でINSERTする（RLS: insert のみ許可、読み取り不可）。
-const PREFS = ["東京都", "神奈川県", "埼玉県", "千葉県", "茨城県", "栃木県", "群馬県", "山梨県", "大阪府", "兵庫県", "京都府", "滋賀県", "奈良県", "和歌山県", "その他"];
+const PREFS = ["東京都", "神奈川県", "埼玉県", "千葉県", "茨城県", "栃木県", "群馬県", "山梨県", "大阪府", "兵庫県", "京都府", "滋賀県", "奈良県", "和歌山県", "愛知県", "福岡県", "その他"];
 
 type Status = "idle" | "submitting" | "done" | "error";
 
