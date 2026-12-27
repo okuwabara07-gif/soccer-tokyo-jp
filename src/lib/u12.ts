@@ -11,8 +11,8 @@ export type U12Team = {
 export type U12City = { norm: string; label: string; teams: U12Team[] };
 
 const COLS = "id,name,city,city_norm,gender,block,official_url,source_url,source_period,is_published";
-// 公開前のチームは、本番以外（確認用ページ・手元）でだけ見える
-export const isPreview = process.env.VERCEL_ENV === "preview";
+// 【本番に入れる前に false にする】公開前のチームも表示する、作業ブランチだけの目印
+export const isPreview: boolean = true;
 
 export const getU12Teams = cache(async (prefName: string): Promise<U12Team[]> => {
   const sb = isPreview ? admin() : createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } });
