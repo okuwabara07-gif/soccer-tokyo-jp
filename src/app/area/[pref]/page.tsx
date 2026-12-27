@@ -6,6 +6,7 @@ import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import AreaClubList from "@/components/AreaClubList";
 import { PREFS, areaPath, areaStats, getPrefClubs, groupByCity, isAreaNorm, MIN_CLUBS_FOR_INDEX, prefBySlug, seasonYear, sortClubs, yen } from "@/lib/area";
+import { getU12Teams, u12Path } from "@/lib/u12";
 import { pageMeta, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -34,6 +35,7 @@ export default async function PrefAreaPage({ params }: { params: Promise<{ pref:
   const clubs = await getPrefClubs(p.name);
   if (clubs.length === 0) notFound();
 
+  const u12 = (await getU12Teams(p.name).catch(() => [])).length;
   const year = seasonYear();
   const stats = areaStats(clubs);
   const cities = groupByCity(clubs);
@@ -67,6 +69,12 @@ export default async function PrefAreaPage({ params }: { params: Promise<{ pref:
           )}
           {stats.active > 0 && <>いまセレクション・練習会を募集しているのは{stats.active}クラブです。</>}
         </p>
+
+        {u12 > 0 && (
+          <Link href={u12Path(p.slug)} className="kf-card" style={{ display: "block", padding: "12px 14px", margin: "0 0 18px", textDecoration: "none", color: "var(--kf-text)", fontSize: 14 }}>
+            小学生のチームを探す方は<strong style={{ color: "var(--kf-primary)" }}>{p.name}の少年サッカーチーム一覧（{u12}件）</strong>へ
+          </Link>
+        )}
 
         <section style={{ marginBottom: 20 }}>
           <h2 style={{ fontSize: 17, fontWeight: 800, margin: "0 0 8px" }}>市区町村から探す</h2>

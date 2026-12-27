@@ -3,6 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 import { isClubIndexable } from "@/lib/club-quality";
 import { POSITION_VIDEOS } from "@/lib/positionVideos";
 import { PREFS, areaPath, getPrefClubs, groupByCity, MIN_CLUBS_FOR_INDEX } from "@/lib/area";
+import { getU12Teams, groupU12, u12Indexable, u12Path } from "@/lib/u12";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -145,6 +146,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         areaPages.push({ url: `${BASE}${areaPath(p.slug, g.norm)}`, lastModified: now, changeFrequency: "weekly", priority: 0.85 });
       }
     }
+  }
+
+  // 小学生年代のチーム一覧
+  for (const p of PREFS) {
+    const teams = await getU12Teams(p.name).catch(() => []);
+    if (!teams.length) continue;
+    areaPages.push({ url: `${BASE}${u12Path(p.slug)}`, changeFrequency: "monthly", priority: 0.8 });
+    for (const g of groupU12(teams).filter(u12Indexable)) areaPages.push({ url: `${BASE}${u12Path(p.slug, g.norm)}`, changeFrequency: "monthly", priority: 0.7 });
   }
 
   return [...staticPages, ...areaPages, ...clubPages, ...articlePages, ...goodsPages];
