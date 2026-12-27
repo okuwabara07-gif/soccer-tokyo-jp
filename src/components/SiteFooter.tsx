@@ -117,7 +117,7 @@ export default function SiteFooter() {
           className="text-[11px] text-white/50"
           style={{ fontFamily: FONT_SANS }}
         >
-          本サイトはアフィリエイトプログラムにより収益を得ています
+          本サイトはアフィリエイトプログラムにより収益を得ています。Amazonのアソシエイトとして、AOKAE合同会社は適格販売により収入を得ています。
         </div>
       </div>
     </footer>

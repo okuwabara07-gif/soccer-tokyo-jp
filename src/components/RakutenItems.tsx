@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { rakutenSearch } from '@/lib/shop-links';
 
 type Item = {
   name: string; price: number; image?: string;
@@ -20,7 +21,7 @@ export default function RakutenItems({ keyword, title = 'おすすめ商品' }: 
 
   if (items === null) return <p style={{ color: '#888', fontSize: 14 }}>商品を読み込み中…</p>;
 
-  const searchUrl = `https://search.rakuten.co.jp/search/mall/${encodeURIComponent(keyword)}/`;
+  const searchUrl = rakutenSearch(keyword);
 
   return (
     <section style={{ margin: '32px 0' }}>

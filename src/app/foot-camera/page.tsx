@@ -1,4 +1,5 @@
 'use client'
+import { rakutenSearch } from "@/lib/shop-links";
 import { useState, useRef } from 'react'
 import Link from 'next/link'
 import { shrinkImage } from '@/lib/shrink-image'
@@ -434,12 +435,12 @@ export default function FootCameraPage() {
                             <a href={selectedCatalog.amazonUrl} target="_blank" rel="noopener noreferrer sponsored"
                               style={{display:'flex',alignItems:'center',justifyContent:'center',gap:5,padding:'7px',borderRadius:8,background:'#ff9900',textDecoration:'none'}}>
                               <span style={{fontSize:12}}>📦</span>
-                              <span style={{fontSize:10,fontWeight:700,color:'white'}}>最安値Amazon</span>
+                              <span style={{fontSize:10,fontWeight:700,color:'white'}}>Amazonで見る</span>
                             </a>
                             <a href={selectedCatalog.rakutenUrl} target="_blank" rel="noopener noreferrer sponsored"
                               style={{display:'flex',alignItems:'center',justifyContent:'center',gap:5,padding:'7px',borderRadius:8,background:'#bf0000',textDecoration:'none'}}>
                               <span style={{fontSize:12}}>🛒</span>
-                              <span style={{fontSize:10,fontWeight:700,color:'white'}}>最安値楽天</span>
+                              <span style={{fontSize:10,fontWeight:700,color:'white'}}>楽天で見る</span>
                             </a>
                           </div>
                         </div>
@@ -506,7 +507,7 @@ export default function FootCameraPage() {
               </button>
               <Link href="/shoes"
                 style={{display:'block',padding:'11px',borderRadius:10,background:'rgba(255,255,255,0.04)',textAlign:'center',fontSize:12,color:'rgba(255,255,255,0.4)',textDecoration:'none'}}>
-                スパイクランキングを見る →
+                価格と口コミを比べる →
               </Link>
             </div>
           )}
@@ -532,14 +533,14 @@ export default function FootCameraPage() {
                 color:'#1a1a1a',fontSize:12,fontWeight:700,textAlign:'center',display:'block'}}>
               Amazonで探す
             </a>
-            <a href="https://search.rakuten.co.jp/search/mall/%E3%82%B8%E3%83%A5%E3%83%8B%E3%82%A2%20%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC%20%E3%82%B9%E3%83%91%E3%82%A4%E3%82%AF/?af=5253b9ed.08f9d938.5253b9ee.e71aefe8" target="_blank" rel="noopener noreferrer sponsored"
+            <a href={rakutenSearch("ジュニア サッカー スパイク")} target="_blank" rel="noopener noreferrer sponsored"
               style={{padding:'10px',borderRadius:10,background:'#BF0000',textDecoration:'none',
                 color:'white',fontSize:12,fontWeight:700,textAlign:'center',display:'block'}}>
               楽天で探す
             </a>
           </div>
           <div style={{display:'grid',gridTemplateColumns:'1fr 1fr',gap:8,marginTop:8}}>
-            <a href="https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A5%E3%83%8B%E3%82%A2%20%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%AB%205%E5%8F%B7&tag=haircolorab22-22" target="_blank" rel="noopener noreferrer sponsored"
+            <a href="https://www.amazon.co.jp/s?k=%E3%82%B8%E3%83%A5%E3%83%8B%E3%82%A2%20%E3%82%B5%E3%83%83%E3%82%AB%E3%83%BC%E3%83%9C%E3%83%BC%E3%83%AB%204%E5%8F%B7&tag=haircolorab22-22" target="_blank" rel="noopener noreferrer sponsored"
               style={{padding:'10px',borderRadius:10,background:'#1a3a5c',textDecoration:'none',
                 color:'white',fontSize:12,fontWeight:700,textAlign:'center',display:'block'}}>
               ボールを探す

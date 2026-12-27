@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import RakutenItems from "@/components/RakutenItems";
+import ShopLinks from "@/components/ShopLinks";
 import ReactMarkdown from "react-markdown";
 
 const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
@@ -35,6 +36,25 @@ const RAKUTEN_KW: Record<string, string> = {
   "レガース": "サッカー すね当て ジュニア",
   "靴下": "サッカーソックス グリップ",
   "ケア用品": "スポーツ アイシング 冷却",
+};
+
+// 比較ページとAmazon・楽天・Yahoo!で使う短い検索語
+const COMPARE_KW: Record<string, string> = {
+  "入団準備": "すね当て ジュニア",
+  "遠征準備": "ボストンバッグ サッカー",
+  "夏対策": "水筒 2リットル",
+  "冬対策": "ベンチコート ジュニア",
+  "雨の日対策": "ピステ 上下 ジュニア",
+  "GK専用": "キーパーグローブ ジュニア",
+  "ジュニアユース準備": "サッカー リュック",
+  "補食・栄養": "エネルギーゼリー",
+  "スパイク": "トレーニングシューズ ジュニア",
+  "バッグ": "サッカー リュック ジュニア",
+  "水筒": "水筒 2リットル",
+  "インナー": "インナー 長袖 ジュニア",
+  "レガース": "すね当て ジュニア",
+  "靴下": "サッカーソックス ジュニア",
+  "ケア用品": "氷のう スポーツ",
 };
 
 const MD = {
@@ -116,6 +136,11 @@ export default async function GoodsArticlePage({ params }: { params: Promise<{ s
             <RakutenItems keyword={RAKUTEN_KW[article.category] || article.category} />
           </div>
         )}
+        <section style={{ marginTop: 32, maxWidth: 420 }}>
+          <h2 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 2px" }}>買う前に、価格を比べる</h2>
+          <p style={{ fontSize: 13, color: "var(--kf-muted)", margin: "0 0 10px" }}>検索する言葉：{COMPARE_KW[article.category] || article.category}</p>
+          <ShopLinks q={COMPARE_KW[article.category] || article.category} shoe={article.category === "スパイク"} />
+        </section>
         <p style={{ fontSize: 11, color: "var(--kf-muted)", marginTop: 24 }}>※本ページはアフィリエイトプログラムを利用した商品紹介を含みます。価格・在庫は各販売サイトでご確認ください。</p>
       </main>
       <SiteFooter />

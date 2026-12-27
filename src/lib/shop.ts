@@ -1,9 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- 外部APIの応答はそのまま受けて、ここで型をそろえる */
+import { amazonSearch, RAKUTEN_AFFILIATE_ID, rakutenSearch, yahooSearch } from "@/lib/shop-links";
+
 // 楽天市場・Yahoo!ショッピングの公式APIで価格を取り、比較するための共通処理（サーバー専用）。
 // Amazon は価格APIが使えるまでリンクのみ（価格は表示しない）。
 
 export const RAKUTEN_APP_ID = process.env.RAKUTEN_APP_ID || "10892c8a-25db-4be5-9450-5f24a4935a43";
-export const RAKUTEN_AFFILIATE_ID = process.env.RAKUTEN_AFFILIATE_ID || "5253b9ed.08f9d938.5253b9ee.e71aefe8";
+export { RAKUTEN_AFFILIATE_ID };
 export const RAKUTEN_ENDPOINT = "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701";
 const SELF_ORIGIN = "https://soccer-selection.jp";
 
@@ -11,8 +13,6 @@ const SELF_ORIGIN = "https://soccer-selection.jp";
 export const YAHOO_APP_ID =
   process.env.YAHOO_APP_ID || "dmVyPTIwMjUwNyZpZD1tQVZsQWxJeFg2Jmhhc2g9T1RBNVlUZzJaVEk1TURNMU1EZGpaZw";
 const YAHOO_ENDPOINT = "https://shopping.yahooapis.jp/ShoppingWebService/V3/itemSearch";
-
-export const AMAZON_TAG = "haircolorab22-22";
 
 export type Offer = {
   store: "楽天市場" | "Yahoo!ショッピング";
@@ -27,9 +27,9 @@ export type Offer = {
   image: string | null;
 };
 
-// 全角・半角、大文字・小文字の違いをならす
+// 全角・半角、大文字・小文字、ネオ／NEO の違いをならす
 export function norm(s: string) {
-  return s.normalize("NFKC").toLowerCase().replace(/[\s　・\-‐－_/]+/g, "");
+  return s.normalize("NFKC").toLowerCase().replace(/[\s　・\-‐－_/]+/g, "").replace(/ネオ/g, "neo");
 }
 
 // 検索語をすべて含む商品だけ残す（別の商品や中敷きなどを混ぜない）
@@ -123,13 +123,14 @@ export type CompareResult = {
   links: { amazon: string; rakuten: string; yahoo: string };
 };
 
-export async function compare(q: string, opts: { minPrice?: number; revalidate?: number; requireAny?: string[]; must?: string[][] } = {}): Promise<CompareResult> {
+export async function compare(q: string, opts: { minPrice?: number; revalidate?: number; requireAny?: string[]; exclude?: string[]; must?: string[][] } = {}): Promise<CompareResult> {
   const minPrice = opts.minPrice ?? 1000;
   const revalidate = opts.revalidate ?? 3600;
   const [r, y] = await Promise.allSettled([rakuten(q, minPrice, revalidate), yahoo(q, minPrice, revalidate)]);
   const pick = (s: PromiseSettledResult<Offer[]>) =>
     s.status === "fulfilled"
       ? s.value.filter((o) => o.price > 0 && matches(o.name, q) && clean(o.name, o.shop) &&
+          (!opts.exclude || !opts.exclude.some((w) => norm(o.name).includes(norm(w)))) &&
           (!opts.must || opts.must.every((g) => g.some((w) => norm(o.name).includes(norm(w))))) &&
           (!opts.requireAny || opts.requireAny.some((w) => norm(o.name).includes(norm(w)))))
       : [];
@@ -137,7 +138,6 @@ export async function compare(q: string, opts: { minPrice?: number; revalidate?:
   const yo = pick(y);
   const offers = [...ro, ...yo].sort((a, b) => a.price - b.price);
   const low = (list: Offer[]) => (list.length ? Math.min(...list.map((o) => o.price)) : null);
-  const e = encodeURIComponent(q);
   return {
     q,
     fetchedAt: new Date().toISOString(),
@@ -148,15 +148,17 @@ export async function compare(q: string, opts: { minPrice?: number; revalidate?:
       { name: "Yahoo!ショッピング", ok: y.status === "fulfilled", count: yo.length, lowest: low(yo) },
     ],
     links: {
-      amazon: `https://www.amazon.co.jp/s?k=${e}&tag=${AMAZON_TAG}`,
-      rakuten: `https://hb.afl.rakuten.co.jp/hgc/${RAKUTEN_AFFILIATE_ID}/?pc=${encodeURIComponent(`https://search.rakuten.co.jp/search/mall/${e}/`)}`,
-      yahoo: `https://shopping.yahoo.co.jp/search?p=${e}`,
+      amazon: amazonSearch(q),
+      rakuten: rakutenSearch(q),
+      yahoo: yahooSearch(q),
     },
   };
 }
 
 // スパイク・トレシューの比較で、ボールや小物を混ぜないための条件
 export const SHOE_WORDS = ["スパイク", "シューズ", "トレシュー", "トレーニング"];
+// 「シューズバッグ」のように、靴の言葉を含む別の商品を除く
+export const SHOE_EXCLUDE = ["シューズバッグ", "シューズバック", "シューズケース", "シューズ入れ", "シューズ収納", "シューキーパー", "シューズキーパー", "シューツリー", "ジムサック", "ナップサック", "ジムバッグ", "トレーニングシャツ", "トレーニングウェア", "トレーニングパンツ"];
 
 export type ModelSummary = {
   price: number | null;

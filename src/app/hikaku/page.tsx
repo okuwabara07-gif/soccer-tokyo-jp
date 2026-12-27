@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
-import { compare, SHOE_WORDS, type Offer } from "@/lib/shop";
+import BuyTiming from "@/components/BuyTiming";
+import { compare, SHOE_EXCLUDE, SHOE_WORDS, type Offer } from "@/lib/shop";
 
 export const metadata: Metadata = {
   title: "スパイク・トレシューの価格比較｜買いたい時に、最安値で｜サッカーセレクション",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 const QUICK = [
   "モナルシーダ NEO 3 SELECT Jr",
-  "モレリア ネオ",
+  "モナルシーダ Jr",
   "プレデター Jr",
   "ファントム Jr",
   "アシックス DS LIGHT Jr",
@@ -34,7 +35,7 @@ export default async function HikakuPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const raw = typeof sp.q === "string" ? sp.q : "";
   const q = raw.trim().slice(0, 80);
-  const result = q.length >= 2 ? await compare(q, { requireAny: sp.shoe ? SHOE_WORDS : undefined }) : null;
+  const result = q.length >= 2 ? await compare(q, sp.shoe ? { minPrice: 2500, requireAny: SHOE_WORDS, exclude: SHOE_EXCLUDE } : { minPrice: 300 }) : null;
   const top = result?.offers.slice(0, 12) ?? [];
 
   return (
@@ -49,7 +50,7 @@ export default async function HikakuPage({ searchParams }: { searchParams: Promi
         <p style={{ fontSize: 13, color: "var(--kf-muted)", margin: "0 0 16px" }}>スパイク・トレシューの価格を、主なショップでまとめて比べます。</p>
 
         <form action="/hikaku" method="get" style={{ display: "flex", gap: 8, marginBottom: 12 }}>
-          <input type="hidden" name="shoe" value="1" />
+          {(sp.shoe || !raw) && <input type="hidden" name="shoe" value="1" />}
           <input name="q" defaultValue={q} placeholder="例：モナルシーダ NEO 3 SELECT Jr" aria-label="商品名"
             style={{ flex: 1, minWidth: 0, padding: "12px 14px", borderRadius: 10, border: "1px solid var(--kf-border)", fontSize: 15, background: "var(--kf-surface)", color: "var(--kf-text)" }} />
           <button type="submit" style={{ padding: "0 18px", borderRadius: 10, border: "none", background: "var(--kf-primary)", color: "#fff", fontWeight: 800, fontSize: 15 }}>比べる</button>
@@ -62,6 +63,8 @@ export default async function HikakuPage({ searchParams }: { searchParams: Promi
             </a>
           ))}
         </div>
+
+        {!result && <BuyTiming />}
 
         {result && (
           <>
