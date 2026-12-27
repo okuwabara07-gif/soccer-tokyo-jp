@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const QUICK = [
   "モナルシーダ NEO 3 SELECT Jr",
-  "モレリア NEO",
+  "モナルシーダ Jr",
   "プレデター Jr",
   "ファントム Jr",
   "アシックス DS LIGHT Jr",
@@ -35,7 +35,7 @@ export default async function HikakuPage({ searchParams }: { searchParams: Promi
   const sp = await searchParams;
   const raw = typeof sp.q === "string" ? sp.q : "";
   const q = raw.trim().slice(0, 80);
-  const result = q.length >= 2 ? await compare(q, sp.shoe ? { requireAny: SHOE_WORDS, exclude: SHOE_EXCLUDE } : { minPrice: 300 }) : null;
+  const result = q.length >= 2 ? await compare(q, sp.shoe ? { minPrice: 2500, requireAny: SHOE_WORDS, exclude: SHOE_EXCLUDE } : { minPrice: 300 }) : null;
   const top = result?.offers.slice(0, 12) ?? [];
 
   return (

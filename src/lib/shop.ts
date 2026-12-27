@@ -27,9 +27,9 @@ export type Offer = {
   image: string | null;
 };
 
-// 全角・半角、大文字・小文字の違いをならす
+// 全角・半角、大文字・小文字、ネオ／NEO の違いをならす
 export function norm(s: string) {
-  return s.normalize("NFKC").toLowerCase().replace(/[\s　・\-‐－_/]+/g, "");
+  return s.normalize("NFKC").toLowerCase().replace(/[\s　・\-‐－_/]+/g, "").replace(/ネオ/g, "neo");
 }
 
 // 検索語をすべて含む商品だけ残す（別の商品や中敷きなどを混ぜない）
@@ -158,7 +158,7 @@ export async function compare(q: string, opts: { minPrice?: number; revalidate?:
 // スパイク・トレシューの比較で、ボールや小物を混ぜないための条件
 export const SHOE_WORDS = ["スパイク", "シューズ", "トレシュー", "トレーニング"];
 // 「シューズバッグ」のように、靴の言葉を含む別の商品を除く
-export const SHOE_EXCLUDE = ["シューズバッグ", "シューズバック", "シューズケース", "シューズ入れ", "シューズ収納", "ジムサック", "ナップサック", "ジムバッグ", "トレーニングシャツ", "トレーニングウェア", "トレーニングパンツ"];
+export const SHOE_EXCLUDE = ["シューズバッグ", "シューズバック", "シューズケース", "シューズ入れ", "シューズ収納", "シューキーパー", "シューズキーパー", "シューツリー", "ジムサック", "ナップサック", "ジムバッグ", "トレーニングシャツ", "トレーニングウェア", "トレーニングパンツ"];
 
 export type ModelSummary = {
   price: number | null;
