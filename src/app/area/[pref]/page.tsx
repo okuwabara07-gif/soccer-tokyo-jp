@@ -77,7 +77,7 @@ export default async function PrefAreaPage({ params }: { params: Promise<{ pref:
         )}
 
         <section style={{ marginBottom: 20 }}>
-          <h2 style={{ fontSize: 17, fontWeight: 800, margin: "0 0 8px" }}>市区町村から探す</h2>
+          <h2 style={{ fontSize: 17, fontWeight: 800, margin: "0 0 8px" }}>{["osaka", "hyogo"].includes(p.slug) ? "市区町村・地区から探す" : "市区町村から探す"}</h2>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             {cities.map((c) =>
               c.clubs.length >= MIN_CLUBS_FOR_INDEX ? (
