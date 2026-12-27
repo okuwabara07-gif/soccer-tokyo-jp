@@ -153,7 +153,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const teams = await getU12Teams(p.name).catch(() => []);
     if (!teams.length) continue;
     areaPages.push({ url: `${BASE}${u12Path(p.slug)}`, changeFrequency: "monthly", priority: 0.8 });
-    for (const g of groupU12(teams).filter(u12Indexable)) areaPages.push({ url: `${BASE}${u12Path(p.slug, g.norm)}`, changeFrequency: "monthly", priority: 0.7 });
+    for (const g of groupU12(teams).filter((x) => u12Indexable(p.slug, x))) areaPages.push({ url: `${BASE}${u12Path(p.slug, g.norm)}`, changeFrequency: "monthly", priority: 0.7 });
   }
 
   return [...staticPages, ...areaPages, ...clubPages, ...articlePages, ...goodsPages];

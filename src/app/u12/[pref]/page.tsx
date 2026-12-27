@@ -28,7 +28,7 @@ export default async function Page({ params }: { params: Promise<{ pref: string 
   const teams = await getU12Teams(p.name);
   if (!teams.length) notFound();
   const cities = groupU12(teams);
-  const small = cities.filter((c) => !u12Indexable(c));
+  const small = cities.filter((c) => !u12Indexable(p.slug, c));
   const girls = teams.filter((t) => t.gender === "girls").length;
   const ld = {
     "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -52,7 +52,7 @@ export default async function Page({ params }: { params: Promise<{ pref: string 
         </Link>
         <h2 style={{ fontSize: 17, fontWeight: 800, margin: "0 0 8px" }}>市区町村から探す</h2>
         <div style={{ display: "grid", gap: 8, gridTemplateColumns: "repeat(auto-fill, minmax(140px, 1fr))", marginBottom: 22 }}>
-          {cities.filter(u12Indexable).map((c) => (
+          {cities.filter((c) => u12Indexable(p.slug, c)).map((c) => (
             <Link key={c.norm} href={u12Path(p.slug, c.norm)} className="kf-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", minHeight: 44, padding: "4px 12px", fontSize: 14, fontWeight: 700, color: "var(--kf-primary)", textDecoration: "none" }}>
               {c.label}<span style={{ color: "var(--kf-muted)", fontWeight: 400 }}>{c.teams.length}</span>
             </Link>

@@ -5,14 +5,17 @@ import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import U12TeamList from "@/components/U12TeamList";
-import { areaPath, decodeCity, getPrefClubs, groupByCity, MIN_CLUBS_FOR_INDEX, prefBySlug } from "@/lib/area";
-import { getU12Teams, groupU12, hostLabel, isPreview, u12Indexable, u12Path } from "@/lib/u12";
+import { areaPath, getPrefClubs, groupByCity, MIN_CLUBS_FOR_INDEX, prefBySlug, PREFS } from "@/lib/area";
+import { citySlug, getU12Teams, groupU12, hostLabel, isPreview, u12Indexable, u12Path } from "@/lib/u12";
 import { pageMeta, SITE_URL } from "@/lib/seo";
 
 export const revalidate = 3600;
 
-export function generateStaticParams() {
-  return [];
+export async function generateStaticParams() {
+  const out: { pref: string; city: string }[] = [];
+  for (const p of PREFS)
+    for (const g of groupU12(await getU12Teams(p.name))) if (u12Indexable(p.slug, g)) out.push({ pref: p.slug, city: citySlug(p.slug, g.norm)! });
+  return out;
 }
 
 async function load(params: Promise<{ pref: string; city: string }>) {
@@ -20,9 +23,9 @@ async function load(params: Promise<{ pref: string; city: string }>) {
   const p = prefBySlug(pref);
   if (!p) return null;
   const groups = groupU12(await getU12Teams(p.name));
-  const g = groups.find((x) => x.norm === decodeCity(city));
+  const g = groups.find((x) => citySlug(p.slug, x.norm) === city);
   // 件数が少ない地域は都県ページにまとめて載せ、個別ページは作らない
-  return g && u12Indexable(g) ? { p, g, groups } : null;
+  return g && u12Indexable(p.slug, g) ? { p, g, groups } : null;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ pref: string; city: string }> }): Promise<Metadata> {
@@ -41,7 +44,7 @@ export default async function Page({ params }: { params: Promise<{ pref: string;
   const withSite = g.teams.filter((t) => t.official_url).length;
   const blocks = [...new Set(mixed.map((t) => t.block).filter((b): b is number => b != null))].sort((a, b) => a - b);
   const sources = [...new Map(g.teams.map((t) => [t.source_url, t.source_period])).entries()];
-  const others = groups.filter((x) => x.norm !== g.norm && u12Indexable(x)).slice(0, 16);
+  const others = groups.filter((x) => x.norm !== g.norm && u12Indexable(p.slug, x)).slice(0, 16);
   const jy = groupByCity(await getPrefClubs(p.name)).find((x) => x.norm === g.norm);
   const ld = [
     {
