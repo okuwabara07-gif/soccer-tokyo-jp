@@ -36,7 +36,7 @@ const SUPPORT = [
 ];
 const FUN = [
   { label: "サッカー人生シミュレーター", href: "/life", img: "/life/og.png", desc: "年長から70歳までを5分で" },
-  { label: "東京U-12 親の1年", href: "/life/oya", img: "/life/oya-og.png", desc: "お金・送迎・土日祝を10分で体験" },
+  { label: "東京U-12 親の1年", href: "/life/oya", img: "/life/oya-og.jpg", desc: "お金・送迎・土日祝を10分で体験" },
   { label: "わが子のサッカータイプ占い", href: "/uranai", img: "/uranai/panel.svg", desc: "1分で8タイプを占う" },
   { label: "ゴールパフォーマンス図鑑", href: "/performance", img: "/images/kf/panels/p_performance.jpg", desc: "決め技を動画でチェック" },
   { label: "サッカー漫画", href: "/manga", img: "/images/kf/panels/p_manga.jpg", desc: "人気漫画をチェック" },
