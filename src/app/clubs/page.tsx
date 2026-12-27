@@ -4,6 +4,7 @@ import SiteFooter from "@/components/SiteFooter";
 import ClubsClient, { type ListClub } from "@/components/ClubsClient";
 import Link from "next/link";
 import { getAllClubs, leagueLabel, checkedMonth } from "@/lib/area";
+import { getU12Teams, u12Path } from "@/lib/u12";
 
 // 全クラブ（女子チーム以外）を一度に渡し、都府県・レベル・リーグ・月謝などの絞り込みは画面側で行う。
 // 以前は100件ずつのページ分けで、絞り込みが表示中の100件にしか効かなかった。
@@ -16,7 +17,7 @@ export const metadata = {
 };
 
 export default async function ClubsPage() {
-  const all = await getAllClubs();
+  const [all, u12] = await Promise.all([getAllClubs(), getU12Teams("東京都").catch(() => [])]);
   const clubs: ListClub[] = all.map((c) => ({
     slug: c.slug,
     name: c.name,
@@ -48,6 +49,11 @@ export default async function ClubsPage() {
         <Link href="/clubs/girls" className="kf-card" style={{ display: "block", padding: "12px 14px", margin: "0 0 14px", textDecoration: "none", color: "var(--kf-text)", fontSize: 14 }}>
           <strong style={{ color: "var(--kf-primary)" }}>女子チームはこちら</strong>：中学生年代の女子サッカーチーム（女子ジュニアユース）を都府県別に掲載しています →
         </Link>
+        {u12.length > 0 && (
+          <Link href={u12Path("tokyo")} className="kf-card" style={{ display: "block", padding: "12px 14px", margin: "0 0 14px", textDecoration: "none", color: "var(--kf-text)", fontSize: 14 }}>
+            <strong style={{ color: "var(--kf-primary)" }}>小学生のチームはこちら</strong>：東京都の少年サッカーチーム{u12.length}件を市区町村別に掲載しています →
+          </Link>
+        )}
         <ClubsClient clubs={clubs} />
       </main>
       <SiteFooter />

@@ -2,16 +2,18 @@
    app/api/contact/route.ts
    お問合せ送信エンドポイント
 
-   ・Resend経由で contact@soccer-selection.jp に送信
-   ・自動返信メールも送信(送信者のメールアドレスへ)
+   ・先に受信箱(operator_inbox・/admin で読む)へ保存する
+   ・RESEND_API_KEY があれば contact@soccer-selection.jp への通知と、送信者への自動返信も送る
+   ・保存できていれば、メールが送れなくても受付完了にする
    ・必要な環境変数:
-     - RESEND_API_KEY    (Vercel環境変数で設定済み想定)
+     - RESEND_API_KEY    (未設定なら保存だけ行う)
      - CONTACT_TO_EMAIL  (既定: contact@soccer-selection.jp)
      - CONTACT_FROM_EMAIL(既定: noreply@soccer-selection.jp · Resend認証済みドメイン)
    ============================================================ */
 
 import { NextRequest, NextResponse } from "next/server";
 import { Resend } from "resend";
+import { admin, markMailed, saveInbox } from "@/lib/partner";
 
 const TO_EMAIL = process.env.CONTACT_TO_EMAIL || "contact@soccer-selection.jp";
 const FROM_EMAIL = process.env.CONTACT_FROM_EMAIL || "noreply@soccer-selection.jp";
@@ -63,6 +65,9 @@ export async function POST(req: NextRequest) {
   const { category, name, email, subject, body } = payload;
 
   /* バリデーション */
+  if (![category, name, email, subject, body].every((v) => typeof v === "string" && v.trim())) {
+    return NextResponse.json({ error: "必須項目が入力されていません" }, { status: 400 });
+  }
   if (!category || !name || !email || !subject || !body) {
     return NextResponse.json(
       { error: "必須項目が入力されていません" },
@@ -74,6 +79,9 @@ export async function POST(req: NextRequest) {
       { error: "メールアドレスの形式が正しくありません" },
       { status: 400 }
     );
+  }
+  if (name.length > 100 || email.length > 200 || subject.length > 200) {
+    return NextResponse.json({ error: "お名前・メールアドレス・件名が長すぎます" }, { status: 400 });
   }
   if (body.length > 5000) {
     return NextResponse.json(
@@ -90,9 +98,23 @@ export async function POST(req: NextRequest) {
     );
   }
 
+  /* 大量送信よけ：直近1時間の受付が多すぎるときは止める */
+  const { count } = await admin().from("operator_inbox").select("id", { count: "exact", head: true })
+    .eq("kind", "contact").gte("created_at", new Date(Date.now() - 3600_000).toISOString());
+  if ((count ?? 0) >= 60) {
+    return NextResponse.json({ error: "ただいま混み合っています。時間を置いて再度お試しください。" }, { status: 429 });
+  }
+
+  const savedId = await saveInbox({
+    kind: "contact",
+    subject: `[${CATEGORY_LABELS[category] || "その他"}] ${subject}`,
+    body, reply_name: name, reply_email: email,
+  });
+
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    console.error("[contact] RESEND_API_KEY is not set");
+    if (savedId) return NextResponse.json({ ok: true });
+    console.error("[contact] 保存もメール送信もできません");
     return NextResponse.json(
       { error: "サーバー設定エラー。時間を置いて再度お試しください。" },
       { status: 500 }
@@ -107,7 +129,7 @@ export async function POST(req: NextRequest) {
 
   try {
     /* 1. 運営宛て通知メール */
-    await resend.emails.send({
+    const notice = await resend.emails.send({
       from: `サッカーセレクション <${FROM_EMAIL}>`,
       to: [TO_EMAIL],
       replyTo: email,
@@ -133,6 +155,9 @@ export async function POST(req: NextRequest) {
         </div>
       `,
     });
+
+    if (notice.error) throw new Error(notice.error.message);
+    await markMailed(savedId);
 
     /* 2. 送信者宛て自動返信メール(同期処理しなくてもOKだが確実性のため待機) */
     await resend.emails.send({
@@ -175,6 +200,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   } catch (err) {
     console.error("[contact] send error:", err);
+    if (savedId) return NextResponse.json({ ok: true });
     return NextResponse.json(
       { error: "送信処理中にエラーが発生しました。時間を置いて再度お試しください。" },
       { status: 500 }

@@ -169,10 +169,28 @@ export async function notifyOnce(
   return channel;
 }
 
-// 運営への新着連絡（メール）
+// 運営への連絡を受信箱（operator_inbox・/admin で読む）に残す。戻り値は保存した行のID。
+export async function saveInbox(row: { kind: string; subject: string; body: string; reply_name?: string; reply_email?: string }): Promise<string | null> {
+  try {
+    const { data, error } = await admin().from("operator_inbox").insert(row).select("id").single();
+    if (error) throw new Error(error.message);
+    return data.id as string;
+  } catch (e) {
+    console.error("[inbox] 保存に失敗", e instanceof Error ? e.message : e);
+    return null;
+  }
+}
+export async function markMailed(id: string | null) {
+  if (id) await admin().from("operator_inbox").update({ mailed: true }).eq("id", id);
+}
+
+// 運営への新着連絡。先に受信箱へ保存し、メールが使えるときはメールも送る。どちらかに届けば ok。
 export async function notifyOperator(subject: string, text: string) {
+  const id = await saveInbox({ kind: "notice", subject: subject.slice(0, 300), body: text.slice(0, 10000) });
   const to = process.env.PARTNER_OPERATOR_EMAIL || process.env.CONTACT_TO_EMAIL || "contact@soccer-selection.jp";
-  return sendMail(to, subject, text);
+  const mail = await sendMail(to, subject, text).catch(() => ({ ok: false, reason: "mail_error" }));
+  if (mail.ok) await markMailed(id);
+  return mail.ok || id ? { ok: true, reason: "" } : mail;
 }
 
 // ---- 入力の整形 ----

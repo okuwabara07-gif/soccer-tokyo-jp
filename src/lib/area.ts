@@ -2,6 +2,7 @@
 // 都県→市区町村の単位で、公開中のジュニアユースクラブ（女子チームを除く）を集める。
 // 市区町村は clubs.city_norm（末尾の市・区・町・村を外した名）でまとめ、URL にもそのまま使う。
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import { isActiveSelection, isClubIndexable, todayJst } from "@/lib/club-quality";
 
@@ -88,6 +89,17 @@ type ClubRow = Omit<AreaClub, "league" | "league_block" | "league_tier" | "leagu
 
 /** 都県の公開クラブ（女子チームを除く）を、所属リーグ・募集状況つきで返す */
 export const getPrefClubs = cache((prefName: string) => loadClubs(prefName));
+
+/** getPrefClubs の1時間キャッシュ版。毎回組み立てるページ（/area/[pref]/[city]）用。取得に失敗した空の結果は残さない */
+export const getPrefClubsHourly = unstable_cache(
+  async (prefName: string) => {
+    const clubs = await loadClubs(prefName);
+    if (!clubs.length) throw new Error(`clubs: ${prefName} を取得できませんでした`);
+    return clubs;
+  },
+  ["area-pref-clubs-v1"],
+  { revalidate: 3600 }
+);
 
 /** 全都府県の公開クラブ（女子チームを除く）。/clubs の検索用 */
 export const getAllClubs = cache(() => loadClubs(null));
