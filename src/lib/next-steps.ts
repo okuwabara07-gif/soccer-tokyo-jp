@@ -12,7 +12,7 @@ const S = {
   okane: { label: "お金と当番と進路の本を読む", note: "親の疑問100に答えるKindle本", href: "/books/okane-toban-shinro" },
   note: { label: "親子ノートで話してみる", note: "書いて、話すための交換ノート", href: "/books/oyako-soccer-note" },
   tenha: { label: "親の心得の本を読む", note: "払ったお金と期待に悩んだときに", href: "/books/tenha-pitch" },
-  member: { label: "締切をLINEで受け取る", note: "会員は月500円から", href: "/member" },
+  member: { label: "締切をLINEで受け取る", note: "会員は月300円", href: "/member" },
   selection: { label: "セレクションの日程を見る", note: "募集中の情報を地域から探せます", href: "/selection" },
   reviews: { label: "保護者の口コミを読む・書く", note: "送迎、費用、雰囲気の声", href: "/reviews" },
 } satisfies Record<string, Step>;

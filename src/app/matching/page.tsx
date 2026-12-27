@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { createClient } from '@supabase/supabase-js'
+import { useLineAuth } from '@/components/LineLogin'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -96,25 +97,23 @@ const QUESTIONS = [
 ]
 
 export default function TeamMatchingPage() {
-  const [isPremium, setIsPremium] = useState(false)
-  const [isTrial, setIsTrial] = useState(false)
+  const { ready, loggedIn, login } = useLineAuth()
+  const [isActive, setIsActive] = useState(false)
+  const [notice, setNotice] = useState('')
   const [step, setStep] = useState(0)
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [result, setResult] = useState<any>(null)
   const [loading, setLoading] = useState(false)
   const [prefecture, setPrefecture] = useState('東京都')
 
-  useEffect(() => {
-    const plan = localStorage.getItem('memberPlan')
-    const trialStart = localStorage.getItem('trialStart')
-    setIsPremium(!!plan)
-    if (trialStart) {
-      const days = Math.floor((Date.now() - new Date(trialStart).getTime()) / (1000*60*60*24))
-      setIsTrial(days < 3)
-    }
-  }, [])
+  const loadMember = () => fetch('/api/membership', { cache: 'no-store' }).then(r => r.json()).then(d => { setIsActive(!!d.active); return !!d.active }).catch(() => false)
+  useEffect(() => { if (ready && loggedIn) loadMember() }, [ready, loggedIn])
 
-  const isActive = isPremium || isTrial
+  const startTrial = async () => {
+    if (!loggedIn) { login(); return }
+    await fetch('/api/trial/start', { method: 'POST' }).catch(() => null)
+    if (!(await loadMember())) setNotice('お試しの3日間は終わっています。')
+  }
 
   const handleAnswer = (questionId: string, value: string) => {
     const newAnswers = { ...answers, [questionId]: value }
@@ -129,24 +128,25 @@ export default function TeamMatchingPage() {
   const findTeams = async (ans: Record<string, string>) => {
     setLoading(true)
     try {
-      let query = supabase.from('teams').select('*').eq('prefecture', prefecture)
-      if (ans.type === 'jleague') query = query.eq('is_jleague', true)
-      else if (ans.type === 'street') query = query.eq('is_jleague', false)
-      if (ans.level === 'beginner' || ans.goal === 'enjoy') {
-        query = query.in('category', ['ジュニア','アカデミー'])
-      } else if (ans.goal === 'pro' || ans.goal === 'selection') {
-        query = query.in('category', ['ジュニア','ジュニアユース'])
-      }
-      const { data } = await query.limit(100)
-      const teams = data || []
+      // 協会のリーグ編成から作った、実在を確認済みのクラブだけを使う
+      let query = supabase.from('clubs').select('name,slug,city,club_type,strength_label').eq('is_published', true).eq('prefecture', prefecture)
+      if (ans.type === 'jleague') query = query.eq('club_type', 'j_academy')
+      else if (ans.type === 'street') query = query.neq('club_type', 'j_academy')
+      const { data } = await query.limit(200)
+      const all = (data || []).map(c => ({ name: c.name, slug: c.slug, area: c.city || prefecture, category: c.club_type === 'j_academy' ? 'Jリーグアカデミー' : c.strength_label || 'クラブチーム' }))
+      // 毎回同じ顔ぶれにならないよう並べ替えてから、AIに40件まで渡す
+      const teams = all.map(t => ({ t, r: Math.random() })).sort((a, b) => a.r - b.r).map(x => x.t).slice(0, 40)
 
       // AIでチームをマッチング
       const res = await fetch('/api/team-matching', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ answers: ans, teams: teams.slice(0, 30), prefecture })
+        body: JSON.stringify({ answers: ans, teams, prefecture })
       })
       const matchResult = await res.json()
+      if (!res.ok) { setNotice(matchResult.error || '提案を作れませんでした。'); setLoading(false); reset(); return }
+      // 一覧にない名前をAIが作ったときは出さない
+      matchResult.recommended = (matchResult.recommended || []).map((r: any) => ({ ...r, ...teams.find(t => t.name === r.name), found: teams.some(t => t.name === r.name) })).filter((r: any) => r.found)
       setResult({ teams, matchResult, answers: ans })
     } catch (e) {
       setResult({ teams: [], matchResult: null, answers: ans })
@@ -183,6 +183,8 @@ export default function TeamMatchingPage() {
           </div>
         </div>
 
+        <p aria-live="polite" style={{color:'#FFD700',fontSize:13,padding:notice?'12px 16px 0':0}}>{notice}</p>
+
         {/* 非会員の場合 */}
         {!isActive && (
           <div style={{padding:16}}>
@@ -204,12 +206,12 @@ export default function TeamMatchingPage() {
               <Link href="/member"
                 style={{flex:1,padding:'12px',borderRadius:10,background:'#FFD700',
                   color:'#1a1a1a',fontSize:12,fontWeight:700,textDecoration:'none',textAlign:'center',display:'block'}}>
-                ¥500/月で登録する
+                月300円で会員になる
               </Link>
-              <button onClick={()=>{localStorage.setItem('trialStart',new Date().toISOString());setIsTrial(true)}}
+              <button onClick={startTrial}
                 style={{flex:1,padding:'12px',borderRadius:10,background:'rgba(255,255,255,0.1)',
                   border:'1px solid rgba(255,255,255,0.2)',color:'white',fontSize:12,cursor:'pointer'}}>
-                🎁 3日間無料体験
+                3日間お試し
               </button>
             </div>
           </div>
@@ -311,10 +313,10 @@ export default function TeamMatchingPage() {
                             <p style={{fontSize:13,fontWeight:700,color:'white',marginBottom:2}}>{team.name}</p>
                             <p style={{fontSize:10,color:'rgba(255,255,255,0.4)'}}>{team.area} · {team.category}</p>
                           </div>
-                          <Link href="/clubs"
+                          <Link href={`/clubs/${team.slug}`}
                             style={{padding:'5px 10px',borderRadius:7,background:'rgba(255,255,255,0.1)',
                               color:'white',fontSize:10,textDecoration:'none',flexShrink:0}}>
-                            地図で見る
+                            詳しく見る
                           </Link>
                         </div>
                         {team.reason && (

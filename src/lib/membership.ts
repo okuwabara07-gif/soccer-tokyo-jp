@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { isExpired } from "@/lib/plan";
 
 const TRIAL_DAYS = 3;
 
@@ -21,13 +22,14 @@ export async function getMembership(uid: string | null | undefined): Promise<Mem
   // 課金会員か？
   const { data: m } = await sb
     .from("members")
-    .select("plan,status,updated_at")
+    .select("plan,status,updated_at,created_at")
     .eq("line_user_id", uid)
     .eq("status", "active")
     .order("updated_at", { ascending: false })
-    .limit(1);
-  if (m && m.length > 0) {
-    return { active: true, plan: m[0].plan ?? "standard", trialDaysLeft: 0 };
+    .limit(20);
+  const cur = (m ?? []).find((r) => !isExpired(r.plan, r.created_at));
+  if (cur) {
+    return { active: true, plan: cur.plan ?? "standard", trialDaysLeft: 0 };
   }
 
   // 有効なトライアルか？

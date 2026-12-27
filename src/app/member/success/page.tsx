@@ -46,11 +46,12 @@ function SuccessContent() {
       <div style={{maxWidth:400,padding:24,textAlign:'center'}}>
         <div style={{fontSize:48,marginBottom:16}}>🎉</div>
         <h1 style={{fontSize:20,fontWeight:700,marginBottom:8}}>登録完了！</h1>
-        <p style={{fontSize:13,color:'#666',marginBottom:8,lineHeight:1.7}}>ご登録ありがとうございます。<br/>締切リマインドなどの会員機能が使えます。</p>
+        <p style={{fontSize:13,color:'#666',marginBottom:8,lineHeight:1.7}}>ご登録ありがとうございます。<br/>最後に、締切のお知らせを受け取る準備をしましょう。</p>
         <div style={{background:'#f0f7f0',borderRadius:10,padding:'10px 14px',marginBottom:20,border:'1px solid #c8e6c9'}}>
-          <p style={{fontSize:12,color:'#2d6a2d',fontWeight:600}}>✓ セレクション締切リマインドが使えるようになりました</p>
-          <p style={{fontSize:12,color:'#2d6a2d'}}>✓ AI診断・お気に入り登録がフルで使えます</p>
+          <p style={{fontSize:12,color:'#2d6a2d',fontWeight:600}}>1. 公式LINEを友だち追加する</p>
+          <p style={{fontSize:12,color:'#2d6a2d'}}>2. 気になるクラブのページで「締切をLINEで受け取る」を押す</p>
         </div>
+        <a href="https://line.me/R/ti/p/@641jwqts" target="_blank" rel="noopener noreferrer" style={{display:'block',padding:'12px',borderRadius:10,background:'#067a3a',color:'#fff',fontSize:14,fontWeight:700,textDecoration:'none',marginBottom:10}}>公式LINEを友だち追加する</a>
         <Link href="/selection" style={{display:'block',padding:'12px',borderRadius:10,background:'#168342',color:'#fff',fontSize:13,textDecoration:'none',marginBottom:10}}>セレクション情報を見る →</Link>
         <Link href="/mypage" style={{display:'block',padding:'12px',borderRadius:10,background:'#B08D5E',color:'#fff',fontSize:13,textDecoration:'none',marginBottom:10}}>マイページへ →</Link>
         <Link href="/" style={{display:'block',padding:'12px',borderRadius:10,border:'1px solid #e8e8e4',color:'#666',fontSize:13,textDecoration:'none'}}>トップへ戻る</Link>

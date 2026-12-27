@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { spendAi } from '@/lib/ai-limit'
 
 const AMAZON_TAG = 'haircolorab22-22'
 const RAKUTEN_ID = '5253b9ed.08f9d938.5253b9ee.e71aefe8'
@@ -85,8 +86,12 @@ export async function POST(req: NextRequest) {
     if (typeof image !== 'string' || !image.startsWith('data:image/')) {
       return NextResponse.json({ error: '画像を読み込めませんでした。もう一度撮影してください。' }, { status: 400 })
     }
+    if (image.length > 4_000_000) return NextResponse.json({ error: '画像が大きすぎます。もう一度撮影してください。' }, { status: 400 })
     const base64Data = image.replace(/^data:image\/\w+;base64,/, '')
     const mediaType = image.match(/^data:(image\/\w+);base64,/)?.[1] || 'image/jpeg'
+
+    const limited = await spendAi(req)
+    if (limited) return limited
 
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',

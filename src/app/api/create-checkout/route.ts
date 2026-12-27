@@ -1,40 +1,36 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
 import { getSession } from '@/lib/session'
+import { getMembership } from '@/lib/membership'
+import { MEMBER_PRICE, MEMBER_PRICE_LABEL } from '@/lib/plan'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2025-01-27.acacia' })
 
 export async function POST(req: NextRequest) {
   try {
     const { plan } = await req.json()
+    if (plan !== 'standard') return NextResponse.json({ error: 'このプランの新しい受付は終了しました' }, { status: 400 })
 
-    const plans: Record<string, { price: number; name: string }> = {
-      standard: { price: 500, name: 'スタンダードプラン（月¥500）' },
-      premium: { price: 1500, name: 'プレミアムプラン（月¥1,500）' },
-      papa_mama: { price: 4500, name: 'パパママ応援プラン（6ヶ月¥4,500）' },
-    }
-
-    const selected = plans[plan]
-    if (!selected) return NextResponse.json({ error: 'Invalid plan' }, { status: 400 })
-
+    // 会員機能はLINEのIDにひも付くので、ログインなしでは決済に進ませない
     const sess = await getSession()
-    const lineUserId = sess?.uid ?? ''
-    const isSub = plan !== 'papa_mama'
+    if (!sess) return NextResponse.json({ error: 'LINEログインが必要です' }, { status: 401 })
+    const lineUserId = sess.uid
+    if ((await getMembership(lineUserId)).plan) return NextResponse.json({ error: 'すでに会員です。マイページをご確認ください。' }, { status: 409 })
 
     const session = await stripe.checkout.sessions.create({
       payment_method_types: ['card'],
       line_items: [{
         price_data: {
           currency: 'jpy',
-          product_data: { name: selected.name },
-          unit_amount: selected.price,
-          ...(isSub && { recurring: { interval: 'month' } }),
+          product_data: { name: `サッカーセレクション会員（${MEMBER_PRICE_LABEL}）` },
+          unit_amount: MEMBER_PRICE,
+          recurring: { interval: 'month' },
         },
         quantity: 1,
       }],
-      mode: isSub ? 'subscription' : 'payment',
+      mode: 'subscription',
       metadata: { line_user_id: lineUserId, plan },
-      ...(isSub && { subscription_data: { metadata: { line_user_id: lineUserId, plan } } }),
+      subscription_data: { metadata: { line_user_id: lineUserId, plan } },
       success_url: `${req.nextUrl.origin}/member/success?plan=${plan}&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${req.nextUrl.origin}/member`,
     })
