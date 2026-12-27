@@ -38,7 +38,7 @@ def main():
     # 台本は SalonRink 側（soccer-ig-reel）で Haiku が作って検品済み。ここでは受け取って描画するだけ。
     nx = http("GET", NEXT)
     if not nx.get("id"):
-        print("台本の待ちなし"); return
+        print("台本の待ちなし"); return False
     rid, sc = nx["id"], nx["script"]
     out = HERE / f"{rid}.mp4"
     src = HERE / f"{rid}.json"
@@ -52,11 +52,14 @@ def main():
            "status": "rendered", "video_url": f"{SB}/storage/v1/object/public/{BUCKET}/{path}"}
     http("POST", f"{SB}/rest/v1/ig_reels?on_conflict=id", row, sb_headers({"Prefer": "return=minimal,resolution=merge-duplicates"}))  # 作り直し（表紙の修正など）も rendered に戻す
     print(f"rendered {rid} {secs:.1f}s")
+    return True
 
 
 if __name__ == "__main__":
     try:
-        main()
+        for _ in range(3):  # 1日3本に対応: 待っている台本を最大3本まで続けて描画する
+            if not main():
+                break
     except Exception:
         import traceback
         tb = traceback.format_exc()
