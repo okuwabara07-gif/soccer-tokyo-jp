@@ -1,4 +1,5 @@
 "use client";
+import NextSteps from "@/components/NextSteps";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Header from "@/components/Header";
@@ -200,6 +201,7 @@ export default function MyPage() {
             <span style={{ background: "var(--kf-accent)", color: "#3a2e0a", padding: "10px 18px", borderRadius: 999, fontWeight: 800, fontSize: 14, whiteSpace: "nowrap" }}>¥500/月〜 ›</span>
           </span>
         </Link>
+        <NextSteps from="mypage" />
       </main>
       <SiteFooter />
       <BottomNav />

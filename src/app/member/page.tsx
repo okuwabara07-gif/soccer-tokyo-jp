@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import NextSteps from "@/components/NextSteps";
 import { useLineAuth } from "@/components/LineLogin";
 
 const PLANS = [
@@ -109,6 +110,7 @@ export default function MemberPage() {
               </button>
             </div>
           ))}
+          <NextSteps from="member" />
         </div>
       </div>
     </main>

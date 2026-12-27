@@ -1,4 +1,5 @@
 "use client";
+import NextSteps from "@/components/NextSteps";
 import { useEffect, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
 import Header from "@/components/Header";
@@ -152,6 +153,7 @@ export default function ReviewsPage() {
         )}
 
         <p style={{ fontSize: 12, color: "var(--kf-muted)", marginTop: 20 }}>※口コミは投稿者個人の感想です。不適切な内容は通報・削除の対象となります。</p>
+        <NextSteps from="reviews" />
       </main>
       <SiteFooter />
       <BottomNav />

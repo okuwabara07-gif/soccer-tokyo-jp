@@ -1,3 +1,4 @@
+import NextSteps from "@/components/NextSteps";
 import Link from "next/link";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
@@ -90,6 +91,7 @@ export default function BooksPage() {
             );
           })}
         </div>
+        <NextSteps from="books" />
       </main>
       <SiteFooter />
       <BottomNav />

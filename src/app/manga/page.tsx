@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import NextSteps from "@/components/NextSteps";
 import MangaCover from "@/components/MangaCover";
 import { useState } from "react";
 import { rakutenSearch } from "@/lib/shop-links";
@@ -160,7 +161,8 @@ export default function MangaPage() {
         <Link href="/matching" style={{ display: "block", padding: "12px", borderRadius: 12, background: "#4CAF50", color: "#fff", fontSize: 14, fontWeight: 700, textDecoration: "none", textAlign: "center" }}>無料でチームを探す →</Link>
       </div>
 
-      <p style={{ fontSize: 10, color: "#aaa", textAlign: "center", marginTop: 20 }}>※本ページはアフィリエイト広告を含みます。表紙画像・価格は楽天市場の情報です。</p>
+      <div style={{ margin: "0 16px" }}><NextSteps from="manga" /></div>
+      <p style={{ fontSize: 12, color: "#666", textAlign: "center", margin: "20px 16px 0" }}>※本ページはアフィリエイト広告を含みます。表紙画像・価格は楽天市場の情報です。Amazonのアソシエイトとして、AOKAE合同会社は適格販売により収入を得ています。</p>
     </main>
   );
 }

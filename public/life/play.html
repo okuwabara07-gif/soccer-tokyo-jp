@@ -1328,6 +1328,8 @@ function setRates(r){ RATES = r; }
     const member = `<div class="cta"><b>気になるクラブのセレクション締切を、LINEでお知らせします</b><p>会員になると、締切リマインド、お気に入りクラブの登録、足型・体格・栄養のAI診断が使えます。スタンダードは月500円から。</p><a class="btn btn-main" href="/member?${q}&from=life">会員プランを見る</a></div>`;
     const h = ref.height ? Math.round(ref.height) : null;
     const links = `<div class="links">
+      <a href="/life/oya?${q}"><b>次は、親の番。『東京U-12 親の1年』</b><i>›</i><span>お金、送迎、つぶれる土日祝。小6の1年を親の側から体験</span></a>
+      <a href="/goods?${q}"><b>今月そろえるサッカー用品</b><i>›</i><span>買う時期の目安と、ショップの価格比較</span></a>
       <a href="/body-check?${q}"><b>体格に合うポジションをAIで診断</b><i>›</i><span>${opt.kid&&h?`身長${h}cmの体格から、向いているポジションを提案`:"身長と体重から、向いているポジションを提案"}</span></a>
       <a href="/books/okane-toban-shinro?${q}"><b>本『入る前に知りたかった 少年サッカーのお金と当番と進路』</b><i>›</i><span>ゲームの親の負担は${yen(st.cost)}・当番${st.toban}回。実際の費用と当番の目安を1冊に</span></a>
     </div>`;

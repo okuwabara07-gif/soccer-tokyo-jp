@@ -95,6 +95,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/uranai`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/calendar`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
     { url: `${BASE}/life`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${BASE}/life/oya`, lastModified: now, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${BASE}/hikaku`, lastModified: now, changeFrequency: "weekly", priority: 0.5 },
     { url: `${BASE}/life/ikusei`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/life/stats`, changeFrequency: "weekly", priority: 0.4 },
     { url: `${BASE}/life/world`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },

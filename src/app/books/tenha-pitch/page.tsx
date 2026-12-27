@@ -1,3 +1,4 @@
+import NextSteps from "@/components/NextSteps";
 import Link from "next/link";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
@@ -158,6 +159,7 @@ export default function TenhaPitchPage() {
             本書はAOKAE合同会社が発行しています。当サイトはAmazonアソシエイト・プログラムに参加しており、リンク経由のご購入で紹介料を受け取る場合があります。
           </p>
         </section>
+        <NextSteps from="tenha" />
       </main>
       <SiteFooter />
       <BottomNav />

@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>東京U-12 親の1年｜お金と送迎と土日祝のシミュレーター | サッカーセレクション</title>
+<meta name="description" content="東京の少年サッカー、小6の1年を親の側から体験する無料シミュレーター。会費、用具、遠征、送迎、当番、つぶれる土日祝を選びながら学べます。">
+<link rel="canonical" href="https://soccer-selection.jp/life/oya">
+<meta property="og:type" content="website"><meta property="og:site_name" content="サッカーセレクション"><meta property="og:title" content="東京U-12 親の1年｜お金と送迎と土日祝のシミュレーター"><meta property="og:description" content="東京の少年サッカー、小6の1年を親の側から体験する無料シミュレーター。会費、用具、遠征、送迎、当番、つぶれる土日祝を選びながら学べます。"><meta property="og:url" content="https://soccer-selection.jp/life/oya"><meta property="og:image" content="https://soccer-selection.jp/life/oya-og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1912);--ink:light-dark(#1b1a17,#f6f1dc);--sub:light-dark(#5c584c,#b9b299);--line:light-dark(#d9d4c2,#474232);--card:light-dark(#fff8cf,#2a271b);--bib:#ffdf3d;--red:light-dark(#d4290f,#ff7657)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 "Zen Kaku Gothic New","Hiragino Sans",sans-serif;overflow-x:clip}
+.band{padding:24px max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1,h2,h3,p{margin:0}h1{font-weight:900;font-size:clamp(32px,7vw,50px);line-height:1.1}h2{font-weight:900;font-size:24px;line-height:1.3}
+button{font:inherit;color:inherit;cursor:pointer;min-height:48px;border-radius:10px}
+:focus-visible{outline:3px solid #1f6feb;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:var(--bib);color:#1b1a17}.top p{margin-top:8px;font-weight:700}.scroll{overflow-x:auto}.nv{display:flex;gap:18px;margin-top:8px}.nv a{flex:none;color:inherit;font-weight:700;padding:10px 0}
+.fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:16px}
+.fam button{background:none;border:2px solid #1b1a17;padding:10px 12px;text-align:left;line-height:1.45}
+.fam b{display:block;font-weight:900}.fam span{font-size:14px}.fam [aria-pressed=true]{background:#1b1a17;color:#fff}
+</style>
+<header class="band top"><div class="in"><p style="margin:0 0 10px;font-size:14px"><a href="/" style="color:inherit">サッカーセレクション</a>　<a href="/life" style="color:inherit">人生シミュレーター</a></p><h1>東京U-12 親の1年</h1><p>小6の4月から卒団まで。サッカーをするのは子ども、動くのはあなた。</p><nav class="scroll nv"><a href="#child">わが子を作る</a><a href="#gear">用具ノート</a><a href="#cost">6年の総額を当てる</a><a href="#voice">親の口コミ</a></nav><div class="fam" id="fam" role="group" aria-label="家庭を選ぶ"></div></div></header>
+<style>
+.play{display:grid;gap:24px}@media(min-width:900px){.play{grid-template-columns:1.25fr 1fr;align-items:start}}
+.scene{width:100%;display:block;border-radius:12px}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);margin:14px 0;border-block:2px solid var(--ink)}
+.nums div{padding:8px 4px}.nums span{font-size:13px;color:var(--sub);display:block}.nums b{font-weight:900;font-size:clamp(19px,5vw,27px);line-height:1.3}
+.mt{display:grid;gap:5px;font-size:14px;margin-bottom:18px}.mt div{display:grid;grid-template-columns:84px 1fr 30px;gap:8px;align-items:center}.mt i{display:block;height:9px;border-radius:5px;background:var(--line);overflow:hidden}.mt u{display:block;height:100%;background:var(--ink);transition:width .4s}
+.say{margin:12px 0;display:grid;gap:6px;justify-items:start}.say p{background:var(--card);border-radius:4px 14px 14px;padding:8px 12px;font-size:15px}.say small{color:var(--sub);font-size:13px;display:block}
+.ch{display:grid;gap:8px;margin-top:14px}.ch button{border:2px solid var(--ink);background:none;padding:10px 14px;text-align:left;font-weight:700}.ch button:hover{background:var(--card)}.ch .go{background:#1b1a17;color:#fff;border-color:#1b1a17;text-align:center}:root[data-theme=dark] .ch .go{background:var(--bib);color:#1b1a17}
+.fact{background:var(--card);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:15px}.fact b{color:var(--red);font-weight:900}
+.dl{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:10px;font-weight:700;font-size:15px}
+.back{border:0;background:none;text-decoration:underline;padding:0 4px;font-size:14px;color:var(--sub)}
+.yr{display:grid;gap:4px;margin-top:12px}.yr div{display:grid;grid-template-columns:38px 1fr;align-items:center;font-size:14px}.yr p{display:flex;gap:3px}.yr i{width:19px;height:19px;border-radius:4px;border:1.5px solid var(--line);flex:0 1 19px}.yr .u{background:var(--red);border-color:var(--red)}.yr .f{background:var(--line)}
+.nx{display:grid;gap:8px;margin-top:10px}.nx a{border:2px solid var(--ink);border-radius:10px;padding:10px 14px;color:inherit;text-decoration:none;font-size:15px}.nx b{display:block;font-weight:900;font-size:17px}
+.rc{background:#fff;color:#1b1a17;padding:22px 18px;border:1px solid #cfc9b5;font-size:15px}.rc h3{text-align:center;font-weight:900;font-size:24px;margin-bottom:12px}.rc div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed #b8b29f}.rc .sum{font-weight:900;font-size:22px;border-bottom:3px double #1b1a17}
+</style>
+<main class="band"><div class="in play"><section><svg class="scene" id="sc" viewBox="0 0 400 190" role="img"></svg><div class="nums" id="nums"></div><div class="mt" id="mt"></div><div id="ev" tabindex="-1" aria-live="polite"></div></section>
+<section><h2 id="yh"></h2><p style="font-size:14px;color:var(--sub);margin-top:4px">1マスが土日祝の1日。赤がサッカーで埋まった日、灰色が家で過ごせた日。</p><div class="yr" id="yr"></div></section></div></main>
+<style>
+.two{display:grid;gap:20px}@media(min-width:800px){.two{grid-template-columns:1.1fr 1fr;align-items:center}}
+.fd{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.fd label{font-size:14px;font-weight:700}.fd .w{grid-column:1/-1}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:44px;color:inherit;background:var(--bg);border:2px solid var(--ink);border-radius:8px;padding:6px 10px;display:block;margin-top:3px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--red)}input[type=checkbox]{width:24px;min-height:24px;margin:0;flex:none}
+.note{font-size:14px;color:var(--sub);margin-top:8px}.yel{background:var(--bib);color:#1b1a17}.yel .note{color:#1b1a17}
+.yel input,.yel select{border-color:#1b1a17;background:#fff;color:#1b1a17}.yel input[type=range]{background:none}
+.act{background:#1b1a17;color:#fff;border:0;padding:10px 18px;font-weight:700;width:100%;margin-top:12px}:root[data-theme=dark] .vo .act{background:var(--bib);color:#1b1a17}
+.br{height:26px;background:#fff;border-radius:6px;position:relative;margin:10px 0 4px}.br i{position:absolute;inset-block:0;background:#d4290f;border-radius:6px}.br u{position:absolute;inset-block:-5px;width:4px;background:#1b1a17}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.chips button{border:2px solid var(--ink);background:none;padding:4px 14px;min-height:44px}.chips [aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.vs{display:grid;gap:0;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));column-gap:28px}.vs article{border-top:2px solid var(--ink);padding:12px 0 18px}.vs small{color:var(--sub);font-size:14px}.vs p{margin:4px 0;overflow-wrap:anywhere}.vs button{border:2px solid var(--ink);background:none;padding:4px 14px;min-height:44px;margin-right:8px}.vs a{color:inherit}
+.err{color:var(--red);font-weight:700;min-height:1.6em}
+</style>
+<section class="band" id="child" style="background:var(--card)"><div class="in two"><div><h2>わが子を作る</h2><svg class="scene" id="gr" viewBox="0 0 400 236" role="img" style="margin-top:12px"></svg><p id="gt" style="font-weight:700;margin-top:8px"></p><p class="note">両親の身長から出した目安です。成長の時期には個人差があり、診断ではありません。</p></div>
+<div class="fd"><div><label for="k-s">お子さん</label><select id="k-s"><option value="b">男の子</option><option value="g">女の子</option></select></div><div><label for="k-n">背番号</label><input id="k-n" type="number" min="1" max="99" value="10"></div><div><label for="k-h">髪型</label><select id="k-h"><option value="0">短め</option><option value="1">マッシュ</option><option value="2">長め</option></select></div><div><label for="k-g">メガネ</label><select id="k-g"><option value="0">なし</option><option value="1">あり</option></select></div><div class="w"><label for="k-f">父の身長 <span id="k-fo"></span></label><input id="k-f" type="range" min="150" max="195" value="172"></div><div class="w"><label for="k-m">母の身長 <span id="k-mo"></span></label><input id="k-m" type="range" min="140" max="185" value="158"></div><p class="note w">顔写真は使いません。選んだ姿は、上のゲームにも出ます。</p></div></div></section>
+<style>.gl{margin-top:12px}.gl div{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.gl button{border:0;background:none;text-decoration:underline;font-size:14px}.nt{background:#1b1a17;color:#fff;border-radius:18px;padding:14px 16px;margin-top:14px}.nt small{color:#ffdf3d;font-weight:700;font-size:14px}.ask{padding-left:1.3em;margin:10px 0}.ask li{margin:5px 0}</style>
+<section class="band vo" id="gear"><div class="in two" style="align-items:start"><div><h2>わが子の用具ノート</h2><p class="note">記録は、この端末にだけ残ります。</p>
+<div class="fd" style="margin-top:12px"><div><label for="s-f">足の長さ（cm）</label><input id="s-f" type="number" inputmode="decimal" min="14" max="30" step="0.1" value="22.5"></div><div><label for="s-s">いまの靴（cm）</label><input id="s-s" type="number" inputmode="decimal" min="14" max="31" step="0.5" value="23"></div><div class="w"><label for="s-d">測った日</label><input id="s-d" type="date"></div></div>
+<div class="nt" aria-live="polite"><small>次に測る日</small><p id="s-n" style="font-weight:700"></p></div><div class="nt"><small>今月見直すもの（目安）</small><p id="s-b" style="font-weight:700"></p></div><p class="note"><a href="/foot-check">足型を診断する</a>　<a href="/shoes">スパイクを探す</a>　<a href="/hikaku">価格を比べる</a></p></div>
+<div><h2>買ったものを記録</h2><form id="gf" class="fd" style="margin-top:12px"><div><label for="g-k">品物</label><select id="g-k"><option>スパイク</option><option>トレシュー</option><option>ユニフォーム</option><option>練習着</option><option>上着</option><option>バッグ</option><option>すね当て</option><option>ボール</option></select></div><div><label for="g-p">値段（円）</label><input id="g-p" type="number" inputmode="numeric" min="1" max="200000"></div><p class="err w" id="g-e" aria-live="polite"></p><button class="act w" style="margin:0">記録する</button></form><div class="gl" id="gl"></div></div></div>
+<div class="in" style="margin-top:28px"><h2>入団の前に聞く5つ</h2><ol class="ask" id="ask"></ol><button class="act" id="ak" style="max-width:420px">質問文をコピー</button></div></section>
+<section class="band yel" id="cost"><div class="in two"><div><h2>小学校6年間で、いくらかかる？</h2><p style="margin-top:6px">先に予想してから、答えを見てください。</p><div class="fd" style="margin-top:12px"><div><label for="q-t">チーム</label><select id="q-t"><option value="0">少年団</option><option value="1">クラブチーム</option></select></div><div><label for="q-s">スクール</label><select id="q-s"><option value="0">通わない</option><option value="3">小4から通う</option></select></div><div class="w"><label for="q-g">あなたの予想 <span id="q-o"></span></label><input id="q-g" type="range" min="10" max="300" step="5" value="40"></div></div><button class="act" id="q-b">答えを見る</button></div><div id="q-r" aria-live="polite"><p style="font-size:clamp(38px,11vw,64px);font-weight:900;line-height:1.1">？万円</p></div></div></section>
+<section class="band vo" id="voice"><div class="in"><h2>親の口コミ</h2><p class="note">公開されている体験談の要約です。原文は各リンク先で読めます。東京以外や、ほかの競技の話も含みます。</p><div class="chips" id="vf" role="group" aria-label="種類で絞る"></div><div class="vs" id="vl"></div>
+<h2 style="margin-top:26px">あなたの経験を書く</h2><p style="margin-top:6px">チーム選びの参考になる声を、匿名で投稿できます。</p><a class="act" style="display:block;text-align:center;border-radius:10px;text-decoration:none;max-width:420px" href="/reviews">口コミを読む・書く</a></div></section>
+<style>.src{background:var(--card);font-size:14px}.src a{color:inherit}.src ul{padding-left:1.2em;margin:8px 0 16px}</style>
+<footer class="band src"><div class="in"><h2>どこまでが本当の数字？</h2>
+<p style="margin-top:8px">公開情報をもとにした数字（2026年12月に確認）</p><ul>
+<li>会費の例：<a href="https://futsal-future.com/category/school/tokyo/">都内の少年団 月3,000円</a>／<a href="http://www5e.biglobe.ne.jp/~aliante/tkfc_u12/u12_about.html">東久留米のクラブ 週3回 月10,900円・年12,000円</a>／<a href="https://www.fc-proud.com/u12">北区のクラブ 月12,000円・年20,000円（税別）</a></li>
+<li>リーグ期間：<a href="https://www.jfa-tokyofa-u12.online/blank-28">2026年度は前期4/4〜6/28、後期9/5〜12/27</a></li>
+<li>遠征費：<a href="https://www.fourwinds-fc.net/blank-1">1泊12,000円、2泊24,000円の例</a></li>
+<li>中学クラブの初期費用：<a href="https://xn--rls719fbkl.jp/articles/cost_of_club.html">入会費30,000円と用具60,000円の例</a></li>
+<li>用具：<a href="https://basara-hyogo.com/wp-content/uploads/FP-3.pdf">U-12の公式戦用2色で29,800円の例（兵庫）</a>／<a href="https://soccer-training.uh-oh.jp/cost/">靴や小物も含む初期費用78,000円の例</a>／<a href="https://note.com/soccercoachsy/n/n730f8d6035a3">小学生のスパイクは5,000〜8,000円という指導者の目安</a>／<a href="http://www.sakaiku.jp/data/enquete/2012/002269.html">年2〜3足以上の買い替えが多いという保護者アンケート（2012年）</a></li><li>足を測る間隔：<a href="https://www.descente.co.jp/media/sports/soccer/19700/">2〜3か月に1回という用具メーカーの案内</a></li><li>車出しの実費：<a href="https://financial-field.com/living/entry-517022">ガソリン・有料道路・駐車料金は請求できるという解説</a></li></ul>
+<ul><li>6年間の総額：<a href="https://pitch-navi.com/articles/soccer-cost">少年団 年5〜10万円、クラブ 年15〜30万円</a>と<a href="https://hs19892020.xsrv.jp/shonen-soccer-hogosha-6043">スクール 年6〜18万円</a>という個人サイトの目安から計算</li><li>身長の計算式：<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4004886/">日本人の目標身長に関する論文</a>など。途中の年齢の伸び方は概算</li></ul><p>このゲームのために決めた仮の数字と場面：保険料、1日の交通費、移動時間、埋まる日数、受験料、用具の組み合わせごとの金額、気力などの増減、会話。実在のチームや人物の話ではありません。</p><p style="margin-top:14px"><a href="/company">運営者情報</a>　<a href="/privacy">プライバシーポリシー</a>　<a href="/contact">お問合せ</a></p><p style="margin-top:8px">© 2026 AOKAE合同会社　リンク先のページには広告を含むものがあります。</p></div></footer>
+<script>window.lifeLog=function(e,d){try{var u=(location.search.match(/utm_source=([^&]+)/)||[])[1]||"";fetch("/api/life/log",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(Object.assign({e:e,m:"oya",ref:document.referrer||"",utm:decodeURIComponent(u)},d||{})),keepalive:true}).catch(function(){})}catch(_){}};lifeLog("view");</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),yen=n=>n.toLocaleString('ja-JP')+'円';
+const F=[
+{n:'少年団・車なし',d:'月3,000円。当番多め、移動は電車',fee:3000,yr:0,day:1200,h:2,base:4,car:0,e:-3},
+{n:'街クラブ・車あり',d:'月10,900円。車出しが回ってくる',fee:10900,yr:12000,day:1800,h:2.5,base:5,car:1,e:-3},
+{n:'強豪クラブ・きょうだいあり',d:'月13,200円。毎週遠征、下の子は小2',fee:13200,yr:22000,day:3000,h:4,base:6,car:1,e:-5}];
+const G=[
+{t:'公式ユニフォームがない。「青いのを各自で」と言われた',l:[['チーム連絡','市販の青で大丈夫です。背番号は、あとで各自でお願いします'],['あなたの心の声','青って、どの青？ よその家は何を買うんだろう']],p:5000,c:[
+['全部、新品でそろえる',18000,'上下、ソックス、すね当て、番号の圧着。初日、青は5種類あった。'],['先に、ほかの家に写真を見せてもらう',9000,'同じ品番でそろえる流れができた。買い直しもなくて済んだ。'],['おさがりを聞いてみる',3000,'卒団した家から、袋いっぱいに届いた。番号だけ貼り替えた。']],
+f:'指定がないのは、安い反面、買い直しが起きやすいもの。色・品番・番号の入れ方を、買う前に確かめます。'},
+{t:'入団の日、注文書を渡された。もう全部に丸が付いている',l:[['チーム連絡','ユニフォーム2色、練習着、移動着、上着、バッグです。今週中に'],['あなたの心の声','月謝のことしか、聞いてなかった…']],p:7000,c:[
+['言われたとおり一式を注文する',57800,'届いた箱は3つ。バッグは、家にあるものとほとんど同じ大きさだった。'],['必須と自由を聞いて、必須だけ頼む',29800,'「上着とバッグは自由ですよ」。聞くまで、だれも知らなかった。'],['中古やおさがりを使えるか聞く',15000,'去年の型も使えると分かり、上着と練習着をゆずってもらった。']],
+f:'注文書には「必須」と「自由」が混ざることがあります。必須の品、合計額、次に型が変わる年の3つを聞きます。'},
+{t:'移籍した。前のチームの一式は、もう使えない',l:[['チーム連絡','新しい型に変わるので、全員買い直しです'],['下の子','それ、ぼくのになるの？']],p:9000,c:[
+['新チームの一式をすべて買う',68000,'まだきれいな前のユニフォームを、たたんで箱にしまった。'],['必須だけ買い、寒くなったら足す',42000,'秋に上着を追加。まとめて払うより、気持ちは楽だった。'],['分割と、型が変わる時期を相談する',42000,'支払いは2回に。次の型変更は3年後と分かった。']],
+f:'移籍や型の変更があると、一式を買い直すことになります。背が伸びる時期と重なれば、サイズ替えも加わります。'}],SH=[0,5,9];
+const M=[4,5,6,7,8,9,10,11,12,1,2,3];
+const HOL=['4-29','5-4','5-5','5-6','7-20','8-11','9-21','9-22','9-23','10-12','11-3','11-23','1-1','1-11','2-11','2-23','3-22'];
+const DAYS=M.map(m=>{const y=m>3?2026:2027,a=[];for(let d=1;d<=new Date(y,m,0).getDate();d++){const w=new Date(y,m-1,d).getDay();if(!w||w==6||HOL.includes(m+'-'+d))a.push(d)}return a});
+const ADJ=[0,1,0,0,-1,0,0,1,-1,-1,-1,-1];
+/* 選択の効果: [円, 埋まる日, 移動時間, 気力, 家族, 子の好き] */
+const E=[
+{t:'役決めの保護者会で、誰も手を挙げない',s:'20:10',k:'#5d5a78',l:[['コーチ','学年代表が決まらないと、チームが動けません…'],['ほかの保護者','（沈黙、12分）']],c:[
+['学年代表を引き受ける',[0,1,0,-14,-6,2],'拍手が起きた。翌日から、LINEの通知が1日40件になった。'],
+['審判の資格を取ると申し出る',[4000,2,3,-8,-3,3],'土曜に講習。笛を吹く側になり、わが子の試合を見られない日が増えた。'],
+['仕事の事情を話して断る',[0,0,0,-6,0,0],'うなずく人もいれば、目をそらす人もいた。帰り道が長い。']],
+f:'役の重さは、入る前には見えにくいもの。体験のとき「当番・役員・審判は年に何回？」と聞くのが一番確実です。',b:0},
+{t:'ゴールデンウィーク、2泊の遠征が入った',s:'5:30',k:'#f3b38b',l:[['チーム連絡','2泊3日、24,000円です。出欠は明日まで'],['祖母','連休は、みんなで来るんでしょう？']],c:[
+['遠征に行かせ、親も付いていく',[58000,3,9,-8,-10,8],'親の宿と食事で、出費は子どもの分より多かった。祖母には電話で謝った。'],
+['子どもだけ参加させる',[24000,0,2,2,-3,7],'迎えに行くと、洗濯物が3日分。少し背が伸びて見えた。'],
+['今回は帰省を選ぶ',[0,-2,0,4,10,-6],'帰省先でも、壁に向かって蹴っていた。連休明け、先発の顔ぶれが変わっていた。']],
+f:'遠征費として集まるのは子どもの分。親が付いていくと、宿・食事・交通費が別にかかります。',b:1},
+{t:'朝6時10分、雨。まだ中止の連絡が来ない',s:'6:10',k:'#8f9aa3',r:1,l:[['チーム連絡','6:30に判断します。準備はしておいてください'],['チーム連絡','（6:41）中止です。明日に振り替えます']],c:[
+['明日の予定を取り消して連れて行く',[2000,1,3,-10,-9,4],'歯医者も、友人との約束も取り消した。日曜の夜、洗濯機を2回まわした。'],
+['夫婦で分担を決め直す',[0,1,2,-3,5,3],'「連絡係と運転は、月ごとに交代」。冷蔵庫に表を貼った。'],
+['ほかの家に送迎をお願いする',[1000,0,0,-5,2,1],'お礼のお菓子を選びながら、借りを数えている自分に気づく。']],
+f:'前期リーグは6月28日まで。雨で流れた試合は、残り少ない週末に押しこまれます。',b:0},
+{t:'車を出した。シートは砂だらけ、手元に500円',nt:'「いつも乗せてもらってるよね」と言われた',s:'17:40',k:'#f0a35f',l:[['ほかの保護者','ガソリン代、1人100円でいいよね？'],['あなたの心の声','高速と駐車場で、もう3,000円出てる…']],nl:[['ほかの保護者','車がないお家は、お茶の当番を多めでいいよね？'],['あなたの心の声','乗せてもらう側は、何も言えない…']],c:[
+['実費をみんなで割る決まりを提案する',[0,0,0,-7,3,1],'最初の一言は怖かった。でも「助かった」と3人から個別に連絡が来た。'],
+['波風を立てず、黙って引き受ける',[9000,1,3,-13,-4,0],'次の週も、その次の週も、同じ人が動いた。'],
+['次から電車での引率を提案する',[1500,0,4,-4,0,3],'乗り換え2回、荷物と小学生12人。車内で謝った回数は6回。']],
+f:'ガソリン代、有料道路、駐車料金は実費として分けられます。もうけが出る受け取り方は避け、保険の内容も確認を。',b:0},
+{t:'合宿。気温35度、氷の当番が回ってきた',s:'12:00',k:'#ffd27a',l:[['チーム連絡','各家庭で氷をお願いします。日陰はありません'],['あなたの職場','お盆明け、早めに出られますか？']],c:[
+['有給を取って、氷と見守りに入る',[31000,2,5,-12,-5,5],'氷を14キロ運んだ。腕に、クーラーボックスの跡が残った。'],
+['合宿は任せ、残りの休みは家族で使う',[24000,-1,1,5,9,4],'プールで、サッカーの話を一度もしない日があった。'],
+['暑さを理由に参加を見送る',[0,-2,0,6,5,-4],'本人は不満そう。写真が届くたび、二人で黙って見た。']],
+f:'暑さで迷ったら、休ませてかまいません。水分・日陰・中止の基準を、出発前にチームへ聞いておきます。',b:0},
+{t:'片道90分。出番は、最後の5分だけ',s:'15:20',k:'#e9a184',l:[['子ども','……'],['あなたの心の声','朝5時に起きて、5分か']],c:[
+['「何か食べて帰ろうか」とだけ言う',[2400,0,0,-3,4,10],'ラーメンを食べ終わるころ、自分から話し始めた。'],
+['コーチに出場時間を聞きに行く',[0,0,0,-9,-2,-5],'「公平に見ています」。子どもが、少し離れて待っていた。'],
+['「もっと走らないと」と伝える',[0,0,0,-6,-5,-13],'返事はなかった。家まで、カーナビだけがしゃべっていた。']],
+f:'出番が少ない日ほど、帰り道の一言が残ります。評価より先に、おなかと体調を。',b:1},
+{t:'タッチラインの外で、親どうしがもめている',s:'10:30',k:'#a9cbe0',l:[['ある保護者','うちの子にパスが来ないの、わざとじゃない？'],['別の保護者','ねえ、どう思う？']],c:[
+['その場を離れ、反対側で見る',[0,0,0,3,1,3],'静かだった。わが子の声が、初めてはっきり聞こえた。'],
+['間に入って話を聞く',[0,0,0,-14,-4,0],'夜11時まで通話。翌週、両方から少し距離を置かれた。'],
+['同意して聞き役になる',[0,0,0,-9,-3,-6],'後ろに、その子が立っていた。']],
+f:'うわさ話は、子どもに一番早く届きます。返事に困ったら「子どもに任せてるんです」で離れて大丈夫。',b:3},
+{t:'中学のチーム選び。平日の夜も埋まり始める',s:'19:00',k:'#4c5578',l:[['子ども','ここ、受けてみたい'],['あなたの心の声','平日19時、片道50分。仕事は…']],c:[
+['4チーム受ける',[14000,2,14,-13,-6,3],'申込み、写真、健康チェック表。同じ書類を4回書いた。'],
+['2チームに絞り、練習を見てから決める',[7000,1,7,-5,2,7],'決め手は設備ではなく、帰りぎわの選手の顔だった。'],
+['中学の部活も候補に入れる',[2000,1,3,0,5,1],'「続けられること」が、条件の一番上に来た。']],
+f:'受ける前に、通う時間・3年間の費用・平日の帰宅時刻を並べます。締切はチームごとにばらばらです。',b:0},
+{t:'冬の公式戦と、下の子の発表会が重なった',nt2:1,s:'7:00',k:'#c9d5df',l:[['家族','今年は、二人とも来てくれるんだよね？'],['チーム連絡','最終節、全員集合でお願いします']],c:[
+['二手に分かれる',[3000,0,2,-5,3,3],'撮った動画を、夜に見せ合った。全員そろう日は、来月に決めた。'],
+['サッカーに家族全員で行く',[4500,1,3,-3,-12,5],'勝った。帰りの車で、一人だけ窓の外を見ていた。'],
+['今回は家族の予定を優先する',[0,-1,0,2,12,-3],'欠席の連絡を打つのに20分。返事は「了解です」の一言だった。']],
+f:'後期リーグの最終日は12月27日。年末まで週末は空きません。年間予定が出た日に、家族の日を先に書きこみます。',b:1},
+{t:'合格の連絡。手続きの期限は1週間後',s:'21:15',k:'#393d5c',l:[['クラブ','入会費30,000円、用具一式60,000円です'],['あなたの心の声','制服と自転車も、同じ月か']],c:[
+['すぐに手続きする',[90000,0,0,-6,-3,8],'振込を終えた夜、本人はもう新しい靴下をはいていた。'],
+['3年間の総額を計算してから決める',[90000,0,0,-2,6,6],'会費、遠征、交通費。紙に書いて、初めて子どもにも見せた。'],
+['部活に決め、浮いた分を残す',[10000,0,0,3,5,-1],'「高校でまた考える」。本人の言葉だった。']],
+f:'中学のクラブは、最初に9万円ほどかかる例があります。入学準備と同じ時期に重なります。',b:0},
+{t:'卒団式の準備。「記念品、どうする？」が150件',s:'23:30',k:'#2f3350',l:[['ほかの保護者','アルバムと、動画と、花束と、コーチへの贈り物と…'],['ほかの保護者','予算、1家庭いくらまで？']],c:[
+['動画づくりを引き受ける',[6000,1,0,-11,-3,5],'6年分の写真を見た。小1の顔を、少し忘れていた。'],
+['上限を5,000円にしようと提案する',[5000,0,0,-3,2,1],'「言ってくれてよかった」。通知は、その夜に止まった。'],
+['決まったことに従う',[13000,0,0,-2,-1,1],'気づけば、花束が2種類になっていた。']],
+f:'卒団の費用は、年会費と別に集まることがあります。先に上限だけ決めると、もめにくくなります。',b:0},
+{t:'最後の試合。来週から、土日が空く',s:'16:50',k:'#f5a673',l:[['子ども','送り迎え、ありがとう'],['あなたの心の声','来週の土曜、何をすればいいんだろう']],c:[
+['「見られて楽しかった」と伝える',[0,0,0,10,6,8],'返事の代わりに、荷物を自分で車から降ろした。'],
+['家族で、いつもの店に寄る',[8000,0,0,6,10,5],'負けた日も勝った日も来た店。今日は、頼む量が増えていた。'],
+['だまって、写真を1枚撮る',[0,0,0,8,4,6],'逆光で、顔はよく見えない。それでも消せない1枚になった。']],
+f:'小学生の週末は、戻ってきません。大変だったことと、よかったことは、同じ日の中にあります。',b:3}];
+const BK=[['入る前に知りたかった 少年サッカーのお金と当番と進路','入団から中学の進路まで、親の疑問100に答える本です。','/books/okane-toban-shinro'],['9歳から始める 親子サッカーノート','親子で書いて話すための、書きこみ式ノートです。','/books/oyako-soccer-note'],0,['天はピッチの上に人を造らず','伸びる子と親の心得を考える本です。','/books/tenha-pitch']];
+let S={f:1,log:[],res:false};
+try{const o=JSON.parse(localStorage.getItem('oya-u12')||'null');if(o&&F[o.f]&&Array.isArray(o.log)&&o.log.length<13&&o.log.every(c=>c>=0&&c<3))S=o}catch(e){}
+function calc(){const f=F[S.f],t={y:0,d:0,h:0,e:75,a:75,k:75,fee:0,go:0,ev:0,used:[]};
+const gr=G[S.f];t.gear=S.g==null?(S.log.length?gr.c[1][1]:0):gr.c[S.g][1];t.y=t.gear;S.log.forEach((c,i)=>{if(SH.includes(i)){t.gear+=gr.p;t.y+=gr.p}const x=E[i].c[c][1],u=Math.max(0,Math.min(DAYS[i].length,f.base+ADJ[i]+x[1])),fee=f.fee+(i?0:f.yr+1000),go=u*f.day;
+t.used.push(u);t.d+=u;t.h+=u*f.h+x[2];t.fee+=fee;t.go+=go;t.ev+=x[0];t.y+=fee+go+x[0];
+const q=v=>Math.max(5,Math.min(100,v));t.e=q(t.e+x[3]*.8+f.e+2);t.a=q(t.a+x[4]-(u>7?3:0));t.k=q(t.k+x[5])});return t}
+const KD=()=>({h:+$('k-h').value,g:+$('k-g').value,n:Math.max(1,Math.min(99,Math.round(+$('k-n').value)||10))});
+const kid=(x,y,s)=>{const k=KD();return (k.h==2?`<rect x="${x-10.5*s}" y="${y-68*s}" width="${21*s}" height="${23*s}" rx="${6*s}" fill="#2b2622"/>`:'')+man(x,y,s,'#ffdf3d')+(k.h==1?`<path transform="translate(${x} ${y}) scale(${s})" d="M-10.5-60q-1-15 10.5-15t10.5 15q-10-4-21 0" fill="#2b2622"/>`:'')+`<g transform="translate(${x} ${y}) scale(${s})"><circle cx="-3.5" cy="-59" r="1.1"/><circle cx="3.5" cy="-59" r="1.1"/>${k.g?'<g fill="none" stroke="#1f4f9e" stroke-width="1.1"><circle cx="-3.8" cy="-59" r="3.1"/><circle cx="3.8" cy="-59" r="3.1"/></g>':''}<text y="-33" text-anchor="middle" font-size="12" font-weight="900" fill="#1b1a17">${k.n}</text></g>`};
+const man=(x,y,s,c,h='#2b2622')=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="1" rx="15" ry="3" fill="#0003"/><path d="M-6-24h5v24h-6zM1-24h5l1 24h-6z" fill="#34323a"/><path d="M-10-50q10-6 20 0l1 28h-22z" fill="${c}"/><path d="M4-52q5 0 6 2l1 28h-6z" fill="#0002"/><circle cy="-62" r="9.5" fill="#f1c6a4"/><path d="M-10-62q0-12 10-12t10 12q-5-6-10-6t-10 6" fill="${h}"/></g>`;
+function scene(i){const pre=S.g==null&&!S.log.length||S.gr,e=pre?{s:'18:30',k:'#e8957a'}:E[i],car=F[S.f].car,n=/^(19|2)/.test(e.s);let b='';for(let j=0;j<11;j++){const h=24+(j*37%46);b+=`<rect x="${j*38-6}" y="${118-h}" width="34" height="${h}" fill="${n?'#22253d':'#6e7488'}" opacity=".55"/>`;for(let w=0;w<3;w++)b+=`<rect x="${j*38+2+w*9}" y="${126-h}" width="4" height="5" fill="${n||(j+w)%3==0?'#ffe27a':'#ffffff55'}"/>`}
+const v=car?`<g transform="translate(212 104)"><ellipse cx="70" cy="60" rx="78" ry="6" fill="#0003"/><path d="M0 34Q2 24 14 22L32 4Q36 0 46 0H122Q134 0 136 12L140 54H0Z" fill="#f4f4f0"/><path d="M0 40H140L140 54H0Z" fill="#c9c9c2"/><path d="M24 22L37 8H64V22ZM70 8H98V22H70ZM104 8H122Q127 8 128 22H104Z" fill="#41506a"/><circle cx="32" cy="54" r="12" fill="#26262a"/><circle cx="32" cy="54" r="5" fill="#a9a9a9"/><circle cx="110" cy="54" r="12" fill="#26262a"/><circle cx="110" cy="54" r="5" fill="#a9a9a9"/><path d="M0 34h8v7H0z" fill="#ffdf3d"/></g>`:`<g transform="translate(196 84)"><rect width="230" height="66" rx="8" fill="#e9ebe8"/><rect y="42" width="230" height="8" fill="#2d8a5f"/><g fill="#41506a"><rect x="14" y="12" width="34" height="24" rx="3"/><rect x="102" y="12" width="34" height="24" rx="3"/><rect x="190" y="12" width="34" height="24" rx="3"/></g><g fill="#cfd3d0" stroke="#9da29f"><rect x="58" y="8" width="18" height="56"/><rect x="77" y="8" width="18" height="56"/></g></g>`;
+let r='';if(e.r)for(let j=0;j<46;j++){const x=j*53%400,y=j*31%170;r+=`<path d="M${x} ${y}l-4 13" stroke="#ffffffaa" stroke-width="1.5"/>`}
+$('sc').innerHTML=`<defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${e.k}"/><stop offset="1" stop-color="${n?'#7a6f8e':'#fdeccb'}"/></linearGradient></defs><rect width="400" height="190" fill="url(#g)"/>${n||e.r?'':'<circle cx="318" cy="52" r="19" fill="#fff6d6"/>'}${b}<rect y="116" width="400" height="74" fill="${n?'#3c3a45':'#8a8378'}"/><path d="M0 172H400" stroke="#fff8" stroke-width="3" stroke-dasharray="26 18"/>${v}${man(92,172,1.35,'#4a5f86')}${kid(146,174,1)}<circle cx="172" cy="168" r="6.5" fill="#fff" stroke="#333"/><path d="M60 150h20v20H60z" fill="#d4290f"/><path d="M58 146h24v6H58z" fill="#fff"/>${r}<rect x="12" y="12" width="104" height="34" rx="6" fill="#1b1a17"/><text x="64" y="35" text-anchor="middle" font-size="17" font-weight="900" fill="#ffdf3d">${pre?3:M[i]}月 ${e.s}</text>`;
+$('sc').setAttribute('aria-label',`${pre?3:M[i]}月${e.s}、${car?'車':'電車'}の前に立つ親と子ども`)}
+const sg=(n,u)=>(n>0?'+':'')+n.toLocaleString('ja-JP')+u;
+function draw(focus){const f=F[S.f],t=calc(),end=S.log.length==12&&!S.res,i=S.res||end?S.log.length-1:S.log.length,e=E[i],nc=!f.car&&i==3;
+$('fam').innerHTML=F.map((x,j)=>`<button data-f="${j}" aria-pressed="${j==S.f}"><b>${x.n}</b><span>${x.d}</span></button>`).join('');
+scene(i);const all=DAYS.reduce((a,b)=>a+b.length,0);
+$('nums').innerHTML=[['使ったお金',yen(t.y)],['つぶれた土日祝',t.d+'日'],['送迎・移動',Math.round(t.h)+'時間']].map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+$('mt').innerHTML=[['親の気力',t.e],['家族の仲',t.a],['子の「好き」',t.k]].map(x=>`<div><span>${x[0]}</span><i><u style="width:${x[1]}%"></u></i><span>${Math.round(x[1])}</span></div>`).join('');
+$('yh').textContent=S.log.length?`1年の土日祝${all}日のうち、${t.d}日がサッカー`:`1年の土日祝は${all}日。何日残る？`;
+$('yr').innerHTML=DAYS.map((d,m)=>`<div><span>${M[m]}月</span><p>${d.map((_,j)=>`<i class="${m<t.used.length?(j<t.used[m]?'u':'f'):''}"></i>`).join('')}</p></div>`).join('');
+const back=S.log.length||S.g!=null?'<button class="back" id="bk">ひとつ戻る</button>':'';let h;
+const g=G[S.f];if(S.g==null&&!S.log.length)h=`<h2>${g.t}</h2><div class="say">${g.l.map(m=>`<div><small>${m[0]}</small><p>${m[1]}</p></div>`).join('')}</div><div class="ch">${g.c.map((c,j)=>`<button data-g="${j}">${c[0]}</button>`).join('')}</div>`;
+else if(S.gr){const c=g.c[S.g];h=`<p style="font-weight:700;color:var(--sub);font-size:15px">選んだこと：${c[0]}</p><p style="font-size:18px;font-weight:700;margin-top:6px">${c[2]}</p><div class="dl"><span>用具代 +${yen(c[1])}</span></div><p class="fact"><b>親が知っておくこと</b><br>${g.f}</p><div class="ch"><button class="go" id="g0">4月へ</button></div><button class="back" id="bk">ひとつ戻る</button>`}
+else if(end){const lo=t.k<=t.a?1:t.y>300000?0:3,b=BK[lo],nm=t.k>=85?'「好き」を守った親':t.a>=80?'家族ごと支えた親':t.e>=70?'自分も大事にした親':'最後まで走りきった親';
+h=`<h2>あなたは、${nm}でした</h2><div class="rc" style="margin-top:14px"><h3>領収書</h3><div><span>会費・年会費・保険</span><span>${yen(t.fee)}</span></div><div><span>ユニフォーム・スパイク</span><span>${yen(t.gear)}</span></div><div><span>送迎・試合の日の交通費</span><span>${yen(t.go)}</span></div><div><span>遠征・当番・進路など</span><span>${yen(t.ev)}</span></div><div class="sum"><span>合計</span><span>${yen(t.y)}</span></div><div><span>土日祝</span><span>${t.d}日 / ${all}日</span></div><div><span>送迎・移動</span><span>${Math.round(t.h)}時間</span></div><div><span>早起き、洗濯、気づかい</span><span>値段なし</span></div><p style="margin-top:14px">但し、小学生最後の1年として</p></div><p class="fact"><b>今のあなたに1冊</b><br>『${b[0]}』${b[1]}<br><small>当サイトの運営元が出している本です。</small><br><a href="${b[2]}" style="color:inherit">本を見る</a></p><h2 style="margin-top:22px">あなたの1年を、軽くするには</h2><div class="nx"><a href="/hikaku"><b>用具代を見直す</b>この1年で${yen(t.gear)}。次に買う前に、価格を比べる</a><a href="/member"><b>締切の見落としを防ぐ</b>セレクションの締切をLINEで受け取る。月500円から</a><a href="/selection?pref=東京都"><b>次のチームを探す</b>東京のセレクション情報を見る</a><a href="/life"><b>今度は、子どもの番</b>子どもの側から、70歳までの人生を体験する</a></div><p style="display:none"></p><div class="ch"><button id="cp">結果の文をコピー</button><button class="go" id="re">別の家庭でもう1年</button></div>${back}`}
+else if(S.res){const c=e.c[S.log[i]],x=c[1];h=`<p style="font-weight:700;color:var(--sub);font-size:15px">選んだこと：${c[0]}</p><p style="font-size:18px;font-weight:700;margin-top:6px">${c[2]}</p><div class="dl">${[x[0]&&sg(x[0],'円'),x[1]&&'休日 '+sg(-x[1],'日'),x[2]&&'移動 '+sg(x[2],'時間')].filter(Boolean).map(v=>`<span>${v}</span>`).join('')}</div><p style="font-size:14px;color:var(--sub);margin-top:4px">ほかに今月の会費と、${t.used[i]}日分の交通費がかかりました。${SH.includes(i)?`靴も小さくなり、買い替えに${yen(G[S.f].p)}。`:''}</p><p class="fact"><b>親が知っておくこと</b><br>${e.f}</p><div class="ch"><button class="go" id="nx">${i<11?M[i+1]+'月へ':'1年の領収書を見る'}</button></div>${back}`}
+else h=`<h2>${nc?e.nt:e.nt2&&S.f<2?'冬の公式戦と、家族の予定が重なった':e.t}</h2><div class="say">${(nc?e.nl:e.l).map(m=>`<div><small>${m[0]}</small><p>${m[1]}</p></div>`).join('')}</div><div class="ch">${e.c.map((c,j)=>`<button data-c="${j}">${nc&&j==1?'波風を立てず、当番を多めに引き受ける':c[0]}</button>`).join('')}</div>${back}`;
+$('ev').innerHTML=h;if(focus){$('ev').focus({preventScroll:true});$('sc').scrollIntoView({block:'start'})}
+try{localStorage.setItem('oya-u12',JSON.stringify(S))}catch(e){}}
+document.addEventListener('click',v=>{const b=v.target.closest('button');if(!b)return;
+if(b.dataset.f){S={f:+b.dataset.f,log:[],res:false};draw()}
+else if(b.dataset.c){S.log.push(+b.dataset.c);S.res=true;draw(1)}
+else if(b.id=='nx'){if(S.log.length==12)lifeLog('end',{r:'family'+S.f});S.res=false;draw(1)}
+else if(b.dataset.g){lifeLog('start',{r:'family'+S.f});S.g=+b.dataset.g;S.gr=true;draw(1)}
+else if(b.id=='g0'){S.gr=false;draw(1)}
+else if(b.id=='bk'){if(S.log.length){S.log.pop();S.res=false}else{S.g=null;S.gr=false}draw(1)}
+else if(b.id=='re'){S={f:(S.f+1)%3,log:[],res:false};draw(1)}
+else if(b.id=='cp'){const t=calc();navigator.clipboard.writeText(`東京U-12 親の1年：お金${yen(t.y)}、土日祝${t.d}日、送迎${Math.round(t.h)}時間。値段のつかない1年でした。 https://soccer-selection.jp/life/oya`).then(()=>b.textContent='コピーしました',()=>b.textContent='コピーできませんでした')}});
+const FR={b:[.81,.9,.988,1],g:[.888,.962,.996,1]};
+function grow(){const s=$('k-s').value,f=+$('k-f').value,m=+$('k-m').value,t=(f+m+(s=='b'?13:-13))/2,w=s=='b'?9:8;$('k-fo').textContent=f+'cm';$('k-mo').textContent=m+'cm';
+$('gr').innerHTML='<rect width="400" height="236" fill="#bfe0ee"/><path d="M0 186H400V236H0z" fill="#b98a56"/><path d="M0 206H400" stroke="#fff" stroke-width="3"/>'+[10,12,15,18].map((a,i)=>{const h=t*FR[s][i],x=52+i*99;return kid(x,206,h*.95/75)+`<text x="${x}" y="227" text-anchor="middle" font-size="14" font-weight="900" fill="#1b1a17">${a}歳 ${Math.round(h)}cm</text>`}).join('');
+$('gr').setAttribute('aria-label','10歳から18歳までの身長の目安');$('gt').textContent=`大人になったときの目安は ${Math.round(t-w)}〜${Math.round(t+w)}cm`;
+scene(S.res||S.log.length==12?S.log.length-1:S.log.length)}
+['k-s','k-n','k-h','k-g','k-f','k-m'].forEach(i=>$(i).addEventListener('input',grow));
+const qo=()=>$('q-o').textContent=$('q-g').value+'万円';$('q-g').oninput=qo;qo();
+$('q-b').onclick=()=>{const c=+$('q-t').value,y=+$('q-s').value,g=+$('q-g').value,lo=(c?90:30)+6*y,hi=(c?180:60)+18*y;
+$('q-r').innerHTML=`<p style="font-size:clamp(34px,10vw,60px);font-weight:900;line-height:1.1">${lo}〜${hi}万円</p><div class="br"><i style="left:${lo/3}%;width:${(hi-lo)/3}%"></i><u style="left:calc(${g/3}% - 2px)"></u></div><p style="font-size:14px">赤が目安、黒い線があなたの予想（右端は300万円）</p><p style="font-weight:700;margin-top:10px">${g<lo?`予想より、少なくとも${lo-g}万円多くかかりそうです。`:g>hi?'予想よりは少なく済みそうです。':'目安の範囲に入っています。'}</p><p class="note">このあと中学でクラブに入ると、最初に9万円ほどかかる例があります。</p>`};
+/* 公開されている体験談の要約。原文は各リンク先 */
+const V=[
+['送迎','3人家族なのに、周りの目を気にして7人乗りに買い替えた。卒業後、すぐ好きな車に戻したという。','https://kuruma-news.jp/post/445101/2','くるまのニュース（少年野球の父親）'],
+['送迎','車を持たず肩身が狭くて、とうとう車を買った家庭。試合の連絡は2〜5日前に来ることもあった。','https://mixi.jp/view_bbs.pl?comm_id=205165&id=10451119','mixiの保護者コミュニティ'],
+['当番','車を出す日は、送って終わりではなく、買い出しやテント張りまで一日がかりだった。','https://soccermama.jp/4077/','サッカーママの体験記（中学の部活）'],
+['人間関係','試合に出る人数が足りず、団の存続が心配。負担の重さから退団を考える同学年の親もいる。','https://www.sakaiku.jp/series/cat_1/2019/013971.html','サカイクの相談記事'],
+['お金','低学年でチーム1つとスクール3つ。週4回で、月謝は合わせて28,500円になる。','https://srchrank.com/viewtopic.php?f=266&t=47809','保護者掲示板'],
+['土日祝','週末がつぶれ続けて嫌になり、試合のないスクールに切り替えた。','https://nandemo-uketori.com/archives/42541211.html','匿名掲示板のまとめ']];
+V.push(['用具','1年生から中1までに、スパイクを10足以上買い替えた。伸びる時期は、4〜6か月ごとに合わなくなったという。','https://sportsfami.com/soccer_spike/','スポファミブログ（保護者の体験）']);
+let cat='すべて';const CT=['すべて','お金','用具','送迎','当番','土日祝','人間関係','よかったこと'];
+const mk=(t,x,c)=>{const e=document.createElement(t);e.textContent=x;if(c)c.append(e);return e};
+function voices(){$('vf').innerHTML=CT.map(c=>`<button type="button" data-v="${c}" aria-pressed="${c==cat}">${c}</button>`).join('');const L=$('vl');L.textContent='';let n=0;
+V.filter(v=>cat=='すべて'||v[0]==cat).forEach(v=>{n++;const a=mk('article','',L);mk('small',v[0]+'・公開記事の要約',a);mk('p',v[1],a);const l=mk('a',v[3],a);l.href=v[2];l.style.fontSize='14px'});
+if(!n)mk('p','この種類は、まだありません。口コミのページから投稿できます。',L)}
+$('vf').onclick=e=>{const b=e.target.closest('button');if(b){cat=b.dataset.v;voices()}};voices();
+const AK=['ユニフォーム、練習着、上着、バッグのうち、必ず買うものはどれですか','最初にかかる合計額は、いくらですか','公式の指定がない場合、色や品番の決まりはありますか','おさがりや中古を使えますか','次に型が変わるのは、いつの予定ですか'];
+$('ask').innerHTML=AK.map(x=>`<li>${x}</li>`).join('');$('ak').onclick=()=>navigator.clipboard.writeText('入団を考えています。用具について教えてください。\n'+AK.map((x,i)=>(i+1)+'. '+x+'。').join('\n')).then(()=>$('ak').textContent='コピーしました',()=>$('ak').textContent='コピーできませんでした');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');let N={l:[]};
+try{const o=JSON.parse(localStorage.getItem('oya-gear')||'null');if(o&&Array.isArray(o.l)){N=o;for(const k of['s-f','s-s','s-d'])if(o[k])$(k).value=o[k]}}catch(e){}
+if(!$('s-d').value)$('s-d').value=iso(new Date());
+function gear(){const f=+$('s-f').value,z=+$('s-s').value,q=Math.round((z-f)*10)/10,d=$('s-d').value.split('-').map(Number);let m='足の長さと、靴のサイズを入れてください。';
+if(f>0&&z>0&&d[0]){const x=new Date(d[0],d[1]+2,Math.min(d[2],28)),late=x<=new Date();m=(q<.3?'靴が小さいかもしれません。お店で、つま先を確かめましょう。':q>1.5?'靴が大きめです。中で足が動いていないか確かめましょう。':`靴のゆとりは${q}cmです。`)+(late?' 前に測ってから3か月たちました。今日、測り直しましょう。':` 次に測る日は${x.getMonth()+1}月${x.getDate()}日ごろです。`)}
+$('s-n').textContent=m;const L=$('gl');L.textContent='';const y=N.l.reduce((a,b)=>a+b.p,0);const h=mk('p',N.l.length?`合計 ${yen(y)}（${N.l.length}点）`:'まだ記録がありません。最近買ったものから入れてみてください。',L);h.style.fontWeight='700';
+N.l.forEach((o,i)=>{const w=mk('div','',L);mk('span',o.k+'　'+o.d,w);mk('b',yen(o.p),w);const b=mk('button','消す',w);b.setAttribute('aria-label',o.k+'の記録を消す');b.onclick=()=>{N.l.splice(i,1);gear()}});
+for(const k of['s-f','s-s','s-d'])N[k]=$(k).value;try{localStorage.setItem('oya-gear',JSON.stringify(N))}catch(e){}}
+const BT=['ベンチコート、ネックウォーマー','リュック、スパイクのサイズ','すね当て、ソックス','スパイク、4号ボール','遠征バッグ、大きめの水筒','レインポンチョ、保冷バッグ','水筒、氷のう','スパイクのサイズ、観戦チェア','スパイク、ソックス','長袖インナー、ピステ','ベンチコート、ネックウォーマー','スパイクのサイズ、手袋'],bm=new Date().getMonth();
+$('s-b').textContent=`${bm+1}月：${BT[bm]}。来月は、${BT[(bm+1)%12]}。`;
+['s-f','s-s','s-d'].forEach(i=>$(i).addEventListener('input',gear));
+$('gf').onsubmit=e=>{e.preventDefault();const p=Math.round(+$('g-p').value);if(!(p>0&&p<=200000)){$('g-e').textContent='値段を1〜200,000円で入れてください。';return}$('g-e').textContent='';N.l.unshift({k:$('g-k').value,p,d:iso(new Date())});$('g-p').value='';gear()};gear();
+draw();grow();
+}
+</script></body></html>

@@ -54,6 +54,7 @@ function SuccessContent() {
         <Link href="/selection" style={{display:'block',padding:'12px',borderRadius:10,background:'#168342',color:'#fff',fontSize:13,textDecoration:'none',marginBottom:10}}>セレクション情報を見る →</Link>
         <Link href="/mypage" style={{display:'block',padding:'12px',borderRadius:10,background:'#B08D5E',color:'#fff',fontSize:13,textDecoration:'none',marginBottom:10}}>マイページへ →</Link>
         <Link href="/" style={{display:'block',padding:'12px',borderRadius:10,border:'1px solid #e8e8e4',color:'#666',fontSize:13,textDecoration:'none'}}>トップへ戻る</Link>
+        <Link href="/goods" style={{display:'block',marginTop:12,fontSize:14}}>今月そろえるものを見る →</Link>
       </div>
     </main>
   )
