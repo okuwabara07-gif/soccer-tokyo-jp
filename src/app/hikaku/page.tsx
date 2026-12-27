@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 
 const QUICK = [
   "モナルシーダ NEO 3 SELECT Jr",
-  "モレリア ネオ",
+  "モレリア NEO",
   "プレデター Jr",
   "ファントム Jr",
   "アシックス DS LIGHT Jr",
