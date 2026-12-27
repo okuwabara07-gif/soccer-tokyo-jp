@@ -1,4 +1,5 @@
 "use client";
+import NextSteps from "@/components/NextSteps";
 import { useState } from "react";
 import Link from "next/link";
 import Header from "@/components/Header";
@@ -104,6 +105,7 @@ export default function FootCheckPage() {
             <p style={{ fontSize: 11, color: "var(--kf-muted)", marginTop: 16 }}>※一般的な傾向の目安です。フィットには個人差があるため、購入時は試着・サイズ確認をおすすめします。</p>
           </div>
         )}
+        <NextSteps from="footCheck" />
       </main>
       <SiteFooter />
       <BottomNav />

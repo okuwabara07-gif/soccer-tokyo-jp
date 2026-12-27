@@ -83,7 +83,7 @@ export default function ReelLP() {
           </div>
           <div style={{ background: "#fff", border: `2px solid ${YELLOW}`, borderRadius: 16, padding: 20 }}>
             <p style={{ margin: 0, fontWeight: 700 }}>会員</p>
-            <p style={{ margin: "6px 0", fontSize: 30, fontWeight: 900 }}>月500円から</p>
+            <p style={{ margin: "6px 0", fontSize: 30, fontWeight: 900 }}>月300円</p>
             <p style={{ margin: 0, color: SUB }}>4本目からも作り放題。セレクション締切のお知らせなども使えます。</p>
             <Link href="/member" style={{ display: "inline-block", marginTop: 10, color: GREEN, fontWeight: 700 }}>会員プランを見る</Link>
           </div>

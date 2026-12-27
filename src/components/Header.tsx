@@ -8,7 +8,7 @@ const NAV = [
   { label: "学ぶ・楽しむ", href: "/performance" },
   { label: "育成コラム", href: "/column" },
   { label: "準備・グッズ", href: "/goods" },
-  { label: "プレミアム", href: "/member" },
+  { label: "会員", href: "/member" },
 ];
 export default function Header() {
   const [open, setOpen] = useState(false);

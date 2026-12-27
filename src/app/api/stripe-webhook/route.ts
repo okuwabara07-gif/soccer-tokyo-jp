@@ -1,16 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
 import Stripe from 'stripe'
+import { planOf } from '@/lib/plan'
 import { createClient } from '@supabase/supabase-js'
 
 export const dynamic = 'force-dynamic'
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, { apiVersion: '2025-01-27.acacia' })
-
-function planFromAmount(amount: number) {
-  if (amount >= 4500) return 'papa_mama'
-  if (amount >= 1500) return 'premium'
-  return 'standard'
-}
 
 export async function POST(req: NextRequest) {
   const sig = req.headers.get('stripe-signature')
@@ -19,10 +14,11 @@ export async function POST(req: NextRequest) {
 
   let event: Stripe.Event
   try {
-    if (whSecret && sig) {
-      event = stripe.webhooks.constructEvent(body, sig, whSecret)
+    if (whSecret) {
+      event = stripe.webhooks.constructEvent(body, sig ?? '', whSecret)
     } else {
-      event = JSON.parse(body) as Stripe.Event // secret未設定時のフォールバック
+      // secret未設定時：届いた中身は信用せず、IDを使ってStripeから取り直す
+      event = await stripe.events.retrieve(String((JSON.parse(body) as { id?: string }).id ?? ''))
     }
   } catch (e: any) {
     return NextResponse.json({ error: `Webhook signature error: ${e.message}` }, { status: 400 })
@@ -43,12 +39,13 @@ export async function POST(req: NextRequest) {
       if (supabase) {
         await supabase.from('members').upsert({
           email: s.customer_details?.email ?? null,
-          plan: planFromAmount(amount),
+          plan: planOf(s.metadata?.plan, amount),
           status: 'active',
           stripe_session_id: s.id,
           stripe_customer_id: (s.customer as string) ?? null,
           stripe_subscription_id: (s.subscription as string) ?? null,
           amount,
+          ...(s.metadata?.line_user_id ? { line_user_id: s.metadata.line_user_id } : {}),
           updated_at: new Date().toISOString(),
         }, { onConflict: 'stripe_session_id' })
       }

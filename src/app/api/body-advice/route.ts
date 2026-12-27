@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { spendAi } from '@/lib/ai-limit'
 
 export async function POST(req: NextRequest) {
   try {
     const { height, weight, grade, bmi, status } = await req.json()
+    const limited = await spendAi(req)
+    if (limited) return limited
+
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -15,7 +19,7 @@ export async function POST(req: NextRequest) {
         max_tokens: 300,
         messages: [{
           role: 'user',
-          content: `ジュニアサッカー選手の体格診断コメントを80文字以内で書いてください。身長${height}cm・体重${weight}kg・${grade}・BMI${bmi}・判定:${status}。前向きなアドバイスを1つ含めてください。`
+          content: `ジュニアサッカー選手の体格診断コメントを80文字以内で書いてください。身長${String(height ?? '').slice(0, 8)}cm・体重${String(weight ?? '').slice(0, 8)}kg・${String(grade ?? '').slice(0, 20)}・BMI${String(bmi ?? '').slice(0, 8)}・判定:${String(status ?? '').slice(0, 40)}。前向きなアドバイスを1つ含めてください。`
         }]
       })
     })

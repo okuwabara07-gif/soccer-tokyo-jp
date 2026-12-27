@@ -1,6 +1,7 @@
 "use client";
 import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import RemindButton from "@/components/RemindButton";
 import { formatPeriod } from "@/lib/selection-period";
 import { GRADE_BAND_LABEL, type GradeBand } from "@/lib/grade-band";
 
@@ -110,14 +111,15 @@ export default function SelectionClient({ selections }: { selections: Selection[
                 {(s.apply_url || s.source_url) && (
                   <Link href={`/clubs/${s.slug}`} style={{ marginLeft: 12, fontSize: 13, color: "var(--kf-primary)" }}>チーム詳細</Link>
                 )}
+                {(s.apply_deadline || s.event_date) && <div style={{ marginTop: 10 }}><RemindButton slug={s.slug} /></div>}
               </div>
             </div>
           ))}
 
           <div className="kf-card" style={{ padding: 20, textAlign: "center", background: "var(--kf-primary-soft)", border: "none" }}>
             <div style={{ fontWeight: 800, fontSize: 16 }}>締切を見逃さないために</div>
-            <p style={{ fontSize: 13, color: "var(--kf-muted)", margin: "8px 0 14px" }}>会員になると、セレクションの締切リマインド通知やお気に入りチームの登録が使えます。</p>
-            <Link href="/member" className="kf-btn kf-btn--pay" style={{ padding: "10px 22px" }}>会員プランを見る</Link>
+            <p style={{ fontSize: 13, color: "var(--kf-muted)", margin: "8px 0 14px" }}>会員（月300円）になると、選んだクラブの新しい募集と締切がLINEに届きます。</p>
+            <Link href="/member" className="kf-btn kf-btn--pay" style={{ padding: "10px 22px" }}>会員の案内を見る</Link>
           </div>
         </div>
       )}

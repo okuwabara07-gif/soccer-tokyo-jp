@@ -29,13 +29,14 @@ const BIG = [
 const SUPPORT = [
   { label: "準備物・グッズ", href: "/goods", img: "/images/kf/panels/p_goods.jpg", desc: "必要なものをチェック" },
   { label: "スパイク診断", href: "/shoes", img: "/images/kf/panels/p_shoes.jpg", desc: "最適なスパイクを見つける" },
-  { label: "親のための本", href: "/books", img: "/books/books-panel.jpg", desc: "お金・当番・進路と親子ノート" },
+  { label: "親のための本", href: "/books", img: "/books/books-panel.jpg", desc: "親の心得・お金と進路・サッカーノート" },
   { label: "栄養・補食ガイド", href: "/nutrition", img: "/images/kf/panels/p_nutrition.jpg", desc: "成長を支える食事のヒント" },
   { label: "AI足型診断", href: "/foot-check", img: "/images/kf/panels/p_foot.jpg", desc: "足の特徴をAIが診断" },
   { label: "体格診断", href: "/body-check", img: "/images/kf/panels/p_body.jpg", desc: "体格に合ったポジションを提案" },
 ];
 const FUN = [
   { label: "サッカー人生シミュレーター", href: "/life", img: "/life/og.png", desc: "年長から70歳までを5分で" },
+  { label: "東京U-12 親の1年", href: "/life/oya", img: "/life/oya-og.png", desc: "お金・送迎・土日祝を10分で体験" },
   { label: "わが子のサッカータイプ占い", href: "/uranai", img: "/uranai/panel.svg", desc: "1分で8タイプを占う" },
   { label: "ゴールパフォーマンス図鑑", href: "/performance", img: "/images/kf/panels/p_performance.jpg", desc: "決め技を動画でチェック" },
   { label: "サッカー漫画", href: "/manga", img: "/images/kf/panels/p_manga.jpg", desc: "人気漫画をチェック" },
@@ -282,21 +283,15 @@ export default async function HomePage() {
       <section style={{ background:"var(--kf-surface)", borderTop:"1px solid var(--kf-border)", marginTop:48, padding:"56px 0" }}>
         <div className="kf-container">
           <div style={{ textAlign:"center", marginBottom:28 }}>
-            <h2 style={{ margin:0, fontSize:24, fontWeight:800 }}>プレミアム会員</h2>
-            <p style={{ margin:"8px 0 0", fontSize:14, color:"var(--kf-muted)" }}>地図検索・お気に入り無制限・締切通知・PDF保存・AI診断</p>
+            <h2 style={{ margin:0, fontSize:24, fontWeight:800 }}>会員</h2>
+            <p style={{ margin:"8px 0 0", fontSize:14, color:"var(--kf-muted)" }}>気になるクラブの締切を、LINEでお知らせします</p>
           </div>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(240px,1fr))", gap:16, maxWidth:720, margin:"0 auto" }}>
             <div className="kf-card" style={{ padding:24, textAlign:"center" }}>
               <div style={{ fontWeight:700, color:"var(--kf-muted)" }}>月額プラン</div>
-              <div style={{ fontSize:30, fontWeight:800, margin:"8px 0" }}>¥500<span style={{ fontSize:14, color:"var(--kf-muted)" }}>/月</span></div>
+              <div style={{ fontSize:30, fontWeight:800, margin:"8px 0" }}>¥300<span style={{ fontSize:14, color:"var(--kf-muted)" }}>/月</span></div>
               <div style={{ fontSize:12, color:"var(--kf-muted)", marginBottom:14 }}>いつでも解約OK</div>
-              <Link href="/member" className="kf-btn kf-btn--primary" style={{ padding:"12px 22px", width:"100%" }}>月額で登録</Link>
-            </div>
-            <div className="kf-card" style={{ padding:24, textAlign:"center", border:"2px solid var(--kf-accent)" }}>
-              <div style={{ fontWeight:700, color:"var(--kf-muted)" }}>年額プラン</div>
-              <div style={{ fontSize:30, fontWeight:800, margin:"8px 0" }}>¥4,980<span style={{ fontSize:14, color:"var(--kf-muted)" }}>/年</span></div>
-              <div style={{ fontSize:12, color:"var(--kf-danger)", marginBottom:14 }}>2ヶ月分お得</div>
-              <Link href="/member" className="kf-btn kf-btn--pay" style={{ padding:"12px 22px", width:"100%" }}>年額で登録</Link>
+              <Link href="/member" className="kf-btn kf-btn--primary" style={{ padding:"12px 22px", width:"100%" }}>会員になる</Link>
             </div>
           </div>
         </div>

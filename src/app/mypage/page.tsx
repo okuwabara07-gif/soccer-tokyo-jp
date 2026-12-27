@@ -1,10 +1,12 @@
 "use client";
+import NextSteps from "@/components/NextSteps";
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import { useLineAuth } from "@/components/LineLogin";
+import MemberPanel from "@/components/MemberPanel";
 
 const QUICK = [
   { label: "チームを探す", href: "/teams", img: "/images/kf/panels/p_teams.jpg" },
@@ -49,12 +51,18 @@ export default function MyPage() {
   }, [ready, loggedIn, loadMembership]);
 
   useEffect(() => {
-    if (tab !== "home") return;
+    if (tab !== "home" || !memLoaded) return;
+    const plain = "今日も楽しくプレーしよう！⚽";
+    // AIの一言は会員だけ。同じ日は作り直さず、保存した文を出す
+    if (!active) { setAiAdvice(plain); return; }
+    const key = `advice:${new Date().toLocaleDateString("sv-SE")}`;
+    const saved = localStorage.getItem("todayAdvice") || "";
+    if (saved.startsWith(`${key}:`)) { setAiAdvice(saved.slice(key.length + 1)); return; }
     setAiLoading(true);
     const ctx = `名前:${childName || "未設定"} 学年:${childGrade || "未設定"}`;
     fetch("/api/mypage-advice", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ context: ctx }) })
-      .then((r) => r.json()).then((d) => setAiAdvice(d.advice || "今日も楽しくプレーしよう！⚽")).catch(() => setAiAdvice("今日も楽しくプレーしよう！⚽")).finally(() => setAiLoading(false));
-  }, [tab, childName, childGrade]);
+      .then((r) => r.json()).then((d) => { if (d.advice) localStorage.setItem("todayAdvice", `${key}:${d.advice}`); setAiAdvice(d.advice || plain); }).catch(() => setAiAdvice(plain)).finally(() => setAiLoading(false));
+  }, [tab, active, memLoaded, childName, childGrade]);
 
   const startTrial = async () => {
     if (!loggedIn) { login(); return; }
@@ -82,7 +90,7 @@ export default function MyPage() {
             </div>
             <div style={{ position: "absolute", right: 20, bottom: 20 }}>
               {plan
-                ? <span className="kf-badge" style={{ background: "var(--kf-accent)", color: "#3a2e0a" }}>{plan}会員</span>
+                ? <span className="kf-badge" style={{ background: "var(--kf-accent)", color: "#3a2e0a" }}>会員</span>
                 : loggedIn
                   ? <Link href="/member" className="kf-btn kf-btn--primary" style={{ padding: "10px 18px" }}>登録する ›</Link>
                   : <button onClick={login} className="kf-btn kf-btn--primary" style={{ padding: "10px 18px", border: "none", cursor: "pointer" }}>LINEでログイン</button>}
@@ -113,7 +121,7 @@ export default function MyPage() {
         {showTrialRemaining && (
           <div className="kf-card" style={{ marginTop: 14, padding: 16, textAlign: "center", background: "var(--kf-primary-soft)", border: "none" }}>
             <span style={{ fontWeight: 700 }}>無料お試し残り {trialDaysLeft} 日</span>
-            <Link href="/member" style={{ marginLeft: 12, color: "var(--kf-primary)", fontWeight: 700, fontSize: 13 }}>プレミアムに登録 ›</Link>
+            <Link href="/member" style={{ marginLeft: 12, color: "var(--kf-primary)", fontWeight: 700, fontSize: 13 }}>会員になる ›</Link>
           </div>
         )}
 
@@ -131,6 +139,7 @@ export default function MyPage() {
 
         {tab === "home" && (
           <>
+            {loggedIn && <MemberPanel key={String(active)} />}
             <div className="kf-card" style={{ padding: 18, marginBottom: 18 }}>
               <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
                 <span style={{ width: 40, height: 40, borderRadius: 999, background: "var(--kf-primary)", display: "grid", placeItems: "center", flexShrink: 0, color: "#fff", fontSize: 18 }}>⚽</span>
@@ -182,24 +191,27 @@ export default function MyPage() {
             <button onClick={() => { localStorage.setItem("childName", childName); localStorage.setItem("childGrade", childGrade); alert("保存しました！"); }}
               className="kf-btn kf-btn--primary" style={{ padding: "10px 20px" }}>保存する</button>
             <div style={{ marginTop: 18, paddingTop: 14, borderTop: "1px solid var(--kf-border)", fontSize: 13 }}>
-              会員状態: {plan ? `${plan}会員` : active && trialDaysLeft > 0 ? `無料お試し（残り${trialDaysLeft}日）` : "未登録"}
-              {!plan && <Link href="/member" style={{ marginLeft: 10, color: "var(--kf-primary)" }}>プレミアムを見る ›</Link>}
+              会員状態: {plan ? "会員" : active && trialDaysLeft > 0 ? `無料お試し（残り${trialDaysLeft}日）` : "未登録"}
+              {!plan && <Link href="/member" style={{ marginLeft: 10, color: "var(--kf-primary)" }}>会員の案内を見る ›</Link>}
             </div>
           </div>
         )}
 
-        {/* プレミアム会員限定バナー */}
+        {/* 会員の案内（会員には出さない） */}
+        {memLoaded && !plan && (
         <Link href="/member" style={{ display: "block", marginTop: 18, position: "relative", borderRadius: "var(--kf-radius)", overflow: "hidden", minHeight: 80, textDecoration: "none" }}>
           <img src="/images/kf/area_tokyo.jpg" alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
           <span style={{ position: "absolute", inset: 0, background: "linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.4))" }} />
-          <span style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "18px 20px", color: "#fff" }}>
+          <span style={{ position: "relative", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 14, padding: "18px 20px", color: "#fff" }}>
             <span>
-              <span style={{ display: "block", fontWeight: 800, color: "var(--kf-accent)" }}>👑 プレミアム会員限定</span>
-              <span style={{ fontSize: 13 }}>セレクション情報・チームリンク</span>
+              <span style={{ display: "block", fontWeight: 800, color: "var(--kf-accent)" }}>会員になる</span>
+              <span style={{ fontSize: 13 }}>気になるクラブの締切をLINEでお知らせ</span>
             </span>
-            <span style={{ background: "var(--kf-accent)", color: "#3a2e0a", padding: "10px 18px", borderRadius: 999, fontWeight: 800, fontSize: 14, whiteSpace: "nowrap" }}>¥500/月〜 ›</span>
+            <span style={{ background: "var(--kf-accent)", color: "#3a2e0a", padding: "10px 18px", borderRadius: 999, fontWeight: 800, fontSize: 14, whiteSpace: "nowrap" }}>¥300/月 ›</span>
           </span>
         </Link>
+        )}
+        <NextSteps from="mypage" />
       </main>
       <SiteFooter />
       <BottomNav />

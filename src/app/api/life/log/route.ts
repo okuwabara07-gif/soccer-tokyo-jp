@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 
 // サッカー人生ゲーム（/life・/life/play・/life/ikusei・/life/world）の「ページを開いた」「遊び始め」「最後まで遊んだ」を数えるためのAPI。
 // 個人を特定する情報は受け取らない（モード・男女・国・結果・流入元だけ）。書き込みは service role で行い、テーブルは RLS で外から読めない。
-const MODES = new Set(["lp", "play", "ikusei", "world"]);
+const MODES = new Set(["lp", "play", "ikusei", "world", "oya"]);
 const EVENTS = new Set(["view", "start", "end"]);
 const cut = (v: unknown, n: number) => (typeof v === "string" ? v.slice(0, n) : null);
 

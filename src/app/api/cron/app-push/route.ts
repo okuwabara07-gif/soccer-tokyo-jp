@@ -33,7 +33,7 @@ export async function GET(req: NextRequest) {
   if (!sb) return NextResponse.json({ error: "not configured" }, { status: 500 });
   const dryRun = req.nextUrl.searchParams.get("dry") === "1";
 
-  const { data: devs } = await sb.from("app_devices").select("expo_token,prefectures,notify_new,notify_deadline").eq("active", true);
+  const { data: devs } = await sb.from("app_devices").select("expo_token,prefectures,notify_new,notify_deadline").eq("active", true).neq("platform", "line"); // LINE会員は cron/member-remind が担当
   const devices = (devs ?? []) as Device[];
   if (devices.length === 0) return NextResponse.json({ ok: true, sent: 0, note: "no devices" });
 

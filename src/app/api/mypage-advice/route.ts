@@ -1,8 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { spendAi } from '@/lib/ai-limit'
 
 export async function POST(req: NextRequest) {
   try {
     const { context } = await req.json()
+    const limited = await spendAi(req, { membersOnly: true, scope: 'adv', max: 3 })
+    if (limited) return limited
+
     const response = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST',
       headers: {
@@ -17,7 +21,7 @@ export async function POST(req: NextRequest) {
           role: 'user',
           content: `あなたはジュニアサッカー選手を応援するコーチです。以下の選手情報をもとに、今日の前向きなアドバイスや励ましのメッセージを200文字程度で書いてください。毎回少し違う内容にしてください。絵文字を2〜3個使って明るく書いてください。
 
-選手情報: ${context}
+選手情報: ${String(context ?? '').slice(0, 200)}
 
 文章のみ返答してください。`
         }]
