@@ -58,6 +58,8 @@ const AREA_PREFS = [
   { pref: "滋賀県", label: "滋賀", img: "" },
   { pref: "奈良県", label: "奈良", img: "" },
   { pref: "和歌山県", label: "和歌山", img: "" },
+  { pref: "愛知県", label: "愛知", img: "" },
+  { pref: "福岡県", label: "福岡", img: "" },
 ];
 const GOODS = ["入団準備ガイド","遠征準備ガイド","夏の暑さ対策ガイド","冬の寒さ対策ガイド","GK専用ガイド","ジュニアユース準備"];
 
@@ -145,8 +147,8 @@ export default async function HomePage() {
             <div style={{ position:"absolute", inset:0, background:"linear-gradient(90deg,#fff 26%,rgba(255,255,255,.82) 44%,rgba(255,255,255,0) 68%)" }} />
             <div style={{ position:"relative", padding:"48px 16px", maxWidth:640 }}>
               <h1 style={{ margin:0, fontSize:42, lineHeight:1.2, fontWeight:800 }}>お子さんに合う<br/>サッカークラブを探そう</h1>
-              <p style={{ margin:"16px 0 8px", fontSize:18, fontWeight:700, color:"var(--kf-primary)" }}>関東・関西 {clubTotal}クラブ掲載</p>
-              <p style={{ margin:0, color:"var(--kf-muted)", fontSize:14, lineHeight:1.7 }}>東京・神奈川・埼玉・千葉・茨城・栃木・群馬・山梨・大阪・兵庫・京都・滋賀・奈良・和歌山のジュニアサッカー・ジュニアユース・スクールの主要リーグを収録</p>
+              <p style={{ margin:"16px 0 8px", fontSize:18, fontWeight:700, color:"var(--kf-primary)" }}>関東・関西・愛知・福岡 {clubTotal}クラブ掲載</p>
+              <p style={{ margin:0, color:"var(--kf-muted)", fontSize:14, lineHeight:1.7 }}>東京・神奈川・埼玉・千葉・茨城・栃木・群馬・山梨・大阪・兵庫・京都・滋賀・奈良・和歌山・愛知・福岡のジュニアサッカー・ジュニアユース・スクールの主要リーグを収録</p>
               <div style={{ display:"flex", gap:12, marginTop:24, flexWrap:"wrap" }}>
                 <Link href="/clubs" className="kf-btn kf-btn--primary" style={{ padding:"14px 24px" }}>クラブを探す</Link>
               </div>
@@ -157,7 +159,7 @@ export default async function HomePage() {
 
       <section className="kf-container" style={{ padding:"24px 16px 0" }}><StatBar stats={[
         { value: clubTotal.toString(), label: "掲載クラブ" },
-        { value: "14都府県", label: "対応エリア" },
+        { value: "16都府県", label: "対応エリア" },
         { value: "無料", label: "基本機能" },
         ...(reviewTotal > 0 ? [{ value: reviewTotal.toString(), label: "口コミ件数" }] : []),
       ]} /></section>
