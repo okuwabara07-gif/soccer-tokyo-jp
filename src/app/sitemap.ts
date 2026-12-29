@@ -4,6 +4,7 @@ import { isClubIndexable } from "@/lib/club-quality";
 import { POSITION_VIDEOS } from "@/lib/positionVideos";
 import { PREFS, areaPath, getPrefClubs, groupByCity, MIN_CLUBS_FOR_INDEX } from "@/lib/area";
 import { getU12Teams, groupU12, u12Indexable, u12Path } from "@/lib/u12";
+import { getPrefSelections, MIN_SELECTIONS_FOR_INDEX } from "@/lib/pref-selections";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -91,6 +92,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/selection`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE}/clubs`, lastModified: now, changeFrequency: "daily", priority: 0.9 },
     { url: `${BASE}/clubs/girls`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: `${BASE}/hiyou`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/column`, lastModified: now, changeFrequency: "weekly", priority: 0.7 },
     { url: `${BASE}/uranai`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/calendar`, lastModified: now, changeFrequency: "weekly", priority: 0.6 },
@@ -148,6 +150,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (g.clubs.length >= MIN_CLUBS_FOR_INDEX) {
         areaPages.push({ url: `${BASE}${areaPath(p.slug, g.norm)}`, lastModified: now, changeFrequency: "weekly", priority: 0.85 });
       }
+    }
+  }
+
+  // 都道府県別のセレクション一覧：受付中・開催予定の中学生向け募集が MIN_SELECTIONS_FOR_INDEX 件以上の県だけ（ページの noindex 条件と同じ）
+  for (const p of PREFS) {
+    const sels = await getPrefSelections(p.name).catch(() => null);
+    if (!sels) continue;
+    if (sels.current.filter((s) => s.band === "u15").length >= MIN_SELECTIONS_FOR_INDEX) {
+      areaPages.push({ url: `${BASE}/selection/${p.slug}`, lastModified: now, changeFrequency: "daily", priority: 0.85 });
     }
   }
 

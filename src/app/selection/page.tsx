@@ -11,6 +11,7 @@ import Link from "next/link";
 import { isActiveSelection, todayJst } from "@/lib/club-quality";
 import { formatPeriod, safeSourceUrl } from "@/lib/selection-period";
 import { gradeBand, type GradeBand } from "@/lib/grade-band";
+import { PREFS, REGIONS } from "@/lib/area";
 
 export const metadata = pageMeta(
   "/selection",
@@ -83,6 +84,17 @@ export default async function SelectionPage() {
         <p style={{ fontSize: 13, color: "var(--kf-muted)", margin: "0 0 16px", lineHeight: 1.7 }}>
           関東・関西のジュニアユース（中学生）と、Jクラブのアドバンスクラスなど小学生（U-12以下）向けのセレクション開催情報。日程・会場・申込先をまとめています。合否の傾向や合格率は扱いません。
         </p>
+        <section style={{ margin: "0 0 16px" }}>
+          <h2 style={{ fontSize: 15, fontWeight: 800, margin: "0 0 6px" }}>都道府県別のセレクション一覧</h2>
+          {REGIONS.map((r) => (
+            <div key={r} style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", marginBottom: 4, fontSize: 13 }}>
+              <span style={{ color: "var(--kf-muted)", width: 84, flexShrink: 0 }}>{r}</span>
+              {PREFS.filter((p) => p.region === r).map((p) => (
+                <Link key={p.slug} href={`/selection/${p.slug}`} style={{ color: "var(--kf-primary)" }}>{p.name}</Link>
+              ))}
+            </div>
+          ))}
+        </section>
         <SelectionClient selections={current} />
 
         <div style={{ marginTop: 24 }}>

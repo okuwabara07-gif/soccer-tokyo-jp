@@ -44,6 +44,7 @@ export default async function AreaIndexPage() {
         <h1 style={{ fontSize: 24, fontWeight: 800, margin: "0 0 6px" }}>地域からジュニアユースを探す</h1>
         <p style={{ fontSize: 14, color: "var(--kf-muted)", margin: "0 0 18px", lineHeight: 1.7 }}>
           {year}年度の所属リーグと、各クラブの公式サイトで確認した練習場所・練習日・月会費を、市区町村ごとにまとめています。
+          <Link href="/hiyou" style={{ marginLeft: 6, color: "var(--kf-primary)" }}>都道府県別の月謝の相場 →</Link>
         </p>
         {regions.map((r) => (
           <section key={r} style={{ marginBottom: 24 }}>

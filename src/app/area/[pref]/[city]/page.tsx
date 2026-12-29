@@ -6,7 +6,8 @@ import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import AreaClubList from "@/components/AreaClubList";
 import {
-  areaPath, areaStats, decodeCity, getPrefClubsHourly, groupByCity, leagueLabel, MIN_CLUBS_FOR_INDEX, prefBySlug, seasonYear, yen,
+  areaPath, areaStats, decodeCity, getPrefClubsHourly, groupByCity, leagueLabel, MIN_CLUBS_FOR_INDEX, monthsLabel, prefBySlug, seasonYear,
+  selectionMonthStats, weekdayStats, yen,
 } from "@/lib/area";
 import { pageMeta, SITE_URL } from "@/lib/seo";
 
@@ -50,6 +51,8 @@ export default async function CityAreaPage({ params }: { params: Promise<{ pref:
   const withLeague = clubs.filter((c) => c.league);
   const topLeague = [...withLeague].sort((a, b) => (a.league_tier ?? 99) - (b.league_tier ?? 99))[0];
   const withGround = clubs.filter((c) => c.practice_ground).length;
+  const wd = weekdayStats(clubs);
+  const ms = selectionMonthStats(clubs.flatMap((c) => c.selMonths));
   const others = groups.filter((g) => g.norm !== group.norm && g.clubs.length >= MIN_CLUBS_FOR_INDEX).slice(0, 16);
 
   const url = `${SITE_URL}${areaPath(p.slug, group.norm)}`;
@@ -100,6 +103,25 @@ export default async function CityAreaPage({ params }: { params: Promise<{ pref:
             </p>
           )}
         </div>
+
+        {(wd.clubs >= 3 || ms.total >= 3) && (
+          <section className="kf-card" style={{ padding: "12px 14px", margin: "0 0 16px", fontSize: 14, lineHeight: 1.8 }}>
+            <h2 style={{ fontSize: 15, fontWeight: 800, margin: "0 0 4px" }}>{group.label}のジュニアユースのデータ</h2>
+            <ul style={{ margin: 0, paddingLeft: "1.2em" }}>
+              {wd.clubs >= 3 && (
+                <li>平日の練習曜日が分かる{wd.clubs}クラブでは、平日に練習が多いのは{wd.days.slice(0, 3).map((d) => `${d.day}曜（${d.count}クラブ）`).join("・")}です。</li>
+              )}
+              {ms.total >= 3 && ms.top.length > 0 && (
+                <li>これまでに掲載したセレクション・練習会{ms.total}件では、開催が多いのは{monthsLabel(ms.top)}です。翌年度の募集時期の目安になります。</li>
+              )}
+            </ul>
+            <p style={{ margin: "6px 0 0", fontSize: 13 }}>
+              <Link href={`/selection/${p.slug}`} style={{ color: "var(--kf-primary)" }}>{p.name}のセレクション・練習会一覧</Link>
+              {"　"}
+              <Link href="/hiyou" style={{ color: "var(--kf-primary)" }}>都道府県別の月謝の相場</Link>
+            </p>
+          </section>
+        )}
 
         <AreaClubList clubs={clubs} />
 

@@ -62,6 +62,7 @@ export default async function ColumnArticlePage({ params }: { params: Promise<{ 
             <Link href="/selection" className="kf-btn kf-btn--ghost" style={{ padding: "10px 18px" }}>セレクション情報</Link>
           </div>
         </div>
+        <AreaLinks body={article.body ?? ""} />
         <div style={{ marginTop: 20 }}>
           <LifeBanner compact />
         </div>
@@ -82,6 +83,36 @@ export default async function ColumnArticlePage({ params }: { params: Promise<{ 
       </main>
       <SiteFooter />
       <BottomNav />
+    </div>
+  );
+}
+
+// コラムから地域ページ・相場ページ・都道府県別の募集一覧へ。本文の話題（費用／セレクション）に合わせて先頭を入れ替える
+const AREA_PREFS = [
+  { slug: "tokyo", name: "東京都" }, { slug: "kanagawa", name: "神奈川県" }, { slug: "saitama", name: "埼玉県" }, { slug: "chiba", name: "千葉県" },
+  { slug: "osaka", name: "大阪府" }, { slug: "hyogo", name: "兵庫県" }, { slug: "aichi", name: "愛知県" }, { slug: "fukuoka", name: "福岡県" }, { slug: "hokkaido", name: "北海道" },
+];
+
+function AreaLinks({ body }: { body: string }) {
+  const money = /月謝|月会費|費用|お金/.test(body);
+  const selection = /セレクション|練習会|体験会/.test(body);
+  const base = selection && !money ? "/selection" : "/area";
+  return (
+    <div className="kf-card" style={{ padding: "14px 16px", marginTop: 20 }}>
+      <div style={{ fontWeight: 800, fontSize: 15, marginBottom: 8 }}>{selection && !money ? "地域のセレクション・練習会を見る" : "地域のジュニアユースを比べる"}</div>
+      {money && (
+        <p style={{ margin: "0 0 8px", fontSize: 14 }}>
+          <Link href="/hiyou" style={{ color: "var(--kf-primary)", fontWeight: 700 }}>都道府県別の月謝の相場（実際のクラブの月会費から集計）→</Link>
+        </p>
+      )}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {AREA_PREFS.map((p) => (
+          <Link key={p.slug} href={`${base}/${p.slug}`} style={{ fontSize: 13, padding: "4px 10px", borderRadius: 999, background: "var(--kf-surface)", color: "var(--kf-primary)", textDecoration: "none" }}>
+            {p.name}
+          </Link>
+        ))}
+        <Link href={base} style={{ fontSize: 13, padding: "4px 10px", color: "var(--kf-primary)" }}>ほかの地域 →</Link>
+      </div>
     </div>
   );
 }

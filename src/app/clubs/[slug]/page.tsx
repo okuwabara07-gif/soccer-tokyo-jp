@@ -9,7 +9,7 @@ import SiteFooter from "@/components/SiteFooter";
 import RemindButton from "@/components/RemindButton";
 import { isActiveSelection, isClubIndexable, todayJst } from "@/lib/club-quality";
 import ClubTracker, { TrackedLink } from "@/components/ClubTracker";
-import { PREFS, areaPath, isAreaNorm } from "@/lib/area";
+import { PREFS, areaPath, getPrefClubsHourly, isAreaNorm, monthsLabel, selectionMonthStats, sortClubs, yen } from "@/lib/area";
 import { getLinkableSlugs } from "@/lib/linkable";
 import { buildBreadcrumbJsonLd, buildClubTitle, buildEventJsonLd, nextEventSentence } from "@/lib/club-seo";
 
@@ -205,6 +205,16 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
   const intro = extra.intro || club.description || "";
   const checkedLabel = extra.updated_at ? `${new Date(extra.updated_at).getFullYear()}年${new Date(extra.updated_at).getMonth() + 1}月` : "";
   const leagueLabel = [club.league, club.block].filter(Boolean).join(" ");
+  // 例年の募集時期：過去に掲載した募集（日付のあるもの）の開催月
+  const pastMonths = selectionMonthStats(past.filter((s) => s.event_date).map((s) => Number((s.event_date as string).slice(5, 7))));
+  // 同じ市区町村で個別ページのあるほかのクラブ（女子チームは地域ページに入れていないので出さない）
+  const cityNorm = extra.city_norm ?? null;
+  const neighbors =
+    !girls && isAreaNorm(cityNorm)
+      ? sortClubs(
+          (await getPrefClubsHourly(club.prefecture).catch(() => [])).filter((c) => c.city_norm === cityNorm && c.slug !== slug && c.indexable)
+        ).slice(0, 8)
+      : [];
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "SportsActivityLocation",
@@ -347,6 +357,11 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
           <section style={{ marginTop: 24, borderTop: "1px solid var(--kf-border)", paddingTop: 20 }}>
             <h2 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 6px", color: "var(--kf-primary)" }}>過去の実施例（参考）</h2>
             <p style={{ fontSize: 12, color: "var(--kf-muted)", margin: "0 0 10px" }}>受付は終了しています。翌年度の募集時期の目安としてご覧ください。</p>
+            {pastMonths.total > 0 && pastMonths.top.length > 0 && (
+              <p style={{ fontSize: 14, margin: "0 0 10px" }}>
+                <strong>例年の実施時期の目安：</strong>{monthsLabel(pastMonths.top)}ごろ（過去{pastMonths.total}件の掲載から）
+              </p>
+            )}
             <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, lineHeight: 1.9 }}>
               {past.map((sel) => (
                 <li key={sel.id}>
@@ -408,6 +423,23 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
             </p>
           )}
         </section>
+
+        {neighbors.length > 0 && prefSlug && (
+          <section style={{ marginTop: 24, borderTop: "1px solid var(--kf-border)", paddingTop: 20 }}>
+            <h2 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 12px", color: "var(--kf-primary)" }}>{club.city || "同じ地域"}のほかのクラブ</h2>
+            <div style={{ display: "grid", gap: 8 }}>
+              {neighbors.map((n) => (
+                <Link key={n.slug} href={`/clubs/${n.slug}`} style={{ fontSize: 14, color: "var(--kf-primary)", textDecoration: "none" }}>
+                  {n.name}
+                  <span style={{ marginLeft: 6, fontSize: 12, color: "var(--kf-muted)" }}>
+                    {[n.activeSelections > 0 ? "募集中" : "", n.monthly_fee ? `月謝${yen(n.monthly_fee)}` : "", n.league ?? ""].filter(Boolean).join("・")}
+                  </span>
+                </Link>
+              ))}
+              <Link href={areaPath(prefSlug, cityNorm as string)} style={{ fontSize: 13, color: "var(--kf-primary)" }}>{club.city || "この地域"}のクラブをまとめて比べる →</Link>
+            </div>
+          </section>
+        )}
 
         {club.opponents && club.opponents.length > 0 && (
           <section style={{ marginTop: 24, borderTop: "1px solid var(--kf-border)", paddingTop: 20 }}>

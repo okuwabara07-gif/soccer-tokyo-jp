@@ -95,6 +95,8 @@ export type AreaClub = {
   league_tier: number | null;
   league_season: number | null;
   activeSelections: number;
+  /** 公開中の募集（過去分を含む）の開催月（1〜12）。日付のある募集だけ。例年の募集時期の集計に使う */
+  selMonths: number[];
   indexable: boolean;
 };
 
@@ -117,7 +119,7 @@ async function fetchAll<T>(build: (from: number, to: number) => PromiseLike<{ da
   return out;
 }
 
-type ClubRow = Omit<AreaClub, "league" | "league_block" | "league_tier" | "league_season" | "activeSelections" | "indexable"> & {
+type ClubRow = Omit<AreaClub, "league" | "league_block" | "league_tier" | "league_season" | "activeSelections" | "selMonths" | "indexable"> & {
   team_gender: string | null;
   intro: string | null;
 };
@@ -132,7 +134,7 @@ export const getPrefClubsHourly = unstable_cache(
     if (!clubs.length) throw new Error(`clubs: ${prefName} を取得できませんでした`);
     return clubs;
   },
-  ["area-pref-clubs-v1"],
+  ["area-pref-clubs-v2"],
   { revalidate: 3600 }
 );
 
@@ -213,6 +215,7 @@ async function loadClubs(prefName: string | null): Promise<AreaClub[]> {
       league_tier: l?.tier ?? null,
       league_season: l?.season ?? null,
       activeSelections: cs.filter((s) => isActiveSelection(s, today)).length,
+      selMonths: cs.filter((s) => !!s.event_date).map((s) => Number((s.event_date as string).slice(5, 7))),
       indexable: isClubIndexable(c, cs, today),
     };
   });
@@ -336,4 +339,64 @@ export function seasonYear(): number {
   const t = todayJst();
   const [y, m] = t.split("-").map(Number);
   return m >= 4 ? y : y - 1;
+}
+
+const WEEKDAYS = ["月", "火", "水", "木", "金", "土", "日"] as const;
+
+/** practice_days の文から練習曜日を取り出す（「火・木」「月曜日」「土日」など）。
+ * 「毎日」「月2回」「週3日」のように曜日でない字は数えない。かっこ内（時間など）は見ない */
+export function practiceWeekdays(text: string | null | undefined): string[] {
+  if (!text) return [];
+  const body = text.replace(/[（(][^）)]*[）)]/g, "");
+  const out = new Set<string>();
+  for (let i = 0; i < body.length; i++) {
+    const ch = body[i];
+    if (!(WEEKDAYS as readonly string[]).includes(ch)) continue;
+    const prev = body[i - 1] ?? "";
+    const next = body[i + 1] ?? "";
+    if (/[毎曜週隔数平祝休今先来０-９0-9]/.test(prev)) continue;
+    if (/[回間程中末謝額会]/.test(next)) continue;
+    if (/^[0-9０-９]+[回日週]/.test(body.slice(i + 1))) continue; // 月2回・月1週 など
+    out.add(ch);
+  }
+  return WEEKDAYS.filter((d) => out.has(d));
+}
+
+export type WeekdayStat = { day: string; count: number };
+
+/** 平日（月〜金）の練習曜日が読み取れたクラブ数と、曜日ごとのクラブ数（多い順）。
+ * 土日は「試合または練習」と書くクラブがほとんどで差が出ないので数えない */
+export function weekdayStats(clubs: Pick<AreaClub, "practice_days">[]): { clubs: number; days: WeekdayStat[] } {
+  const count = new Map<string, number>();
+  let n = 0;
+  for (const c of clubs) {
+    const days = practiceWeekdays(c.practice_days).filter((d) => d !== "土" && d !== "日");
+    if (!days.length) continue;
+    n++;
+    for (const d of days) count.set(d, (count.get(d) ?? 0) + 1);
+  }
+  const days = WEEKDAYS.map((day) => ({ day, count: count.get(day) ?? 0 }))
+    .filter((d) => d.count > 0)
+    .sort((a, b) => b.count - a.count || WEEKDAYS.indexOf(a.day as (typeof WEEKDAYS)[number]) - WEEKDAYS.indexOf(b.day as (typeof WEEKDAYS)[number]));
+  return { clubs: n, days };
+}
+
+/** 募集の開催月の分布。total は日付のある募集の件数、top は件数の多い月（最大3つ、月順） */
+export function selectionMonthStats(months: number[]): { total: number; top: number[]; byMonth: number[] } {
+  const byMonth = Array.from({ length: 12 }, () => 0);
+  for (const m of months) if (m >= 1 && m <= 12) byMonth[m - 1]++;
+  const total = byMonth.reduce((a, b) => a + b, 0);
+  const top = byMonth
+    .map((count, i) => ({ m: i + 1, count }))
+    .filter((x) => x.count > 0)
+    .sort((a, b) => b.count - a.count || a.m - b.m)
+    .slice(0, 3)
+    .map((x) => x.m)
+    .sort((a, b) => a - b);
+  return { total, top, byMonth };
+}
+
+/** 月の並びを「8月・9月・10月」の形に */
+export function monthsLabel(ms: number[]): string {
+  return ms.map((m) => `${m}月`).join("・");
 }

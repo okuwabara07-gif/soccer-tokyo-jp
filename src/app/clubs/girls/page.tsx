@@ -49,6 +49,9 @@ export default async function GirlsClubsPage() {
   if (error) console.error("[GirlsClubsPage] Supabase error:", error);
   const linkable = await getLinkableSlugs();
   const clubs = ((data as Club[]) ?? []).map((c) => ({ ...c, linkable: linkable.has(c.slug) }));
+  const prefCount = new Map<string, number>();
+  for (const c of clubs) prefCount.set(c.prefecture, (prefCount.get(c.prefecture) ?? 0) + 1);
+  const byPref = [...prefCount.entries()].sort((a, b) => b[1] - a[1]);
 
   return (
     <div style={{ background: "var(--kf-bg)", minHeight: "100vh", color: "var(--kf-text)" }}>
@@ -70,6 +73,12 @@ export default async function GirlsClubsPage() {
             このページの情報は各チームの公式サイトの掲載内容から整理しています。募集時期・費用・練習場所は変わることがあるので、申し込み前に必ず公式サイトで最新情報を確認してください。
           </p>
         </section>
+
+        {byPref.length > 1 && (
+          <p style={{ fontSize: 13, color: "var(--kf-muted)", margin: "0 0 12px", lineHeight: 1.8 }}>
+            都府県別のチーム数：{byPref.map(([pref, n]) => `${pref} ${n}`).join("・")}
+          </p>
+        )}
 
         <ClubsClient clubs={clubs} />
       </main>
