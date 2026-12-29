@@ -12,6 +12,7 @@ import { isActiveSelection, todayJst } from "@/lib/club-quality";
 import { formatPeriod, safeSourceUrl } from "@/lib/selection-period";
 import { gradeBand, type GradeBand } from "@/lib/grade-band";
 import { PREFS, REGIONS } from "@/lib/area";
+import PrSpots from "@/components/PrSpots";
 
 export const metadata = pageMeta(
   "/selection",
@@ -98,6 +99,7 @@ export default async function SelectionPage() {
         <p style={{ fontSize: 13, margin: "0 0 12px" }}>
           <Link href="/selection/mochimono" style={{ color: "var(--kf-primary)", fontWeight: 700 }}>当日の持ち物チェックリスト →</Link>
         </p>
+        <PrSpots />
         <SelectionClient selections={current} />
 
         <div style={{ marginTop: 24 }}>

@@ -9,6 +9,7 @@ import { getLinkableSlugs } from "@/lib/linkable";
 import { getPrefSelections, intakeYearNow, MIN_SELECTIONS_FOR_INDEX, type PrefSelection } from "@/lib/pref-selections";
 import { formatPeriod } from "@/lib/selection-period";
 import { pageMeta, SITE_URL } from "@/lib/seo";
+import PrSpots from "@/components/PrSpots";
 
 // 都道府県別のセレクション・練習会一覧。受付中・開催予定の中学生向け募集が少ない県は noindex（中身の薄いページを量産しない）。
 export const revalidate = 3600;
@@ -110,6 +111,8 @@ export default async function PrefSelectionPage({ params }: { params: Promise<{ 
           <Link href="/member" className="kf-btn kf-btn--ghost" style={{ padding: "8px 14px", fontSize: 13 }}>気になるクラブの締切をLINEで受け取る</Link>
           <Link href="/selection/mochimono" style={{ marginLeft: 12, fontSize: 13, color: "var(--kf-primary)" }}>当日の持ち物チェックリスト →</Link>
         </p>
+
+        <PrSpots prefecture={p.name} />
 
         <section style={{ marginBottom: 24 }}>
           <h2 style={{ fontSize: 17, fontWeight: 800, margin: "0 0 8px" }}>受付中・開催予定（中学生・ジュニアユース）</h2>
