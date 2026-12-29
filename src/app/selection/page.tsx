@@ -12,6 +12,7 @@ import { isActiveSelection, todayJst } from "@/lib/club-quality";
 import { formatPeriod, safeSourceUrl } from "@/lib/selection-period";
 import { gradeBand, type GradeBand } from "@/lib/grade-band";
 import { PREFS, REGIONS } from "@/lib/area";
+import PrSpots from "@/components/PrSpots";
 
 export const metadata = pageMeta(
   "/selection",
@@ -95,6 +96,7 @@ export default async function SelectionPage() {
             </div>
           ))}
         </section>
+        <PrSpots />
         <SelectionClient selections={current} />
 
         <div style={{ marginTop: 24 }}>
