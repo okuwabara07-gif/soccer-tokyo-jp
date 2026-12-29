@@ -349,6 +349,9 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
               <p style={{ fontSize: 12, color: "var(--kf-muted)" }}>
                 ※掲載内容はクラブの発表をもとにまとめたものです（情報元リンク参照）。参加前に必ず公式情報をご確認ください。
               </p>
+              <p style={{ fontSize: 13, margin: 0 }}>
+                <Link href="/selection/mochimono" style={{ color: "var(--kf-primary)" }}>参加する前に：当日の持ち物チェックリスト →</Link>
+              </p>
             </div>
           )}
         </section>

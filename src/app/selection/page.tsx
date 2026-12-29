@@ -95,6 +95,9 @@ export default async function SelectionPage() {
             </div>
           ))}
         </section>
+        <p style={{ fontSize: 13, margin: "0 0 12px" }}>
+          <Link href="/selection/mochimono" style={{ color: "var(--kf-primary)", fontWeight: 700 }}>当日の持ち物チェックリスト →</Link>
+        </p>
         <SelectionClient selections={current} />
 
         <div style={{ marginTop: 24 }}>

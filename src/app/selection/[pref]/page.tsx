@@ -108,6 +108,7 @@ export default async function PrefSelectionPage({ params }: { params: Promise<{ 
 
         <p style={{ margin: "0 0 14px" }}>
           <Link href="/member" className="kf-btn kf-btn--ghost" style={{ padding: "8px 14px", fontSize: 13 }}>気になるクラブの締切をLINEで受け取る</Link>
+          <Link href="/selection/mochimono" style={{ marginLeft: 12, fontSize: 13, color: "var(--kf-primary)" }}>当日の持ち物チェックリスト →</Link>
         </p>
 
         <section style={{ marginBottom: 24 }}>
