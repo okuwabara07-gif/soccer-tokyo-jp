@@ -14,14 +14,14 @@ const label: React.CSSProperties = { display: "block", fontSize: 13, fontWeight:
 export default function ApplyForm({ initialPref = "" }: { initialPref?: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [err, setErr] = useState("");
-  const [f, setF] = useState({ club: "", pref: PREFS.includes(initialPref) ? initialPref : "", city: "", url: "", ig: "", role: "保護者", email: "", message: "", agree: false });
+  const [f, setF] = useState({ club: "", pref: PREFS.includes(initialPref) ? initialPref : "", city: "", url: "", ig: "", age: "", role: "保護者", email: "", message: "", agree: false });
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setF({ ...f, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value });
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setErr("");
-    if (!f.club.trim() || !f.pref) { setErr("クラブ名と都道府県を入力してください。"); return; }
+    if (!f.club.trim() || !f.pref || !f.age) { setErr("クラブ名・都道府県・年代を入力してください。"); return; }
     if (!f.url.trim() && !f.ig.trim()) { setErr("公式サイトかInstagramのどちらかを入力してください。掲載前の確認に使います。"); return; }
     if (!f.agree) { setErr("プライバシーポリシーへの同意にチェックしてください。"); return; }
     setStatus("submitting");
@@ -33,7 +33,7 @@ export default function ApplyForm({ initialPref = "" }: { initialPref?: string }
       instagram: f.ig.trim().slice(0, 300) || null,
       contact_name: f.role,
       contact_email: f.email.trim().slice(0, 200) || null,
-      message: [f.city.trim() ? `市区町村: ${f.city.trim().slice(0, 40)}` : "", f.message.trim().slice(0, 1000)].filter(Boolean).join("\n") || null,
+      message: [`年代: ${f.age}`, f.city.trim() ? `市区町村: ${f.city.trim().slice(0, 40)}` : "", f.message.trim().slice(0, 1000)].filter(Boolean).join("\n") || null,
     });
     if (error) { setStatus("error"); setErr("送信できませんでした。時間をおいてもう一度お試しください。"); return; }
     setStatus("done");
@@ -43,14 +43,16 @@ export default function ApplyForm({ initialPref = "" }: { initialPref?: string }
     return (
       <div className="kf-card" style={{ padding: 20 }}>
         <div style={{ fontWeight: 800, fontSize: 17, marginBottom: 6 }}>申請を受け付けました</div>
-        <p style={{ margin: 0, fontSize: 14, lineHeight: 1.8 }}>公式サイト・所属リーグを確認したうえで掲載します。確認には1〜2週間ほどかかります。</p>
+        <p style={{ margin: 0, fontSize: 14, lineHeight: 1.8 }}>公式サイト・所属リーグや連盟を確認したうえで掲載します。確認には1〜2週間ほどかかります。</p>
       </div>
     );
   }
 
   return (
     <form onSubmit={onSubmit} className="kf-card" style={{ padding: 20, display: "grid", gap: 14 }}>
-      <div><label style={label} htmlFor="ap-club">クラブ名（必須）</label><input id="ap-club" style={field} value={f.club} onChange={set("club")} maxLength={80} placeholder="例：〇〇FCジュニアユース" /></div>
+      <div><label style={label} htmlFor="ap-club">クラブ名（必須）</label><input id="ap-club" style={field} value={f.club} onChange={set("club")} maxLength={80} placeholder="例：〇〇FC" /></div>
+      <div><label style={label} htmlFor="ap-age">年代（必須）</label>
+        <select id="ap-age" style={field} value={f.age} onChange={set("age")}><option value="">選んでください</option><option>小学生（ジュニア）</option><option>中学生（ジュニアユース）</option><option>小学生・中学生の両方</option></select></div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 14 }}>
         <div><label style={label} htmlFor="ap-pref">都道府県（必須）</label>
           <select id="ap-pref" style={field} value={f.pref} onChange={set("pref")}><option value="">選んでください</option>{PREFS.map((p) => <option key={p} value={p}>{p}</option>)}</select></div>
