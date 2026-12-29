@@ -61,6 +61,20 @@ export default function PartnerPage() {
           料金は税込です。登録から90日間はスタンダードの内容を無料でお使いいただけます。お試し期間が終わっても、掲載は無料で続きます。検索結果や一覧の並び順は料金で変わりません。
         </p>
 
+        <h2 id="spot" style={{ fontSize: 18, fontWeight: 800, margin: "36px 0 10px", color: "var(--kf-primary)" }}>単発告知（PR枠）</h2>
+        <div className="kf-card" style={{ padding: 16, fontSize: 14, lineHeight: 1.9 }}>
+          <p style={{ margin: "0 0 6px", fontWeight: 800 }}>1回 11,000円（税込）・掲載2週間</p>
+          <ul style={{ margin: 0, paddingLeft: 20 }}>
+            <li>セレクション一覧（全国または都道府県別）の上の「PR」枠に、募集の一言とクラブページへのリンクを表示します</li>
+            <li>運営Instagramのストーリーズで1回告知します（「PR」と表示）</li>
+            <li>無料掲載・月額プランのどちらのクラブでも申し込めます</li>
+          </ul>
+          <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--kf-muted)" }}>
+            PR枠は一覧とは別の枠です。一覧の並び順は料金で変わりません。掲載が選考や合否に影響することはありません。
+            枠は都道府県ごとに2件までで、申込順です。お申し込みは<Link href="/contact" style={{ color: "var(--kf-primary)" }}>お問い合わせ</Link>から。
+          </p>
+        </div>
+
         <h2 id="badge" style={{ fontSize: 18, fontWeight: 800, margin: "36px 0 10px", color: "var(--kf-primary)" }}>公式サイトに「掲載中」バナーを貼る</h2>
         <p style={{ fontSize: 14, lineHeight: 1.8, margin: "0 0 10px" }}>
           クラブの公式サイトに次のバナーを貼ると、保護者がクラブページの募集情報や練習場所をすぐに確認できます。貼るかどうかは任意で、掲載の条件ではありません。
