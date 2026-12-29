@@ -5,7 +5,10 @@ import Header from "@/components/Header";
 import BottomNav from "@/components/BottomNav";
 import SiteFooter from "@/components/SiteFooter";
 import AreaClubList from "@/components/AreaClubList";
-import { PREFS, areaPath, areaStats, getPrefClubs, groupByCity, isAreaNorm, MIN_CLUBS_FOR_INDEX, prefBySlug, seasonYear, sortClubs, yen } from "@/lib/area";
+import {
+  PREFS, areaPath, areaStats, getPrefClubs, groupByCity, isAreaNorm, MIN_CLUBS_FOR_INDEX, monthsLabel, prefBySlug, seasonYear,
+  selectionMonthStats, sortClubs, weekdayStats, yen,
+} from "@/lib/area";
 import { getU12Teams, u12Path } from "@/lib/u12";
 import { pageMeta, SITE_URL } from "@/lib/seo";
 
@@ -39,6 +42,8 @@ export default async function PrefAreaPage({ params }: { params: Promise<{ pref:
   const year = seasonYear();
   const stats = areaStats(clubs);
   const cities = groupByCity(clubs);
+  const wd = weekdayStats(clubs);
+  const ms = selectionMonthStats(clubs.flatMap((c) => c.selMonths));
   const noCity = sortClubs(clubs.filter((c) => !isAreaNorm(c.city_norm)));
 
   const ld = [
@@ -68,6 +73,25 @@ export default async function PrefAreaPage({ params }: { params: Promise<{ pref:
             <>月会費が分かっている{stats.withFee}クラブでは{yen(stats.feeMin)}〜{yen(stats.feeMax)}（中央値{yen(stats.feeMedian)}）です。</>
           )}
           {stats.active > 0 && <>いまセレクション・練習会を募集しているのは{stats.active}クラブです。</>}
+        </p>
+
+        {(wd.clubs >= 3 || ms.total >= 3) && (
+          <section className="kf-card" style={{ padding: "12px 14px", margin: "0 0 16px", fontSize: 14, lineHeight: 1.8 }}>
+            <h2 style={{ fontSize: 15, fontWeight: 800, margin: "0 0 4px" }}>{p.name}のジュニアユースのデータ</h2>
+            <ul style={{ margin: 0, paddingLeft: "1.2em" }}>
+              {wd.clubs >= 3 && (
+                <li>平日の練習曜日が分かる{wd.clubs}クラブでは、平日に練習が多いのは{wd.days.slice(0, 3).map((d) => `${d.day}曜（${d.count}クラブ）`).join("・")}です。</li>
+              )}
+              {ms.total >= 3 && ms.top.length > 0 && (
+                <li>これまでに掲載したセレクション・練習会{ms.total}件では、開催が多いのは{monthsLabel(ms.top)}です。翌年度の募集時期の目安になります。</li>
+              )}
+            </ul>
+          </section>
+        )}
+
+        <p style={{ fontSize: 14, margin: "0 0 18px", display: "flex", gap: 14, flexWrap: "wrap" }}>
+          <Link href={`/selection/${p.slug}`} style={{ color: "var(--kf-primary)", fontWeight: 700 }}>{p.name}のセレクション・練習会一覧 →</Link>
+          <Link href="/hiyou" style={{ color: "var(--kf-primary)" }}>都道府県別の月謝の相場 →</Link>
         </p>
 
         {u12 > 0 && (

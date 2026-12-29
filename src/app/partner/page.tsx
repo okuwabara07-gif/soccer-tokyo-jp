@@ -61,6 +61,17 @@ export default function PartnerPage() {
           料金は税込です。登録から90日間はスタンダードの内容を無料でお使いいただけます。お試し期間が終わっても、掲載は無料で続きます。検索結果や一覧の並び順は料金で変わりません。
         </p>
 
+        <h2 id="badge" style={{ fontSize: 18, fontWeight: 800, margin: "36px 0 10px", color: "var(--kf-primary)" }}>公式サイトに「掲載中」バナーを貼る</h2>
+        <p style={{ fontSize: 14, lineHeight: 1.8, margin: "0 0 10px" }}>
+          クラブの公式サイトに次のバナーを貼ると、保護者がクラブページの募集情報や練習場所をすぐに確認できます。貼るかどうかは任意で、掲載の条件ではありません。
+          コードの <code>クラブのURL名</code> は、このサイトのクラブページのアドレス（/clubs/ のあと）に置き換えてください。
+        </p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/badge/keisai.svg" alt="サッカーセレクションに掲載中" width={200} height={56} style={{ display: "block", margin: "0 0 10px" }} />
+        <pre style={{ fontSize: 12, background: "var(--kf-surface)", padding: 12, borderRadius: 8, overflowX: "auto", whiteSpace: "pre-wrap", wordBreak: "break-all" }}>
+{`<a href="https://soccer-selection.jp/clubs/クラブのURL名" target="_blank" rel="noopener"><img src="https://soccer-selection.jp/badge/keisai.svg" alt="サッカーセレクションに掲載中" width="200" height="56"></a>`}
+        </pre>
+
         <h2 id="rules" style={{ fontSize: 18, fontWeight: 800, margin: "36px 0 10px", color: "var(--kf-primary)" }}>掲載のきまり</h2>
         <ul style={{ fontSize: 14, lineHeight: 1.9, paddingLeft: 20, margin: 0 }}>
           <li>登録はクラブの責任者（代表・事務局など）の方にお願いしています。運営が公式サイトやInstagramで確認してから掲載します。</li>
