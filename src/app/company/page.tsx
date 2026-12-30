@@ -115,7 +115,7 @@ export default function CompanyPage() {
         <br />
         Form · soccer-selection.jp/contact
         <br />
-        LINE · @soccer_selection_jp
+        LINE · @641jwqts
       </LegalNote>
 
       <LegalCTA

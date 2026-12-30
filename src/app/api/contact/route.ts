@@ -186,7 +186,7 @@ export async function POST(req: NextRequest) {
           </div>
           <p style="margin-top: 24px; font-size: 12px; color: #0B1F3A; opacity: 0.7; line-height: 1.85;">
             このメールに直接ご返信いただいても問題ありません。<br>
-            お急ぎの場合はLINE公式アカウント <a href="https://line.me/R/ti/p/@soccer_selection_jp" style="color: #06C755;">@soccer_selection_jp</a> よりご連絡ください。
+            お急ぎの場合はLINE公式アカウント <a href="https://line.me/R/ti/p/@641jwqts" style="color: #06C755;">@641jwqts</a> よりご連絡ください。
           </p>
           <hr style="margin-top: 24px; border: none; border-top: 1px solid #0B1F3A; opacity: 0.2;">
           <p style="margin-top: 16px; font-size: 11px; color: #0B1F3A; opacity: 0.5; line-height: 1.7;">

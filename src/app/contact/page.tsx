@@ -97,7 +97,7 @@ export default function ContactPage() {
             className="text-[14px] font-bold text-[#0B1F3A]"
             style={{ fontFamily: FONT_SANS }}
           >
-            @soccer_selection_jp
+            @641jwqts
           </div>
           <div
             className="mt-1 text-[12px] text-[#0B1F3A]/70"
