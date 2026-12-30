@@ -1,5 +1,5 @@
 -- 候補クラブ比較レポート（/report）の希望登録と、ページの閲覧数。
--- 未適用。承認後に適用する。追加のみで、既存のテーブルは変えない。
+-- 2026-12-30 適用済み。追加のみで、既存のテーブルは変えない。
 -- 読み書きは service role だけ（RLSを有効にし、ポリシーは作らない）。
 create table if not exists public.report_wishes (
   id uuid primary key default gen_random_uuid(),

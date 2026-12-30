@@ -142,6 +142,16 @@ export default function PrivacyPage() {
       </LegalBody>
 
       <LegalSectionHead
+        num="05"
+        label="REPORT"
+        title="候補クラブ比較レポートの希望登録に関する取扱い"
+        fig="05.P"
+      />
+      <LegalBody>
+        「候補クラブ比較レポート」の希望登録では、メールアドレス・お子さんの学年の区分・お住まいの市区町村・気になるクラブ・知りたいことを保存します。お子さんの氏名は取得しません。レポートの準備に関するお知らせと、内容を決めるための集計にだけ使い、登録された個人の情報をクラブに提供することはありません。削除を希望する場合は、お問合せフォームからご連絡ください。ページの閲覧数・入力開始数・登録数は、個人を特定しない形で流入元ごとに数えます。
+      </LegalBody>
+
+      <LegalSectionHead
         num="06"
         label="SECURITY"
         title="安全管理"
@@ -178,7 +188,7 @@ export default function PrivacyPage() {
         secondaryHref="/terms"
       />
 
-      <LegalRevisedAt date="2026.12.26" />
+      <LegalRevisedAt date="2026.12.30" />
     </LegalShell>
   );
 }
