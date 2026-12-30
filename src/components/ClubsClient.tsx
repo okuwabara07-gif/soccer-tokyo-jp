@@ -19,6 +19,7 @@ export type ListClub = {
   active?: boolean; // いま募集中
   checked?: string | null; // 情報更新の年月
   linkable?: boolean; // 個別ページがあるか（false なら名前だけ表示。未指定は true 扱い）
+  registered?: boolean; // 公式登録チーム（並び順には使わない）
 };
 
 const PREFS = [
@@ -348,6 +349,9 @@ export default function ClubsClient({ clubs }: { clubs: ListClub[] }) {
                         )}
                         {c.active && (
                           <span style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, color: "#fff", background: "var(--kf-primary)", borderRadius: 999, padding: "1px 8px", whiteSpace: "nowrap" }}>募集中</span>
+                        )}
+                        {c.registered && (
+                          <span title="クラブの責任者が情報を登録し、運営が確認したチームです" style={{ marginLeft: 6, fontSize: 11, fontWeight: 700, color: "var(--kf-primary)", border: "1px solid var(--kf-primary)", borderRadius: 999, padding: "0 7px", whiteSpace: "nowrap" }}>✓ 公式登録</span>
                         )}
                       </div>
                       <button

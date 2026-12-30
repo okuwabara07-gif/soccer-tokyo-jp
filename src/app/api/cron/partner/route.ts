@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
-  admin, effectivePlan, instagramHandle, manageUrl, notifyOnce, notifyOperator, PLAN_LIMITS, SITE, todayJst, type Account,
+  admin, effectivePlan, instagramHandle, manageUrl, notifyOnce, notifyOperator, PERKS, PLAN_LIMITS, SITE, todayJst, type Account,
 } from "@/lib/partner";
 import { addDays, PER_SLIDE, weeklyItems } from "@/lib/weekly";
 
@@ -48,7 +48,7 @@ async function followups(sb: SupabaseClient) {
     .from("content_candidates")
     .select("id,kind,source,club_id,account_id,title,payload,result,decided_at")
     .eq("status", "applied").is("followup_at", null).gte("decided_at", since)
-    .in("kind", ["club_profile", "selection_new", "sns_post"])
+    .in("kind", ["club_profile", "selection_new", "sns_post", "pr_spot"])
     .limit(50);
   const list = cands ?? [];
   // 運営が巡回で見つけた募集も、管理アカウントのあるクラブなら知らせる
@@ -72,6 +72,7 @@ async function followups(sb: SupabaseClient) {
         const { data: club } = await sb.from("clubs").select("slug,name").eq("id", a.club_id ?? c.result).maybeSingle();
         const page = club ? `${SITE}/clubs/${club.slug}` : SITE;
         const plan = effectivePlan(a);
+        const first = !(a as Account & { perk_feature_at?: string | null }).perk_feature_at;
         const trial = a.plan === "free" && plan === "standard" && a.trial_until ? `\n\n${a.trial_until.replaceAll("-", "/")}まではスタンダードプランを無料でお使いいただけます。` : "";
         result = await notifyOnce(sb, a, "approved", `approved:${c.id}`, `${club?.name ?? "チーム"}の掲載を開始しました`,
           [
@@ -81,7 +82,24 @@ async function followups(sb: SupabaseClient) {
             `管理ページ：${a.manage_token ? manageUrl(a.manage_token) : ""}`,
             "", `掲載バッジ（プロフィールや投稿にお使いください）：${club ? `${SITE}/api/og/badge/${club.slug}` : ""}`,
             trial,
+            ...(first ? [
+              "", "【登録特典】",
+              `・${PERKS.pr}（管理ページのホームから申し込めます）`,
+              `・${PERKS.feature}（運営が準備して投稿します）`,
+              "・クラブページと一覧に「✓ 公式登録」を表示します",
+            ] : []),
           ].join("\n"));
+        await featureDraft(sb, a, c.result as string | null).catch((e) => log.push(`feature draft error ${(e as Error).message}`));
+      } else if (c.kind === "pr_spot" && c.result) {
+        const { data: spot } = await sb.from("pr_spots").select("headline,starts_on,ends_on,prefecture").eq("id", c.result).maybeSingle();
+        const period = spot ? `${spot.starts_on.replaceAll("-", "/")}〜${spot.ends_on.replaceAll("-", "/")}` : "";
+        result = await notifyOnce(sb, a, "pr_spot", `pr_spot:${c.id}`, "PR枠の掲載が決まりました",
+          [
+            `単発告知（PR枠）の掲載が決まりました。${period ? `期間：${period}` : ""}`,
+            spot ? `告知：${spot.headline}` : "",
+            `表示場所：セレクション一覧（${spot?.prefecture ?? "全国"}）の上の「PR」枠`,
+            a.manage_token ? `\n管理ページ：${manageUrl(a.manage_token)}` : "",
+          ].filter(Boolean).join("\n"));
       } else if (c.kind === "selection_new" && c.result) {
         const plan = effectivePlan(a);
         const month = todayJst().slice(0, 7);
@@ -105,6 +123,44 @@ async function followups(sb: SupabaseClient) {
     await sb.from("content_candidates").update({ followup_at: new Date().toISOString(), followup_result: result }).eq("id", c.id);
     log.push(`followup ${c.kind} ${c.id}: ${result}`);
   }
+}
+
+// ---- 1b) 登録特典：運営インスタでの単独紹介の下書き（1アカウント1回。承認待ちに入るだけ） ----
+async function featureDraft(sb: SupabaseClient, a: Account, clubIdHint: string | null) {
+  const { data: acc } = await sb.from("club_accounts").select("perk_feature_at,club_id").eq("id", a.id).maybeSingle();
+  if (!acc || acc.perk_feature_at) return;
+  const clubId = acc.club_id ?? clubIdHint;
+  if (!clubId) return;
+  const { data: club } = await sb.from("clubs")
+    .select("id,slug,name,prefecture,city,intro,practice_days,instagram,photos").eq("id", clubId).maybeSingle();
+  if (!club) return;
+  const photos = (Array.isArray(club.photos) ? club.photos : []).map((p: { url?: string }) => p?.url).filter((u: unknown): u is string => typeof u === "string");
+  const images = [`${SITE}/api/og/badge/${club.slug}`, ...photos].slice(0, 10);
+  const handle = instagramHandle(club.instagram);
+  const intro = (club.intro ?? "").replace(/\s+/g, " ").slice(0, 300);
+  const caption = [
+    `【掲載チームの紹介】${club.name}（${club.prefecture.replace(/[都府県]$/, "")}${club.city ? `・${club.city}` : ""}）`,
+    "",
+    intro,
+    club.practice_days ? `\n練習日：${club.practice_days}` : "",
+    "",
+    "募集情報・練習場所はプロフィールのリンク（soccer-selection.jp）から。参加前に必ずクラブの公式情報をご確認ください。",
+    "※クラブから提供いただいた情報をもとにした、掲載チームの紹介です",
+    handle ? `\n@${handle}` : "",
+    "#ジュニアユース #少年サッカー #セレクション #練習会",
+  ].filter((l, idx, arr) => !(l === "" && arr[idx - 1] === "")).join("\n");
+  const { data: cand, error } = await sb.rpc("add_partner_candidate", {
+    p_kind: "sns_post", p_club_id: club.id, p_account_id: a.id, p_title: `インスタ投稿：掲載チームの単独紹介（${club.name}・登録特典）`,
+    p_payload: { images, caption, feature: true }, p_evidence: `${SITE}/clubs/${club.slug}`, p_source: "system",
+  });
+  if (error) throw new Error(error.message);
+  await sb.from("club_accounts").update({ perk_feature_at: new Date().toISOString() }).eq("id", a.id);
+  const c = Array.isArray(cand) ? cand[0] : cand;
+  await notifyOperator(`[soccer-selection] 単独紹介の下書き（${club.name}・登録特典）`,
+    [`画像：\n${images.join("\n")}`, images.length < 2 ? "\n※写真が無いため画像が1枚です。カルーセル投稿には2枚以上必要なので、写真を足すか手動で投稿してください。" : "", "", `キャプション：\n${caption}`, "",
+      `承認: select apply_content_candidate(id) from content_candidates where batch='${c?.batch}' and seq=${c?.seq};`,
+      "承認後、翌日の定期処理で投稿されます。"].join("\n")).catch(() => null);
+  log.push(`feature draft ${club.slug} ${c?.batch}/${c?.seq}`);
 }
 
 // ---- 2) 運営インスタへの投稿（カルーセル） ----

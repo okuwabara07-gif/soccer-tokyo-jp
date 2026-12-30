@@ -7,6 +7,13 @@ const field: React.CSSProperties = { width: "100%", minHeight: 44, border: "1px 
 const label: React.CSSProperties = { display: "block", fontSize: 13, fontWeight: 700, margin: "14px 0 4px" };
 const hint: React.CSSProperties = { fontSize: 12, color: "var(--kf-muted)", margin: "4px 0 0", lineHeight: 1.6 };
 
+const DETAILS: ["coaching_policy" | "achievements" | "annual_schedule" | "fee_detail", string, string][] = [
+  ["coaching_policy", "指導方針", "大切にしていること、練習の進め方、学年ごとの方針など"],
+  ["achievements", "主な実績・卒団後の進路", "大会の成績や、卒団生の主な進路（個人名は書かないでください）"],
+  ["annual_schedule", "年間の予定", "例：4月 新チーム始動／8月 夏合宿／10月 練習会／1月 セレクション"],
+  ["fee_detail", "費用の内訳", "月謝のほか、入会金・ユニフォーム代・遠征費・合宿費の目安など"],
+];
+
 type Club = { id: string; slug: string; name: string; prefecture: string; city: string | null };
 type Photo = { file: File; preview: string; caption: string };
 
@@ -41,7 +48,9 @@ export default function RegisterForm({ invite = "", lu = "", manage = "", maxPho
     club_name: "", prefecture: "", city: "", team_gender: "boys", contact_name: "", contact_email: "",
     official_url: "", instagram: "", line_url: "", contact_url: "", practice_days: "", practice_ground: "",
     nearest_station: "", monthly_fee: "", intro: "", website_hp: "",
+    coaching_policy: "", achievements: "", annual_schedule: "", fee_detail: "",
   });
+  const [faq, setFaq] = useState<{ q: string; a: string }[]>([{ q: "", a: "" }]);
   const [agree, setAgree] = useState(false);
   const [consent, setConsent] = useState(false);
   const [photos, setPhotos] = useState<Photo[]>([]);
@@ -90,6 +99,7 @@ export default function RegisterForm({ invite = "", lu = "", manage = "", maxPho
           ...f,
           club_name: club?.name || f.club_name, prefecture: club?.prefecture || f.prefecture, club_id: club?.id,
           photos: photoPaths.map((path, i) => ({ path, caption: photos[i].caption })), logo_path: logoPath,
+          faq: faq.filter((x) => x.q.trim() && x.a.trim()),
           photo_consent: consent, agree, t: invite, lu, manage_token: manage || undefined,
         }),
       });
@@ -186,6 +196,31 @@ export default function RegisterForm({ invite = "", lu = "", manage = "", maxPho
       <p style={hint}>入れると、ページに「LINEで問い合わせる」ボタンが付きます。</p>
       <label style={label}>問い合わせフォームのURL</label>
       <input style={field} value={f.contact_url} onChange={set("contact_url")} placeholder="https://" />
+
+      <h2 style={{ fontSize: 16, fontWeight: 800, margin: "28px 0 0", color: "var(--kf-primary)" }}>もっと詳しく（任意）</h2>
+      <p style={hint}>入力した項目だけクラブページに表示されます。あとから管理ページで足すこともできます。</p>
+      {DETAILS.map(([k, t, ph]) => (
+        <div key={k}>
+          <label style={label}>{t}（400字まで）</label>
+          <textarea style={{ ...field, minHeight: 90 }} value={f[k]} onChange={set(k)} placeholder={ph} maxLength={400} />
+        </div>
+      ))}
+      <label style={label}>よくある質問（5つまで）</label>
+      {faq.map((x, i) => (
+        <div key={i} className="kf-card" style={{ padding: 10, marginTop: 6 }}>
+          <input style={field} value={x.q} maxLength={80} placeholder="質問（例：初心者でも入れますか？）"
+            onChange={(e) => setFaq(faq.map((y, j) => (j === i ? { ...y, q: e.target.value } : y)))} />
+          <textarea style={{ ...field, minHeight: 70, marginTop: 6 }} value={x.a} maxLength={300} placeholder="回答"
+            onChange={(e) => setFaq(faq.map((y, j) => (j === i ? { ...y, a: e.target.value } : y)))} />
+          {faq.length > 1 && (
+            <button type="button" onClick={() => setFaq(faq.filter((_, j) => j !== i))} style={{ fontSize: 12, color: "var(--kf-danger)", background: "none", border: 0, marginTop: 4 }}>この質問を外す</button>
+          )}
+        </div>
+      ))}
+      {faq.length < 5 && (
+        <button type="button" onClick={() => setFaq([...faq, { q: "", a: "" }])} className="kf-btn kf-btn--ghost" style={{ padding: "6px 12px", fontSize: 13, marginTop: 8 }}>＋ 質問を足す</button>
+      )}
+      {manage && <p style={hint}>質問を入力して送ると、今の「よくある質問」と入れ替わります。</p>}
 
       <label style={label}>ロゴ</label>
       <input type="file" accept="image/*" onChange={(e) => setLogo(e.target.files?.[0] ?? null)} />

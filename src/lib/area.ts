@@ -98,6 +98,8 @@ export type AreaClub = {
   /** 公開中の募集（過去分を含む）の開催月（1〜12）。日付のある募集だけ。例年の募集時期の集計に使う */
   selMonths: number[];
   indexable: boolean;
+  /** 公式登録チーム（クラブの責任者が登録し、運営が確認済み）。並び順には使わない */
+  registered: boolean;
 };
 
 export type CityGroup = {
@@ -119,8 +121,9 @@ async function fetchAll<T>(build: (from: number, to: number) => PromiseLike<{ da
   return out;
 }
 
-type ClubRow = Omit<AreaClub, "league" | "league_block" | "league_tier" | "league_season" | "activeSelections" | "selMonths" | "indexable"> & {
+type ClubRow = Omit<AreaClub, "league" | "league_block" | "league_tier" | "league_season" | "activeSelections" | "selMonths" | "indexable" | "registered"> & {
   team_gender: string | null;
+  partner_plan: string | null;
   intro: string | null;
 };
 
@@ -134,7 +137,7 @@ export const getPrefClubsHourly = unstable_cache(
     if (!clubs.length) throw new Error(`clubs: ${prefName} を取得できませんでした`);
     return clubs;
   },
-  ["area-pref-clubs-v2"],
+  ["area-pref-clubs-v3"],
   { revalidate: 3600 }
 );
 
@@ -146,7 +149,7 @@ async function loadClubs(prefName: string | null): Promise<AreaClub[]> {
     let q = supabase
       .from("clubs")
       .select(
-        "id,slug,name,name_kana,prefecture,club_type,city,city_norm,monthly_fee,practice_days,practice_ground,nearest_station,notes,strength_label,official_url,last_checked_at,updated_at,team_gender,intro"
+        "id,slug,name,name_kana,prefecture,club_type,city,city_norm,monthly_fee,practice_days,practice_ground,nearest_station,notes,strength_label,official_url,last_checked_at,updated_at,team_gender,intro,partner_plan"
       )
       .eq("is_published", true);
     if (prefName) q = q.eq("prefecture", prefName);
@@ -217,6 +220,7 @@ async function loadClubs(prefName: string | null): Promise<AreaClub[]> {
       activeSelections: cs.filter((s) => isActiveSelection(s, today)).length,
       selMonths: cs.filter((s) => !!s.event_date).map((s) => Number((s.event_date as string).slice(5, 7))),
       indexable: isClubIndexable(c, cs, today),
+      registered: !!c.partner_plan && c.partner_plan !== "none",
     };
   });
 }

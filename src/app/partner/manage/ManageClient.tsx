@@ -13,6 +13,7 @@ type Me = {
   selections: { id: string; title: string | null; selection_type: string | null; event_date: string | null; event_date_end: string | null; status: string }[];
   submissions: { kind: string; title: string; status: string; created_at: string }[];
   stats: { views30: number; clicks30?: number };
+  perks?: { pr: { used_at: string | null; pending: boolean; available: boolean }; feature: { at: string | null } };
 };
 
 const PLAN = { free: "無料", standard: "スタンダード", premium: "プレミアム" } as Record<string, string>;
@@ -65,6 +66,7 @@ export default function ManageClient({ token, paid, scout }: { token: string; pa
             ページの閲覧：{me.stats.views30}回
             {me.stats.clicks30 !== undefined ? <><br />公式サイト・LINE・申込へのクリック：{me.stats.clicks30}回</> : <><br /><span style={{ fontSize: 13, color: "var(--kf-muted)" }}>クリック数はスタンダードプランで見られます。</span></>}
           </div>
+          {me.perks && <PerkBox token={token} me={me} />}
           <h2 style={h2}>掲載ページとバッジ</h2>
           <div className="kf-card" style={{ padding: 16, fontSize: 14, lineHeight: 1.9 }}>
             {me.page_url && <a href={me.page_url} target="_blank" rel="noopener" style={{ color: "var(--kf-primary)", wordBreak: "break-all" }}>{me.page_url}</a>}
@@ -160,6 +162,63 @@ function SelectionForm({ token }: { token: string }) {
       {msg && <p style={{ fontSize: 14, marginTop: 12 }}>{msg}</p>}
       <button type="submit" disabled={sending} className="kf-btn kf-btn--primary" style={{ width: "100%", minHeight: 48, marginTop: 14 }}>{sending ? "送信中…" : "登録する"}</button>
     </form>
+  );
+}
+
+function PerkBox({ token, me }: { token: string; me: Me }) {
+  const pr = me.perks!.pr;
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ headline: "", starts_on: "", selection_id: "" });
+  const [msg, setMsg] = useState("");
+  const [sending, setSending] = useState(false);
+  const [done, setDone] = useState(false);
+  async function submit(e: FormEvent) {
+    e.preventDefault();
+    setSending(true);
+    const r = await fetch("/api/partner/pr-perk", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...f, manage_token: token }) });
+    const j = await r.json().catch(() => ({}));
+    setSending(false);
+    if (r.ok) { setDone(true); setMsg("受け付けました。運営が確認して掲載します（枠が埋まっている期間は日程をご相談します）。"); }
+    else setMsg(j.error || "送信できませんでした。");
+  }
+  const published = me.selections.filter((s) => s.status === "published");
+  return (
+    <>
+      <h2 style={h2}>登録特典</h2>
+      <div className="kf-card" style={{ padding: 16, fontSize: 14, lineHeight: 1.9 }}>
+        <ul style={{ margin: 0, paddingLeft: 18 }}>
+          <li>
+            単発告知（PR枠・2週間）を1回無料：
+            {pr.used_at ? "ご利用済み" : pr.pending || done ? "確認中" : "未使用"}
+          </li>
+          <li>運営Instagramでの単独紹介を1回：{me.perks!.feature.at ? "準備しました（運営が確認してから投稿します）" : "掲載開始後に運営が準備します"}</li>
+          <li>クラブページと一覧に「✓ 公式登録」を表示</li>
+        </ul>
+        {pr.available && !done && !open && (
+          <button type="button" onClick={() => setOpen(true)} className="kf-btn kf-btn--primary" style={{ padding: "8px 14px", marginTop: 10 }}>PR枠を申し込む（無料）</button>
+        )}
+        {open && !done && (
+          <form onSubmit={submit} style={{ marginTop: 8 }}>
+            <label style={label}>告知の一言（60字まで）*</label>
+            <input style={field} maxLength={60} value={f.headline} onChange={(e) => setF({ ...f, headline: e.target.value })} placeholder="例：新中1の練習会を2月に開催。初めての方も歓迎です" />
+            <label style={label}>開始日（2週間表示）</label>
+            <input style={field} type="date" value={f.starts_on} onChange={(e) => setF({ ...f, starts_on: e.target.value })} />
+            {published.length > 0 && (
+              <>
+                <label style={label}>関係する募集（任意）</label>
+                <select style={field} value={f.selection_id} onChange={(e) => setF({ ...f, selection_id: e.target.value })}>
+                  <option value="">選ばない</option>
+                  {published.map((s) => <option key={s.id} value={s.id}>{s.title || s.selection_type}{s.event_date ? `（${s.event_date.replaceAll("-", "/")}）` : ""}</option>)}
+                </select>
+              </>
+            )}
+            <p style={{ fontSize: 12, color: "var(--kf-muted)", margin: "8px 0 0" }}>セレクション一覧の上の「PR」枠に表示します。一覧の並び順は変わりません。枠は都道府県ごとに同時2件までです。</p>
+            <button type="submit" disabled={sending} className="kf-btn kf-btn--primary" style={{ width: "100%", minHeight: 44, marginTop: 10 }}>{sending ? "送信中…" : "申し込む"}</button>
+          </form>
+        )}
+        {msg && <p style={{ fontSize: 14, margin: "8px 0 0" }}>{msg}</p>}
+      </div>
+    </>
   );
 }
 

@@ -31,6 +31,11 @@ export default function AreaClubList({ clubs }: { clubs: AreaClub[] }) {
                 <span style={{ fontWeight: 800, fontSize: 15, color: "var(--kf-text)" }}>{c.name}</span>
               )}
               <span style={{ fontSize: 11, color: "var(--kf-muted)" }}>{TYPE_LABEL[c.club_type] ?? ""}</span>
+              {c.registered && (
+                <span title="クラブの責任者が情報を登録し、運営が確認したチームです" style={{ fontSize: 11, fontWeight: 700, color: "var(--kf-primary)", border: "1px solid var(--kf-primary)", borderRadius: 999, padding: "0 7px" }}>
+                  ✓ 公式登録
+                </span>
+              )}
               {c.activeSelections > 0 && (
                 <span style={{ fontSize: 11, fontWeight: 700, color: "#fff", background: "var(--kf-primary)", borderRadius: 999, padding: "1px 8px" }}>
                   募集中

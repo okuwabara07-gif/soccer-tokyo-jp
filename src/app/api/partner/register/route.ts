@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  admin, accountByManageToken, clean, cleanMultiline, cleanUrl, instagramUrl, newToken, notifyOperator,
+  admin, accountByManageToken, clean, cleanFaq, cleanMultiline, cleanUrl, instagramUrl, newToken, notifyOperator,
   PLAN_LIMITS, PREFS, slugify, verifyLineUser, effectivePlan, todayJst, SITE,
 } from "@/lib/partner";
 
@@ -62,6 +62,11 @@ export async function POST(req: NextRequest) {
     nearest_station: clean(b.nearest_station, 60),
     monthly_fee: fee > 0 && fee < 200000 ? fee : null,
     intro: cleanMultiline(b.intro, 600),
+    coaching_policy: cleanMultiline(b.coaching_policy, 400),
+    achievements: cleanMultiline(b.achievements, 400),
+    annual_schedule: cleanMultiline(b.annual_schedule, 400),
+    fee_detail: cleanMultiline(b.fee_detail, 400),
+    faq: cleanFaq(b.faq).length ? cleanFaq(b.faq) : null,
     logo_url: logo,
     photos: photos.map((p) => ({ url: pub(p.path), caption: clean(p.caption, 60) })),
   };

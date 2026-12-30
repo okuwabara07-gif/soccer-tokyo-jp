@@ -35,6 +35,7 @@ export default async function ClubsPage() {
     active: c.activeSelections > 0,
     checked: checkedMonth(c),
     linkable: c.indexable,
+    registered: c.registered,
   }));
 
   return (

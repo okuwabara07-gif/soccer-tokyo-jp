@@ -29,6 +29,14 @@ export async function GET(req: NextRequest) {
     .select("kind,title,status,created_at,decided_at")
     .eq("account_id", a.id).order("created_at", { ascending: false }).limit(10);
 
+  // 登録特典（PR枠1回・インスタ単独紹介1回）
+  const acc = a as typeof a & { perk_pr_used_at?: string | null; perk_feature_at?: string | null };
+  const prPending = (pending ?? []).some((p) => p.kind === "pr_spot" && p.status === "new");
+  const perks = {
+    pr: { used_at: acc.perk_pr_used_at ?? null, pending: prPending, available: a.status === "active" && !!a.club_id && !acc.perk_pr_used_at && !prPending },
+    feature: { at: acc.perk_feature_at ?? null },
+  };
+
   return NextResponse.json({
     account: {
       status: a.status, plan: a.plan, effective_plan: plan, plan_status: a.plan_status, trial_until: a.trial_until,
@@ -40,6 +48,7 @@ export async function GET(req: NextRequest) {
     badge_url: club ? `${SITE}/api/og/badge/${club.slug}` : null,
     selections,
     submissions: pending ?? [],
+    perks,
     stats: PLAN_LIMITS[plan].reportDetail ? stats : { views30: stats.views30 },
   });
 }

@@ -12,6 +12,8 @@ export const metadata = pageMeta(
 
 const ROWS: [string, string, string, string][] = [
   ["チーム紹介ページ", "写真3枚まで", "写真20枚まで", "〇"],
+  ["指導方針・実績・年間予定・費用内訳・Q&A", "〇", "〇", "〇"],
+  ["「✓ 公式登録」表示", "〇", "〇", "〇"],
   ["セレクション・練習会の掲載", "〇", "〇", "〇"],
   ["LINE・問い合わせボタン", "〇", "〇", "〇"],
   ["掲載バッジ・更新のご案内", "〇", "〇", "〇"],
@@ -48,6 +50,18 @@ export default function PartnerPage() {
           <li>届いた管理ページから、セレクション・練習会を登録。告知画像をお届けします</li>
         </ol>
 
+        <h2 id="tokuten" style={{ fontSize: 18, fontWeight: 800, margin: "36px 0 10px", color: "var(--kf-primary)" }}>登録特典（無料）</h2>
+        <div className="kf-card" style={{ padding: 16, fontSize: 14, lineHeight: 1.9 }}>
+          <p style={{ margin: "0 0 6px" }}>登録して掲載が始まったクラブには、次の特典をお付けします。</p>
+          <ul style={{ margin: 0, paddingLeft: 20 }}>
+            <li><strong>「✓ 公式登録」表示</strong>：クラブページと一覧のクラブ名の横に表示します（並び順は変わりません）</li>
+            <li><strong>単発告知（PR枠・2週間）を1回無料</strong>：通常11,000円（税込）。管理ページから申し込めます</li>
+            <li><strong>運営Instagramでの単独紹介を1回</strong>：登録いただいた紹介文・写真をもとに運営が作り、確認のうえ投稿します</li>
+            <li><strong>紹介項目の追加</strong>：指導方針・主な実績・年間の予定・費用の内訳・よくある質問を、クラブページに載せられます</li>
+          </ul>
+          <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--kf-muted)" }}>PR枠・単独紹介には「PR」「掲載チームの紹介」と表示します。PR枠は都道府県ごとに同時2件までのため、日程をご相談することがあります。</p>
+        </div>
+
         <h2 style={{ fontSize: 18, fontWeight: 800, margin: "36px 0 10px", color: "var(--kf-primary)" }}>プラン</h2>
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", background: "#fff", borderRadius: 12, minWidth: 560 }}>
@@ -67,6 +81,7 @@ export default function PartnerPage() {
           <ul style={{ margin: 0, paddingLeft: 20 }}>
             <li>セレクション一覧（全国または都道府県別）の上の「PR」枠に、募集の一言とクラブページへのリンクを表示します</li>
             <li>運営Instagramのストーリーズで1回告知します（「PR」と表示）</li>
+            <li>登録特典として、掲載中のクラブは1回無料で申し込めます（管理ページから）</li>
             <li>無料掲載・月額プランのどちらのクラブでも申し込めます</li>
           </ul>
           <p style={{ margin: "8px 0 0", fontSize: 13, color: "var(--kf-muted)" }}>

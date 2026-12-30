@@ -212,6 +212,22 @@ export function cleanMultiline(v: unknown, max = 1000): string | null {
   const s = v.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, " ").trim();
   return s ? s.slice(0, max) : null;
 }
+// よくある質問（最大5件。質問80字・回答300字）
+export const FAQ_MAX = 5;
+export function cleanFaq(v: unknown): { q: string; a: string }[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .map((x) => ({ q: clean((x as { q?: unknown })?.q, 80), a: cleanMultiline((x as { a?: unknown })?.a, 300) }))
+    .filter((x): x is { q: string; a: string } => !!x.q && !!x.a)
+    .slice(0, FAQ_MAX);
+}
+
+// 登録特典（承認された登録チームに1回ずつ）
+export const PERKS = {
+  pr: "単発告知（PR枠・2週間）を1回無料",
+  feature: "運営Instagramでの単独紹介を1回",
+} as const;
+
 export function cleanUrl(v: unknown): string | null {
   const s = clean(v, 300);
   if (!s) return null;

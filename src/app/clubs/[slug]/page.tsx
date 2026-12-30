@@ -70,6 +70,8 @@ type ClubExtra = {
   intro?: string | null; line_url?: string | null; contact_url?: string | null; logo_url?: string | null;
   photos?: { url: string; caption?: string | null }[] | null; partner_plan?: string | null;
   city_norm?: string | null;
+  coaching_policy?: string | null; achievements?: string | null; annual_schedule?: string | null; fee_detail?: string | null;
+  faq?: { q: string; a: string }[] | null;
 };
 
 // v_page_club に含まれない列（公式サイトで確認した費用・所属の補足など）を clubs から取る
@@ -77,7 +79,7 @@ async function getClubExtra(clubId?: string): Promise<ClubExtra> {
   if (!clubId) return { notes: null, updated_at: null };
   const { data, error } = await supabase
     .from("clubs")
-    .select("notes,updated_at,team_gender,intro,line_url,contact_url,logo_url,photos,partner_plan,city_norm")
+    .select("notes,updated_at,team_gender,intro,line_url,contact_url,logo_url,photos,partner_plan,city_norm,coaching_policy,achievements,annual_schedule,fee_detail,faq")
     .eq("id", clubId)
     .maybeSingle();
   if (error) console.error("[getClubExtra] error:", error);
@@ -203,6 +205,14 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
   const photoLimit = extra.partner_plan === "standard" || extra.partner_plan === "premium" ? 20 : 3;
   const photos = (Array.isArray(extra.photos) ? extra.photos : []).filter((p) => p && typeof p.url === "string").slice(0, photoLimit);
   const intro = extra.intro || club.description || "";
+  const registered = !!extra.partner_plan && extra.partner_plan !== "none";
+  const details = ([
+    ["指導方針", extra.coaching_policy],
+    ["主な実績・卒団後の進路", extra.achievements],
+    ["年間の予定", extra.annual_schedule],
+    ["費用の内訳", extra.fee_detail],
+  ] as [string, string | null | undefined][]).filter((d): d is [string, string] => !!d[1]);
+  const faq = (Array.isArray(extra.faq) ? extra.faq : []).filter((x) => x && x.q && x.a).slice(0, 5);
   const checkedLabel = extra.updated_at ? `${new Date(extra.updated_at).getFullYear()}年${new Date(extra.updated_at).getMonth() + 1}月` : "";
   const leagueLabel = [club.league, club.block].filter(Boolean).join(" ");
   // 例年の募集時期：過去に掲載した募集（日付のあるもの）の開催月
@@ -252,7 +262,11 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
           )}
           <h1 style={{ fontSize: 26, fontWeight: 800, margin: 0 }}>{club.name}</h1>
           {girls && <span style={{ fontSize: 12, fontWeight: 700, padding: "3px 10px", borderRadius: 999, background: "var(--kf-primary)", color: "#fff" }}>女子チーム</span>}
+          {registered && <RegisteredBadge />}
         </div>
+        {registered && (
+          <p style={{ fontSize: 12, color: "var(--kf-muted)", margin: "2px 0 0" }}>公式登録チーム：クラブの責任者が情報を登録し、運営が確認しています。</p>
+        )}
 
         {club.name_kana && <div style={{ fontSize: 13, color: "var(--kf-muted)" }}>{club.name_kana}</div>}
         <p style={{ fontSize: 13, color: "var(--kf-muted)", marginTop: 6 }}>
@@ -396,6 +410,30 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
           </section>
         )}
 
+        {details.map(([title, body]) => (
+          <section key={title} style={{ marginTop: 24, borderTop: "1px solid var(--kf-border)", paddingTop: 20 }}>
+            <h2 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 12px", color: "var(--kf-primary)" }}>{title}</h2>
+            <p style={{ fontSize: 14, lineHeight: 1.8, whiteSpace: "pre-line", margin: 0 }}>{body}</p>
+          </section>
+        ))}
+
+        {faq.length > 0 && (
+          <section style={{ marginTop: 24, borderTop: "1px solid var(--kf-border)", paddingTop: 20 }}>
+            <h2 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 12px", color: "var(--kf-primary)" }}>よくある質問</h2>
+            <div style={{ display: "grid", gap: 8 }}>
+              {faq.map((x, i) => (
+                <details key={i} className="kf-card" style={{ padding: "10px 14px" }} open={i === 0}>
+                  <summary style={{ fontSize: 14, fontWeight: 700, cursor: "pointer" }}>Q. {x.q}</summary>
+                  <p style={{ fontSize: 14, lineHeight: 1.8, whiteSpace: "pre-line", margin: "8px 0 0" }}>{x.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
+        {(details.length > 0 || faq.length > 0) && (
+          <p style={{ fontSize: 12, color: "var(--kf-muted)", marginTop: 8 }}>※上の項目はクラブから提供いただいた内容です。最新の情報はクラブの公式情報をご確認ください。</p>
+        )}
+
         <section style={{ marginTop: 24, borderTop: "1px solid var(--kf-border)", paddingTop: 20 }}>
           <h2 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 12px", color: "var(--kf-primary)" }}>公式情報</h2>
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
@@ -464,5 +502,13 @@ export default async function ClubDetailPage({ params }: { params: Promise<{ slu
       <SiteFooter />
       <BottomNav />
     </div>
+  );
+}
+
+function RegisteredBadge() {
+  return (
+    <span title="クラブの責任者が情報を登録し、運営が確認したチームです" style={{ fontSize: 12, fontWeight: 700, padding: "3px 10px", borderRadius: 999, background: "#fff", color: "var(--kf-primary)", border: "1px solid var(--kf-primary)", whiteSpace: "nowrap" }}>
+      ✓ 公式登録
+    </span>
   );
 }
