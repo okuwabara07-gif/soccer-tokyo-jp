@@ -73,6 +73,8 @@ export default async function PrefSelectionPage({ params }: { params: Promise<{ 
   const year = intakeYearNow();
   const dated = u15.filter((s) => s.event_date);
   const anytime = u15.filter((s) => !s.event_date);
+  const latest = [...current, ...past].map((s) => s.updated_at).filter(Boolean).sort().at(-1);
+  const updatedLabel = latest ? new Date(latest).toLocaleDateString("ja-JP", { timeZone: "Asia/Tokyo", year: "numeric", month: "long", day: "numeric" }) : "";
   const months = selectionMonthStats([...current, ...past].filter((s) => s.band === "u15" && s.event_date).map((s) => Number(s.event_date.slice(5, 7))));
   const others = PREFS.filter((x) => x.region === p.region && x.slug !== p.slug);
 
@@ -102,6 +104,7 @@ export default async function PrefSelectionPage({ params }: { params: Promise<{ 
             {u15.length > 0 && <>（日程が決まっているもの{dated.length}件、随時受付{anytime.length}件）</>}。
             {months.total >= 3 && months.top.length > 0 && <>これまでに掲載した{months.total}件では、開催が多いのは{monthsLabel(months.top)}です。</>}
           </p>
+          {updatedLabel && <p style={{ margin: "6px 0 0", fontSize: 13, color: "var(--kf-muted)" }}>募集情報の最終更新：{updatedLabel}</p>}
           <p style={{ margin: "6px 0 0", fontSize: 13 }}>
             <Link href={areaPath(p.slug)} style={{ color: "var(--kf-primary)" }}>{p.name}のクラブ一覧（練習場所・月謝・所属リーグ）→</Link>
           </p>

@@ -103,6 +103,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${BASE}/life/ikusei`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/life/stats`, changeFrequency: "weekly", priority: 0.4 },
     { url: `${BASE}/life/world`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
+    { url: `${BASE}/partner`, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/clubs/apply`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE}/books`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },
     { url: `${BASE}/books/oyako-soccer-note`, lastModified: now, changeFrequency: "monthly", priority: 0.6 },

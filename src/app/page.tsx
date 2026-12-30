@@ -315,6 +315,17 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* クラブ関係者向け */}
+      <section className="kf-container" style={{ padding: "16px 16px 0" }}>
+        <Link href="/partner" className="kf-card" style={{ padding: "18px 24px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16, textDecoration: "none", color: "var(--kf-text)" }}>
+          <span>
+            <span style={{ display: "block", fontSize: 16, fontWeight: 800 }}>クラブ・チームの方へ</span>
+            <span style={{ display: "block", fontSize: 13, color: "var(--kf-muted)", marginTop: 2 }}>チーム紹介とセレクション情報を無料で掲載できます</span>
+          </span>
+          <span aria-hidden="true">›</span>
+        </Link>
+      </section>
+
       <section style={{ background:"var(--kf-surface)", borderTop:"1px solid var(--kf-border)", marginTop:48, padding:"56px 0" }}>
         <div className="kf-container">
           <div style={{ textAlign:"center", marginBottom:28 }}>

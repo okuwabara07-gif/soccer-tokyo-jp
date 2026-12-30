@@ -31,6 +31,7 @@ export type PrefSelection = {
   venue: string;
   source_url: string | null;
   band: GradeBand;
+  updated_at: string;
 };
 
 type Row = {
@@ -45,6 +46,7 @@ type Row = {
   apply_deadline: string | null;
   venue: string | null;
   source_url: string | null;
+  updated_at: string | null;
   clubs: { slug: string; name: string; city: string | null; team_gender: string | null } | null;
 };
 
@@ -52,7 +54,7 @@ async function load(prefName: string): Promise<{ current: PrefSelection[]; past:
   const { data, error } = await supabase
     .from("selections")
     .select(
-      "id,selection_type,title,target_grade,intake_year,event_date,event_date_end,event_time,apply_deadline,venue,source_url,clubs!inner(slug,name,city,team_gender,prefecture,is_published)"
+      "id,selection_type,title,target_grade,intake_year,event_date,event_date_end,event_time,apply_deadline,venue,source_url,updated_at,clubs!inner(slug,name,city,team_gender,prefecture,is_published)"
     )
     .eq("status", "published")
     .eq("clubs.is_published", true)
@@ -78,6 +80,7 @@ async function load(prefName: string): Promise<{ current: PrefSelection[]; past:
     venue: r.venue ?? "",
     source_url: safeSourceUrl(r.source_url),
     band: gradeBand(r.target_grade),
+    updated_at: r.updated_at ?? "",
   }));
   const today = todayJst();
   const active = (x: PrefSelection) => isActiveSelection({ event_date: x.event_date || null, event_date_end: x.event_date_end || null }, today);
@@ -89,7 +92,7 @@ async function load(prefName: string): Promise<{ current: PrefSelection[]; past:
 }
 
 /** 1時間キャッシュ。取得に失敗したときは例外にして、空の結果を残さない */
-export const getPrefSelections = unstable_cache(load, ["pref-selections-v1"], { revalidate: 3600 });
+export const getPrefSelections = unstable_cache(load, ["pref-selections-v2"], { revalidate: 3600 });
 
 /** 一覧の対象年度：新中1の募集は4月の入団に向けて前年度中に行われるので、表示中の年度＋1 */
 export function intakeYearNow(): number {

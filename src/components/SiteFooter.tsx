@@ -30,6 +30,7 @@ const LINKS = {
     { href: "/selection", label: "セレクション情報" },
     { href: "/foot-check", label: "AI診断" },
     { href: "/member", label: "料金プラン" },
+    { href: "/partner", label: "クラブ・チームの方へ（掲載無料）" },
   ],
 };
 

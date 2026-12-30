@@ -7,7 +7,7 @@ import { pageMeta } from "@/lib/seo";
 export const metadata = pageMeta(
   "/partner",
   "クラブ・チームの方へ（掲載は無料） | サッカーセレクション",
-  "関東・関西のジュニアユース・ジュニアのクラブは無料で掲載できます。チーム紹介・写真・セレクション情報を登録すると、告知画像の作成や閲覧レポートもお届けします。"
+  "全国のジュニアユース・ジュニアのクラブは無料で掲載できます。チーム紹介・写真・セレクション情報を登録すると、告知画像の作成や閲覧レポートもお届けします。"
 );
 
 const ROWS: [string, string, string, string][] = [
@@ -32,7 +32,7 @@ export default function PartnerPage() {
       <main className="kf-container" style={{ padding: "24px 16px 56px", maxWidth: 820 }}>
         <h1 style={{ fontSize: 26, fontWeight: 800, margin: "0 0 10px", lineHeight: 1.4 }}>無料で、来年度の新入団生に届く。</h1>
         <p style={{ fontSize: 15, lineHeight: 1.9, margin: 0 }}>
-          soccer-selection.jp は、関東・関西のセレクション・練習会を地域と学年で探せるサイトです。クラブの責任者の方が登録すると、チーム紹介と募集情報を掲載し、告知画像や閲覧レポートをお届けします。
+          soccer-selection.jp は、全国のセレクション・練習会を地域と学年で探せるサイトです。クラブの責任者の方が登録すると、チーム紹介と募集情報を掲載し、告知画像や閲覧レポートをお届けします。
         </p>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 18 }}>
           <Link href="/partner/register" className="kf-btn kf-btn--primary" style={{ padding: "12px 20px" }}>無料で登録する</Link>

@@ -16,8 +16,8 @@ import PrSpots from "@/components/PrSpots";
 
 export const metadata = pageMeta(
   "/selection",
-  "セレクション情報｜関東・関西のジュニアユース・小学生アドバンスクラス募集一覧 | サッカーセレクション",
-  "関東・関西のジュニアユース（中学生）と、Jクラブのアドバンスクラスなど小学生（U-12以下）向けのセレクション・練習会の日程・会場・申込先を、情報元へのリンクつきで一覧にまとめています。"
+  "セレクション情報｜全国のジュニアユース・小学生アドバンスクラス募集一覧 | サッカーセレクション",
+  "全国のジュニアユース（中学生）と、Jクラブのアドバンスクラスなど小学生（U-12以下）向けのセレクション・練習会の日程・会場・申込先を、情報元へのリンクつきで一覧にまとめています。"
 );
 
 export const revalidate = 3600;
@@ -83,7 +83,7 @@ export default async function SelectionPage() {
       <main className="kf-container" style={{ padding: "24px 16px 56px", maxWidth: 820 }}>
         <h1 style={{ fontSize: 22, fontWeight: 800, margin: "0 0 4px" }}>セレクション情報センター</h1>
         <p style={{ fontSize: 13, color: "var(--kf-muted)", margin: "0 0 16px", lineHeight: 1.7 }}>
-          関東・関西のジュニアユース（中学生）と、Jクラブのアドバンスクラスなど小学生（U-12以下）向けのセレクション開催情報。日程・会場・申込先をまとめています。合否の傾向や合格率は扱いません。
+          全国のジュニアユース（中学生）と、Jクラブのアドバンスクラスなど小学生（U-12以下）向けのセレクション開催情報。日程・会場・申込先をまとめています。合否の傾向や合格率は扱いません。
         </p>
         <section style={{ margin: "0 0 16px" }}>
           <h2 style={{ fontSize: 15, fontWeight: 800, margin: "0 0 6px" }}>都道府県別のセレクション一覧</h2>
