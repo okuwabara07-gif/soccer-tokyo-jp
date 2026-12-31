@@ -2,9 +2,9 @@ import { INSTAGRAM_URL } from "@/lib/positionVideos";
 
 // LINEのトーク下に出すメニュー（保護者用・クラブ用をタブで切り替え）。
 // 画像か押した先を変えたら VERSION を上げる（上げないと入れ替わらない）
-const VERSION = "v2";
+const VERSION = "v3";
 const PREFIX = "soccer-menu-";
-const W = 2500, H = 1686, TAB = 230;
+const W = 2500, H = 1686, TAB = 250, LOW = 1190;
 export type MenuKey = "parent" | "club";
 export const MENU_KEYS: MenuKey[] = ["parent", "club"];
 export const menuName = (k: MenuKey) => `${PREFIX}${VERSION}-${k}`;
@@ -17,23 +17,19 @@ type Action =
   | { type: "richmenuswitch"; label: string; richMenuAliasId: string; data: string };
 type Area = { bounds: { x: number; y: number; width: number; height: number }; action: Action };
 
-// 左に4つ、右下に2つ
-const SLOTS = [
-  { x: 40, y: 270, width: 1400, height: 344 }, { x: 40, y: 614, width: 1400, height: 344 },
-  { x: 40, y: 958, width: 1400, height: 344 }, { x: 40, y: 1302, width: 1400, height: 384 },
-  { x: 1500, y: 958, width: 1000, height: 344 }, { x: 1500, y: 1302, width: 1000, height: 384 },
-];
+// 上の大きな面が1つ、下に5つ
+const SLOTS = [{ x: 0, y: TAB, width: W, height: LOW - TAB }, ...[0, 1, 2, 3, 4].map((i) => ({ x: i * 500, y: LOW, width: 500, height: H - LOW }))];
 
 export function menuBody(k: MenuKey, site: string) {
   const say = (label: string, text = label): Action => ({ type: "message", label, text });
   const go = (label: string, uri: string): Action => ({ type: "uri", label, uri });
   const actions: Record<MenuKey, Action[]> = {
-    parent: [say("募集を見る"), go("クラブをさがす", `${site}/clubs`), go("マイページ", `${site}/mypage`), say("小学生のチーム"), go("Instagram", INSTAGRAM_URL), say("質問する")],
-    club: [say("無料で掲載する", "チーム掲載の登録"), say("募集をのせる"), say("管理ページ"), go("特典と料金", `${site}/partner`), go("掲載のきまり", `${site}/partner#rules`), say("運営に相談")],
+    parent: [say("募集を見る"), go("クラブ検索", `${site}/clubs`), say("小学生のチーム"), go("マイページ", `${site}/mypage`), go("Instagram", INSTAGRAM_URL), say("質問する")],
+    club: [say("無料で掲載する", "チーム掲載の登録"), say("募集登録", "募集をのせる"), say("管理ページ"), go("特典と料金", `${site}/partner`), go("掲載ルール", `${site}/partner#rules`), say("相談する", "運営に相談")],
   };
   const tabs: Area[] = [
-    { bounds: { x: 0, y: 0, width: W / 2, height: TAB }, action: { type: "richmenuswitch", label: "保護者の方", richMenuAliasId: aliasId("parent"), data: "menu=parent" } },
-    { bounds: { x: W / 2, y: 0, width: W / 2, height: TAB }, action: { type: "richmenuswitch", label: "クラブ・チームの方", richMenuAliasId: aliasId("club"), data: "menu=club" } },
+    { bounds: { x: 0, y: 0, width: 580, height: TAB }, action: { type: "richmenuswitch", label: "保護者の方", richMenuAliasId: aliasId("parent"), data: "menu=parent" } },
+    { bounds: { x: 580, y: 0, width: 900, height: TAB }, action: { type: "richmenuswitch", label: "クラブ・チームの方", richMenuAliasId: aliasId("club"), data: "menu=club" } },
   ];
   return { size: { width: W, height: H }, selected: true, name: menuName(k), chatBarText: "メニュー", areas: [...tabs, ...actions[k].map((action, i) => ({ bounds: SLOTS[i], action }))] };
 }
