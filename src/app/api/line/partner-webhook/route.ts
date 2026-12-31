@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "crypto";
 import { activeSelections } from "@/lib/app-api";
 import { PREFS } from "@/lib/area";
-import { quickReply, replyText, topicOf } from "@/lib/line-reply";
+import { ensureMenu } from "@/lib/line-menu";
+import { isMenuText, quickReply, replyText, topicOf } from "@/lib/line-reply";
 import { MEMBER_PRICE } from "@/lib/plan";
 import { admin, lineReply, manageUrl, notifyOperator, signLineUser, SITE, todayJst } from "@/lib/partner";
 
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest) {
     }
     if (ev.type === "message" && ev.message?.type === "text") {
       const t = ev.message.text ?? "";
-      if (acc?.manage_token && /募集|管理|更新|掲載|チーム/.test(t)) {
+      if (acc?.manage_token && !isMenuText(t) && /募集|管理|更新|掲載|チーム/.test(t)) {
         await lineReply(ev.replyToken, [{ type: "text", text: `管理ページから、チーム情報の更新とセレクション・練習会の登録ができます。\n${manageUrl(acc.manage_token)}` }]);
         continue;
       }
@@ -63,6 +64,8 @@ export async function POST(req: NextRequest) {
       const all = topic === "pref" || topic === "deadline" ? await activeSelections() : [];
       const text = replyText(topic, t, { site: SITE, prefs: PREFS, all, today: todayJst(), price: MEMBER_PRICE });
       await lineReply(ev.replyToken, [{ type: "text", text, quickReply: quickReply() }]);
+      // 「メニュー」と送ると、トーク下のメニューが最新かを確かめ、古ければ入れ替える
+      if (t.trim() === "メニュー") await ensureMenu(SITE).then((r) => console.log("[partner-webhook] menu", r)).catch((e) => console.error("[partner-webhook] menu", e));
       // 運営の返事が要るときだけ知らせる（本文は載せず、LINEのチャットで見てもらう）
       if (topic === "talk") await notifyOperator("[サッカーセレクション] LINEで運営への相談があります", "LINE公式アカウントのチャットを開いて、内容を確認してください。\nhttps://chat.line.biz/").catch(() => null);
     }

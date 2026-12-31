@@ -1,8 +1,9 @@
 import type { AppSelection } from "@/lib/app-api";
+import { INSTAGRAM_URL } from "@/lib/positionVideos";
 
 // 保護者からのLINEに自動で返す文面。ここは送受信をせず、文面を組み立てるだけ（試験しやすくするため）。
 type Pref = { slug: string; name: string };
-export type Topic = "pref" | "deadline" | "u12" | "girls" | "search" | "notice" | "shoes" | "cost" | "mochimono" | "reviews" | "rate" | "life" | "team" | "talk" | "hello" | "other";
+export type Topic = "pref" | "deadline" | "u12" | "girls" | "search" | "notice" | "shoes" | "cost" | "mochimono" | "reviews" | "rate" | "life" | "team" | "talk" | "insta" | "ask" | "hello" | "other";
 
 const CITY: [RegExp, string][] = [
   [/横浜|川崎|相模原|湘南|藤沢|横須賀/, "kanagawa"], [/さいたま|大宮|浦和|川口|川越|所沢/, "saitama"], [/船橋|柏|松戸|市川|幕張/, "chiba"],
@@ -36,6 +37,8 @@ const RULES: [Topic, RegExp][] = [
   ["deadline", /締切|締め切り|しめきり|期限|近い|今月|来月/],
   ["u12", /小学生|小[1-6一二三四五六]|少年団|U-?1?[0-2](?!\d)|ジュニア(?!ユース)|低学年|高学年|年長|園児/i],
   ["search", /セレクション|練習会|体験|募集|チーム|クラブ|ジュニアユース|探|中学|U-?1[3-5]/i],
+  ["insta", /インスタ|instagram/i],
+  ["ask", /^質問(する|したい|です|があります)?[。!！]?$/],
   ["hello", /^(こんにちは|こんばんは|おはよう|はじめまして|初めまして|メニュー|使い方|はじめ|ありがとう)/],
 ];
 
@@ -94,13 +97,15 @@ export function replyText(topic: Topic, raw: string, c: { site: string; prefs: r
     case "girls": return `女子チームはこちらで探せます（中学生年代）。\n${site}/clubs/girls\n\n募集の日程は、都道府県名を送っていただくとお返しします。`;
     case "search": return `お住まいの都道府県を送ってください（例：神奈川）。\n受付中の募集を、日にちが近い順にお返しします。\n\n全国の一覧\n${site}/selection`;
     case "notice": return `気になるクラブを登録すると、新しい募集と締切をLINEでお知らせします（会員・月${c.price}円、いつでも解約できます）。\n${site}/member\n\n登録ずみの方の設定\n${site}/mypage`;
-    case "shoes": return `足の形に合うスパイクの傾向を、無料で診断できます。\n${site}/foot-check\n\n値段くらべはこちら（広告を含みます）\n${site}/hikaku`;
+    case "shoes": return `足の形に合うスパイクの傾向を、無料で診断できます。\n${site}/foot-check`;
     case "cost": return `クラブにかかる費用のまとめです。\n${site}/hiyou\n\nクラブごとの月会費は、分かっているものをクラブのページにのせています。\n${site}/clubs`;
     case "mochimono": return `セレクション当日の持ち物はこちらです。\n${site}/selection/mochimono`;
     case "reviews": return `保護者の口コミはこちらです。\n${site}/reviews`;
     case "rate": return `合格率や合否の傾向は、正確な情報がないためのせていません。\n募集の日程と対象は、都道府県名を送っていただくとお返しします（例：埼玉）。`;
     case "life": return `サッカー人生シミュレーター「4.5万分の1」です。年長から70歳までを5分ほどで体験できます（無料）。\n${site}/life`;
     case "talk": return "ご連絡ありがとうございます。内容をこのトークに送ってください。運営が確認して、このトークでお返事します。お返事まで日数がかかることがあります。";
+    case "insta": return `セレクションの情報は、Instagramでもお届けしています。\n${INSTAGRAM_URL}`;
+    case "ask": return "知りたいことを、そのまま送ってください。すぐに自動でお返しします。\n\n例\n・神奈川\n・締切が近い募集\n・神奈川 小学生\n・月謝はいくら？\n・当日の持ち物\n・女子チーム\n\n運営からの返事が必要なときは「運営に相談」と送ってください。";
     case "hello": return "サッカーセレクションです。お住まいの都道府県を送ってください（例：東京）。受付中の募集を、日にちが近い順にお返しします。";
     default: return "うまく読み取れませんでした。都道府県名（例：千葉）を送るか、下のボタンから選んでください。運営からの返事が必要なときは「運営に相談」を押してください。";
   }
@@ -112,3 +117,6 @@ const BUTTONS: [string, string][] = [
   ["持ち物", "当日の持ち物"], ["クラブ・チームの方", "チーム掲載の登録"], ["運営に相談", "運営に相談"],
 ];
 export const quickReply = () => ({ items: BUTTONS.map(([label, text]) => ({ type: "action", action: { type: "message", label, text } })) });
+
+// メニューやボタンから送られた言葉。登録ずみのチームの方が押しても、管理ページではなく押した内容どおりに返すため（「チーム掲載の登録」は除く）
+export const isMenuText = (t: string) => t === "募集を見る" || BUTTONS.some(([, text]) => text === t && text !== "チーム掲載の登録");
