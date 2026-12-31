@@ -1,3 +1,4 @@
+import { aiGateUrl } from '@/lib/ai-gate';
 import { NextRequest, NextResponse } from 'next/server'
 import { spendAi } from '@/lib/ai-limit'
 
@@ -11,7 +12,7 @@ export async function POST(req: NextRequest) {
     const limited = await spendAi(req, { membersOnly: true })
     if (limited) return limited
 
-    const response = await fetch('https://api.anthropic.com/v1/messages', {
+    const response = await fetch(aiGateUrl('soccer-team-matching'), {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

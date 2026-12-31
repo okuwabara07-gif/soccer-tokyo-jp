@@ -1,3 +1,4 @@
+import { aiGateUrl } from '@/lib/ai-gate';
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/session";
 import { getMembership } from "@/lib/membership";
@@ -55,7 +56,7 @@ export async function POST(req: NextRequest) {
   await saveUsage(sess.uid, { ...u, ai_day: today, ai_calls: calls + 1 });
 
   try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {
+    const r = await fetch(aiGateUrl('soccer-reel-ai'), {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-api-key": process.env.ANTHROPIC_API_KEY!, "anthropic-version": "2023-06-01" },
       body: JSON.stringify({

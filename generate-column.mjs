@@ -70,7 +70,7 @@ function buildPrompt(t) {
 
 async function gen(t) {
   try {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const res = await fetch('https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/ai-gate/s/soccer-column/v1/messages', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model: MODEL, max_tokens: 1800, messages: [{ role: 'user', content: buildPrompt(t) }] }),

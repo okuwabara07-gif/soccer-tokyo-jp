@@ -70,7 +70,7 @@ function buildPrompt(a) {
 }
 
 async function genArticle(a) {
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  const res = await fetch('https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/ai-gate/s/soccer-articles/v1/messages', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-api-key': ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({ model: 'claude-haiku-4-5-20251001', max_tokens: 1500, messages: [{ role: 'user', content: buildPrompt(a) }] }),

@@ -83,7 +83,7 @@ async function generateDescription(team) {
   const facts = buildFacts(team);
   const userMsg = `次の事実だけを使い、このチームの紹介文を1つ書いてください。事実に無いことは書かないでください。\n\n${facts}`;
   for (let attempt = 0; attempt <= MAX_RETRY; attempt++) {
-    const res = await fetch('https://api.anthropic.com/v1/messages', {
+    const res = await fetch('https://fmpmgilgvvfezursmyic.supabase.co/functions/v1/ai-gate/s/soccer-teams/v1/messages', {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
       body: JSON.stringify({ model: MODEL, max_tokens: 500, system: SYSTEM_PROMPT, messages: [{ role: 'user', content: userMsg }] }),
