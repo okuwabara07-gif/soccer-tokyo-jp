@@ -1,0 +1,114 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><link rel="stylesheet" href="lib.css">
+<style>
+#cap{top:270px;bottom:auto}
+#cap .box{font-size:84px}
+#src{left:48px;bottom:176px;color:#fff;font-size:28px;font-weight:700;background:rgba(0,0,0,.45);padding:8px 18px;border-radius:12px}
+#count{left:0;right:0;top:440px;text-align:center;font-weight:900;color:#fff;font-size:190px;line-height:1;text-shadow:0 10px 0 var(--navy),0 0 40px rgba(0,0,0,.5)}
+#count small{font-size:96px}
+#title{justify-content:flex-start;padding-top:270px;background:linear-gradient(rgba(9,26,46,.55),rgba(9,26,46,0) 62%)}
+#title .t{font-size:138px}
+.lab{font-size:46px}
+</style></head><body>
+<canvas id="c"></canvas><div id="labs"></div>
+<div id="top" class="ov"><div id="series"><span class="tag">もしも</span><span>W杯が全員小6だったら</span></div><div id="bar"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div></div></div>
+<div id="cap" class="ov"><div class="box"></div></div>
+<div id="count" class="ov"></div>
+<div id="src" class="ov">大人=11人制 105×68m／小6=8人制の推奨サイズ</div>
+<div id="brand" class="ov">soccer-selection.jp</div>
+<div id="title" class="ov"><div class="k">もしもシリーズ</div><div class="t">もしW杯が<br><span>全員小6</span><br>だったら？</div></div>
+<script>{let a=7;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}</script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import {THREE,scene,cam,renderer,stand,player,pose,makeBall,placeBall,decal,setOp,dmat,coneGeo,cl,ss,lerp,fade,V,ovOp,label,timed} from './lib.js';
+const T=[0,2,7,11,15,19,22]; window.DURATION=22;
+const fill=new THREE.DirectionalLight(0xeaf2ff,1.25);fill.position.set(-5,9,-20);scene.add(fill);
+const WHITE=0xf4f4f4, YEL=0xffd34d;
+const grp=fn=>{const n=scene.children.length,r=fn();const g=new THREE.Group();scene.children.slice(n).forEach(c=>g.add(c));scene.add(g);g.visible=false;return Object.assign(g,{r});};
+const mesh=(geo,mat)=>{const m=new THREE.Mesh(geo,mat);scene.add(m);return m;};
+const kid=(s=.67,us=true)=>{const p=us?player(0x1f5fbf,0x0d2a4a,0x1f5fbf):player(0xf2f2f2,0xd33b3b,0xf2f2f2);p.scale.setScalar(s);return p;};
+// 地面の線（伸び縮みできる）
+const flat=(c,y,o=1)=>{const m=mesh(new THREE.PlaneGeometry(1,1),dmat(c,o));m.rotation.x=-Math.PI/2;m.position.y=y;m.renderOrder=Math.round(y*1000);return m;};
+const setFlat=(m,x,z,w,h)=>{m.position.x=x;m.position.z=z;m.scale.set(w,h,1);};
+function rect(c,w,y){const L=[0,1,2,3].map(()=>flat(c,y));return (x,z,W,H)=>{setFlat(L[0],x-W/2,z,w,H+w);setFlat(L[1],x+W/2,z,w,H+w);setFlat(L[2],x,z-H/2,W+w,w);setFlat(L[3],x,z+H/2,W+w,w);};}
+function dash(W,H,c,w,y,n){for(const s of[-1,1]){const a=Math.round(W/n),b=Math.round(H/n);for(let i=0;i<a;i++)setFlat(flat(c,y),-W/2+(i+.5)*W/a,s*H/2,W/a*.62,w);for(let i=0;i<b;i++)setFlat(flat(c,y),s*W/2,-H/2+(i+.5)*H/b,w,H/b*.62);}}
+const back=.0;
+
+// 1 会場
+const g1=grp(()=>{for(const [z,h] of [[34,0],[40,7],[46,14]]){stand(0,z,0,130);const s=scene.children.at(-1);s.position.y=3.5+h;}
+  for(const s of[-1,1])for(const [d,h] of [[30,0],[36,7],[42,14]]){stand(s*d,0,Math.PI/2,90);scene.children.at(-1).position.y=3.5+h;}
+  const l=flat(WHITE,.012);setFlat(l,0,14,60,.12);const l2=flat(WHITE,.012);setFlat(l2,0,1.2,60,.12);
+  const k=[];for(let i=0;i<11;i++){const p=kid();p.position.set((i-5)*.95,0,0);k.push(p);} const b=makeBall();placeBall(b,0,-1.1);return{k};});
+// 2 ピッチ
+const g2=grp(()=>{const a=flat(0x0b2a18,.02,.5);setFlat(a,0,0,68,105);dash(68,105,WHITE,1.1,.05,5);
+  const f=flat(0x4fb350,.06,.95),R=rect(YEL,1.3,.09),mid=flat(YEL,.09),A=rect(YEL,.8,.09),B=rect(YEL,.8,.09);
+  const c=mesh(new THREE.RingGeometry(6.6,7.4,64),dmat(YEL,1));c.rotation.x=-Math.PI/2;c.position.y=.09;c.renderOrder=90;return{f,R,mid,A,B,c};});
+// 3 ゴール
+const g3=grp(()=>{const wl=flat(WHITE,.012);setFlat(wl,0,0,60,.12);stand(0,16,0,130);
+  const frame=(c,r,o)=>{const m=new THREE.MeshStandardMaterial({color:c,transparent:o<1,opacity:o,roughness:.6,emissive:c,emissiveIntensity:.35});const C=()=>{const q=mesh(new THREE.CylinderGeometry(r,r,1,14),m);q.castShadow=o===1;return q;};const l=C(),rr=C(),t=C();t.rotation.z=Math.PI/2;
+    return(w,h)=>{l.position.set(-w/2,h/2,0);rr.position.set(w/2,h/2,0);l.scale.y=rr.scale.y=h;t.position.set(0,h,0);t.scale.y=w+r*2;};};
+  const ad=frame(WHITE,.06,.55);ad(7.32,2.44);const yk=frame(YEL,.075,1);
+  const net=[];for(let i=0;i<=20;i++)net.push(mesh(new THREE.BoxGeometry(.018,1,.018),dmat(0xffffff,.4)));for(let i=0;i<=8;i++)net.push(mesh(new THREE.BoxGeometry(1,.018,.018),dmat(0xffffff,.4)));
+  const setNet=(w,h)=>{for(let i=0;i<=20;i++){net[i].position.set(-w/2+w*i/20,h/2,.7);net[i].scale.y=h;}for(let i=0;i<=8;i++){net[21+i].position.set(0,h*i/8,.7);net[21+i].scale.x=w;}};
+  const bar=[0,1,2].map(()=>mesh(new THREE.BoxGeometry(1,1,.03),dmat(WHITE,1)));const top=2.95;
+  bar[0].position.set(0,top,0);bar[0].scale.set(7.32,.05,1);[-1,1].forEach((s,i)=>{bar[i+1].position.set(s*3.66,top,0);bar[i+1].scale.set(.05,.32,1);});
+  const yb=flat(YEL,.03),y1=flat(YEL,.03),y2=flat(YEL,.03);const gk=player(0xff7a1a,0x111111,0xff7a1a);gk.scale.setScalar(.67);gk.rotation.y=Math.PI;gk.position.z=-.25;return{yk,setNet,yb,y1,y2,gk};});
+// 4 人数
+const F=[[0,-9.5],[-5.4,-4.6],[0,-5],[5.4,-4.6],[-5.4,1],[0,.6],[5.4,1],[0,6.2],[-2.7,-2],[-4.2,5.6],[4.2,5.6]];
+const g4=grp(()=>{const R=rect(WHITE,.12,.012);R(0,-1.6,16.5,19.5);const A=rect(WHITE,.12,.012);A(0,-9.6,8,3.5);for(const j of[0,1,2]){stand(0,17+j*5,0,160);scene.children.at(-1).position.y=3.5+j*8;}
+  return{k:F.map(([x,z])=>{const p=kid(.95);p.position.set(x,0,z);return p;}),ring:F.slice(8).map(([x,z])=>{const d=decal(new THREE.RingGeometry(.62,.8,40),WHITE);d.position.set(x,0,z);return d;})};});
+// 5 1人分の広さ
+const A5=Math.sqrt(105*68/22),B5=Math.sqrt(68*50/16);
+const g5=grp(()=>{const a=flat(0x0b2a18,.015,.45);setFlat(a,0,0,A5,A5);dash(A5,A5,WHITE,.22,.03,1.5);const f=flat(0x4fb350,.035,.9),R=rect(YEL,.32,.05);
+  const me=kid(1.5),op=kid(1.5,false),b=makeBall();b.scale.setScalar(2);const ring=decal(new THREE.RingGeometry(.95,1.25,48),0x2ec4e6,.07);ring.children[0].renderOrder=95;return{f,R,me,op,b,ring};});
+// 6 先に見る
+const g6=grp(()=>{stand(0,24,0,130);const l=flat(WHITE,.012);setFlat(l,0,11,60,.12);const me=kid(.9),op=kid(.9,false),mt=kid(.9),b=makeBall();
+  op.position.set(2.35,0,7);op.rotation.y=Math.PI+.35;mt.position.set(-2.35,0,7);mt.rotation.y=Math.PI-.35;
+  const cone=decal(new THREE.CircleGeometry(9,48,-Math.PI/2-.3,.6),YEL,.03);return{me,op,mt,b,cone};});
+const G=[g1,g2,g3,g4,g5,g6];
+const look=(p,l)=>{cam.position.copy(p);cam.lookAt(l);};
+const mix=(a,b,k)=>a.clone().lerp(b,k);
+const LB=['a','b','me','op','mt'];
+const POP=[1.1,1.75,2.4];
+
+window.render=t=>{
+  let c=0;for(let i=0;i<6;i++)if(t>=T[i])c=i;const u=t-T[c],D=T[c+1]-T[c];
+  G.forEach((g,i)=>g.visible=i===c);
+  const far=c===1;const nr=far?40:c===4?5:.1;if(cam.near!==nr){cam.near=nr;cam.updateProjectionMatrix();}scene.fog.near=far?500:c===0?60:45;scene.fog.far=far?900:c===0?140:110;
+  const lab={};
+  if(c===0){const k=ss(0,2,u);look(mix(V(0,1.0,-9),V(0,3.6,-15.5),k),mix(V(0,2.2,4),V(0,4.6,8),k));
+    g1.r.k.forEach((p,i)=>pose(p,{run:.08,phase:t*5+i*1.3,armsUp:ss(.5+i*.03,1.0+i*.03,u)*.0,crouch:.05}));}
+  if(c===1){const r=g2.r,k=ss(1.0,3.0,u),w=lerp(68,50,k),h=lerp(105,68,k),e=ss(0,1.1,u);
+    look(mix(V(0,120,-130),V(0,212,-.5),e),mix(V(0,0,0),V(0,0,7),e));
+    setFlat(r.f,0,0,w,h);r.R(0,0,w,h);setFlat(r.mid,0,0,w,.8);const aw=lerp(40.3,29,k),ah=lerp(16.5,12,k);r.A(0,-h/2+ah/2,aw,ah);r.B(0,h/2-ah/2,aw,ah);r.c.scale.setScalar(lerp(9.15,7,k)/7);
+    lab.a=['w','大人 105m×68m',V(0,0,-60.5),fade(u,.9,D,.3)];lab.b=['y','小6 68m×50m',V(0,0,-17),fade(u,2.7,D,.3)];}
+  if(c===2){const r=g3.r,k=ss(.9,2.1,u),w=lerp(7.32,5,k),h=lerp(2.44,2.15,k);r.yk(w,h);r.setNet(w,h);
+    setFlat(r.yb,0,-1.3,w,.24);setFlat(r.y1,-w/2,-1.3,.1,1.3);setFlat(r.y2,w/2,-1.3,.1,1.3);
+    pose(r.gk,{crouch:.75,run:.12,phase:t*7,armsUp:.35});r.gk.position.x=Math.sin(t*2.4)*.35;
+    look(mix(V(0,2.6,-18.5),V(0,2.3,-16.6),ss(0,D,u)),V(0,2.2,0));
+    lab.a=['w','大人 7.32m',V(0,3.45,0),fade(u,.2,D,.25)];lab.b=['y','小6 5m',V(0,0,-3.6),fade(u,1.9,D,.25)];}
+  if(c===3){const r=g4.r;look(mix(V(0,17,-25),V(0,18,-23.5),ss(0,D,u)),V(0,0,1.8));
+    r.k.forEach((p,i)=>{const o=i-8;let s=1;if(o>=0){const x=(u-POP[o])/.28;s=x<=0?1:x<.35?1+x*.9:Math.max(.001,1.3*(1-(x-.35)/.65));setOp(r.ring[o],.9*ss(POP[o]+.15,POP[o]+.35,u));}
+      p.visible=s>.01;p.scale.setScalar(.95*s);pose(p,{run:.12,phase:t*6+i,crouch:.2});});}
+  if(c===4){const r=g5.r,k=ss(.7,1.7,u),s=lerp(A5,B5,k);setFlat(r.f,0,0,s,s);r.R(0,0,s,s);
+    look(mix(V(0,39,-30),V(0,37,-28.5),ss(0,D,u)),V(0,0,1.6));
+    const m=ss(1.3,2.7,u),ox=lerp(-9.4,-1.9,m),oz=lerp(8.6,2.2,m),run=m>0&&m<1;r.op.position.set(ox,0,oz);r.op.rotation.y=Math.atan2(-ox,-oz);pose(r.op,{run:run?.85:.1,phase:t*13,crouch:.3});
+    r.me.position.set(0,0,0);r.me.rotation.y=lerp(0,.5,m);pose(r.me,{run:.1,phase:t*6,crouch:.25+.2*m});placeBall(r.b,.6,.95,.26);setOp(r.ring,.9);
+    lab.me=['c','キミ',V(0,0,-2.3),fade(u,.2,D,.25)];lab.op=['r','相手',V(ox,4.5,oz),fade(u,.2,D,.25)];
+    lab.a=['w','大人 約325㎡',V(0,0,-11.2),fade(u,.3,D,.25)];lab.b=['y','小6 約213㎡',V(0,0,-5.6),fade(u,1.6,D,.25)];}
+  if(c===5){const r=g6.r,a=u<.95?ss(.1,.55,u):lerp(1,-1,ss(.95,1.5,u));const k2=1-ss(2.1,2.5,u),h=a*k2;// +=左(仲間は-x=右)
+    look(mix(V(0,3.5,-8.2),V(0,2.9,-6.6),ss(0,2.6,u)),V(0,1.75,4));
+    pose(r.me,{run:.08,phase:t*6,crouch:.25,head:h*1.0});pose(r.op,{run:.15,phase:t*8,crouch:.35});pose(r.mt,{run:.15,phase:t*8,crouch:.2,armsUp:.5*ss(1.5,1.8,u)});
+    r.cone.position.set(0,0,0);r.cone.rotation.y=h*.37;setOp(r.cone,.42*ss(.05,.3,u)*k2);
+    const b=ss(1.9,2.75,u);placeBall(r.b,lerp(-6,-.25,b),lerp(9,.55,b));
+    lab.op=['r','相手',V(2.35,2.7,7),fade(u,.35,D,.2)];lab.mt=['c','仲間',V(-2.35,2.7,7),fade(u,1.2,D,.2)];}
+  scene.updateMatrixWorld();cam.updateMatrixWorld();
+  renderer.render(scene,cam);
+  for(const n of LB){const l=lab[n];l?label(n,...l):label(n,'c','',V(0,0,0),0);}
+  ovOp('title',c===0?1-ss(1.85,2,t):0);ovOp('top',c?ss(2,2.25,t):0);ovOp('src',c>=2&&c<=4?1:0);
+  document.querySelectorAll('#bar i').forEach((b,j)=>b.style.width=cl((t-T[j+1])/(T[j+2]-T[j+1]))*100+'%');
+  timed('cap',t,[[2.1,7,'広さは<em>半分以下</em>に'],[7.1,11,'ゴールの幅は<br><em>7.32m→5m</em>'],[13.5,15,'<em>11人→8人</em>'],[15.1,19,'1人分の広さは<br><em>約3分の2</em>'],[19.1,22.4,'だから<br><em>「先に見る」</em>が効く']],'.box');
+  {const n=11-POP.filter(p=>u>p+.12).length,on=c===3;const e=document.getElementById('count');const s=n+'<small>人</small>';if(e.dataset.s!==s){e.innerHTML=s;e.dataset.s=s;}ovOp('count',on?1:0);
+   const last=POP.filter(p=>u>p+.12).at(-1);e.style.transform='scale('+(on&&last!==undefined?1+.28*(1-ss(0,.25,u-last-.12)):1)+')';e.style.color=n===8?'#ffd34d':'#fff';}
+};
+window.ready=true;
+</script></body></html>

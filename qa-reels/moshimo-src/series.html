@@ -1,0 +1,24 @@
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><link rel="stylesheet" href="lib.css">
+<style>
+#cap{top:270px;bottom:auto}
+#cap .box{font-size:84px}
+#src{left:48px;bottom:176px;color:#fff;font-size:28px;font-weight:700;background:rgba(0,0,0,.45);padding:8px 18px;border-radius:12px}
+#count{left:0;right:0;top:440px;text-align:center;font-weight:900;color:#fff;font-size:190px;line-height:1;text-shadow:0 10px 0 var(--navy),0 0 40px rgba(0,0,0,.5)}
+#count small{font-size:96px}
+#title{justify-content:flex-start;padding-top:270px;background:linear-gradient(rgba(9,26,46,.55),rgba(9,26,46,0) 62%)}
+#title .t{font-size:138px}
+.lab{font-size:46px}
+</style></head><body>
+<canvas id="c"></canvas><div id="labs"></div>
+<div id="top" class="ov"><div id="series"><span class="tag">もしも</span><span id="short"></span></div><div id="bar"><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div><div><i></i></div></div></div>
+<div id="cap" class="ov"><div class="box"></div></div>
+<div id="count" class="ov"></div>
+<div id="src" class="ov"></div>
+<div id="brand" class="ov">soccer-selection.jp</div>
+<div id="title" class="ov"><div class="k">もしもシリーズ</div><div class="t" id="tt"></div></div>
+<script>{let a=7;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}</script>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import {run} from "./kit.js";
+const v=new URLSearchParams(location.search).get("v");run((await import(`./ep_${v}.js`)).default);
+</script></body></html>
