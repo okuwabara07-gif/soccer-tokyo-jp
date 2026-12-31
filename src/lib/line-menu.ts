@@ -4,7 +4,7 @@ import { INSTAGRAM_URL } from "@/lib/positionVideos";
 // 画像か押した先を変えたら VERSION を上げる（上げないと入れ替わらない）
 const VERSION = "v3";
 const PREFIX = "soccer-menu-";
-const W = 2500, H = 1686, TAB = 250, LOW = 1190;
+const W = 2500, H = 1686, TAB = 270, LOW = 1190;
 export type MenuKey = "parent" | "club";
 export const MENU_KEYS: MenuKey[] = ["parent", "club"];
 export const menuName = (k: MenuKey) => `${PREFIX}${VERSION}-${k}`;
@@ -28,8 +28,8 @@ export function menuBody(k: MenuKey, site: string) {
     club: [say("無料で掲載する", "チーム掲載の登録"), say("募集登録", "募集をのせる"), say("管理ページ"), go("特典と料金", `${site}/partner`), go("掲載ルール", `${site}/partner#rules`), say("相談する", "運営に相談")],
   };
   const tabs: Area[] = [
-    { bounds: { x: 0, y: 0, width: 580, height: TAB }, action: { type: "richmenuswitch", label: "保護者の方", richMenuAliasId: aliasId("parent"), data: "menu=parent" } },
-    { bounds: { x: 580, y: 0, width: 900, height: TAB }, action: { type: "richmenuswitch", label: "クラブ・チームの方", richMenuAliasId: aliasId("club"), data: "menu=club" } },
+    { bounds: { x: 0, y: 0, width: W / 2, height: TAB }, action: { type: "richmenuswitch", label: "保護者の方", richMenuAliasId: aliasId("parent"), data: "menu=parent" } },
+    { bounds: { x: W / 2, y: 0, width: W / 2, height: TAB }, action: { type: "richmenuswitch", label: "クラブ・チームの方", richMenuAliasId: aliasId("club"), data: "menu=club" } },
   ];
   return { size: { width: W, height: H }, selected: true, name: menuName(k), chatBarText: "メニュー", areas: [...tabs, ...actions[k].map((action, i) => ({ bounds: SLOTS[i], action }))] };
 }
