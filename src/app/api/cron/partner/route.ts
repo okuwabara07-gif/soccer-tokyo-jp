@@ -1,3 +1,4 @@
+import { ensureMenu } from "@/lib/line-menu";
 import { NextRequest, NextResponse } from "next/server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
@@ -12,6 +13,7 @@ import { addDays, PER_SLIDE, weeklyItems } from "@/lib/weekly";
 // 4) 募集が無いチームに更新の案内（45日おき）
 // 5) お試し期間の終了案内と、終了後の表示プラン戻し
 // 6) 月曜に週1まとめ投稿の下書きを作る（承認待ちに入るだけ。投稿は承認後）
+// 7) LINEのメニューが最新かを確かめ、違えば入れ替える
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
@@ -32,6 +34,7 @@ export async function GET(req: NextRequest) {
   await run("reminders", () => reminders(sb));
   await run("trials", () => trials(sb));
   await run("weekly", () => weeklyDraft(sb, req.nextUrl.searchParams.get("force") === "1"));
+  await run("menu", async () => { log.push(`menu: ${await ensureMenu(SITE)}`); });
   return NextResponse.json({ ok: true, log });
 }
 

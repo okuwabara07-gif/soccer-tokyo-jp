@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
       }
       const topic = topicOf(t, PREFS);
       if (topic === "team") {
-        await lineReply(ev.replyToken, [{ type: "text", text: `チーム責任者の方は、こちらから登録してください（3分ほど）。運営が確認してから掲載します。掲載は無料です。\n${registerUrl}` }]);
+        await lineReply(ev.replyToken, [{ type: "text", text: `チーム責任者の方は、こちらから登録してください（3分ほど）。運営が確認してから掲載します。掲載は無料です。掲載が始まると、募集の登録やチーム情報の変更ができる管理ページをお届けします。\n${registerUrl}` }]);
         continue;
       }
       const all = topic === "pref" || topic === "deadline" ? await activeSelections() : [];
